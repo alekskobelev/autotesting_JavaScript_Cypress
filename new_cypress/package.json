@@ -1,0 +1,12 @@
+{
+  "scripts": {
+    "cy:open": "cypress open",
+    "cy:run": "cypress run --spec cypress/e2e/lesson_locators.cy.js"
+  },
+  "devDependencies": {
+    "cypress": "^16.5.0"
+  },
+  "allowScripts": {
+    "cypress@16.5.0": true
+  }
+}
