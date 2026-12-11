@@ -123,4 +123,4 @@ npx cypress run --spec "cypress/e2e/lesson*.cy.js"
 
 ## Автор
 
-Герман Дольников ([@dolnikov](https://t.me/dolnikov))
+Александр Скобелев
