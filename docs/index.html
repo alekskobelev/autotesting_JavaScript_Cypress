@@ -31,6 +31,7 @@
         <button class="mode-tab active" type="button" data-mode="reader" id="tab-reader">Учебник</button>
         <button class="mode-tab" type="button" data-mode="sandbox" id="tab-sandbox">JS-песочница</button>
         <button class="mode-tab" type="button" data-mode="simulator" id="tab-simulator">Симулятор Cypress</button>
+        <button class="mode-tab" type="button" data-mode="exam" id="tab-exam">Экзамен</button>
       </nav>
 
       <div class="topbar-right">
@@ -52,6 +53,7 @@
         </div>
 
         <button id="glossary-btn" class="btn btn-ghost btn-sm" type="button">Словарь</button>
+        <button id="achievements-btn" class="btn btn-ghost btn-sm" type="button" title="Достижения">🏆 <span id="achievements-count">0/8</span></button>
 
         <button id="theme-toggle-btn" class="icon-btn" type="button" title="Переключить тему (Светлая / Тёмная)" aria-label="Переключить тему">
           <span id="theme-icon">🌙</span>
@@ -178,7 +180,12 @@
             </div>
           </div>
 
-          <div class="sim-toolbar">
+          <div class="mode-tabs sim-mode-tabs" role="tablist">
+            <button id="sim-mode-demo" class="mode-tab active" type="button">Пошаговая демонстрация</button>
+            <button id="sim-mode-live" class="mode-tab" type="button">Живой код cy.* + Задания</button>
+          </div>
+
+          <div id="sim-demo-toolbar" class="sim-toolbar">
             <div class="sim-controls">
               <button id="sim-play-btn" class="btn btn-primary btn-sm" type="button">&#9654; Запустить</button>
               <button id="sim-step-btn" class="btn btn-secondary btn-sm" type="button">Шаг вперёд</button>
@@ -189,6 +196,25 @@
               <input id="sim-antipattern-toggle" type="checkbox">
               <span>Показать ошибку новичка: <code>const x = cy.get(...)</code></span>
             </label>
+          </div>
+
+          <div id="sim-live-panel" class="sim-live-panel hidden">
+            <div class="sim-challenge-head">
+              <div class="sim-challenge-select-wrap">
+                <label for="sim-challenge-select" class="field-label">Интерактивное задание:</label>
+                <select id="sim-challenge-select" class="select-input"></select>
+              </div>
+              <span id="sim-challenges-progress" class="lesson-badge">0 / 4 решено</span>
+            </div>
+            <p id="sim-challenge-desc" class="preset-description"></p>
+            <textarea id="sim-code-input" class="code-textarea sim-code-textarea" spellcheck="false" aria-label="Редактор команд cy.*"></textarea>
+            <div class="sim-live-actions">
+              <button id="sim-run-code-btn" class="btn btn-primary btn-sm" type="button">&#9654; Выполнить cy.*</button>
+              <button id="sim-check-challenge-btn" class="btn btn-secondary btn-sm" type="button">&#10003; Проверить задание</button>
+              <button id="sim-reset-code-btn" class="btn btn-ghost btn-sm" type="button">Сбросить код</button>
+              <span class="reading-time">Ctrl+Enter — запустить · Tab — отступ</span>
+            </div>
+            <div id="sim-challenge-status" class="callout info hidden"></div>
           </div>
 
           <div id="sim-status-banner" class="callout info">
@@ -258,6 +284,54 @@
             </div>
           </div>
         </section>
+
+        <!-- View 4: Final Exam & Certificate -->
+        <section id="view-exam" class="view-section hidden">
+          <div class="panel-header">
+            <div>
+              <span class="lesson-badge">Итоговый контроль</span>
+              <h1>Итоговый экзамен по JavaScript и Cypress</h1>
+              <p class="lesson-subtitle">14 вопросов по всем модулям курса. Наберите от 75%, чтобы открыть именной сертификат и бейдж «Сертифицированный QA».</p>
+            </div>
+          </div>
+
+          <div id="exam-results-panel" class="exam-results-panel hidden">
+            <div class="exam-score-header">
+              <div>
+                <span class="quiz-kicker">Результат экзамена</span>
+                <h2 id="exam-score-title">0 / 14 (0%)</h2>
+                <p id="exam-score-subtitle" class="lesson-subtitle"></p>
+              </div>
+              <button id="exam-retry-top-btn" class="btn btn-secondary btn-sm" type="button">Пройти заново</button>
+            </div>
+            <div id="exam-breakdown" class="exam-breakdown"></div>
+          </div>
+
+          <div id="certificate-card" class="certificate-card hidden">
+            <div class="cert-controls no-print">
+              <input id="cert-name-input" class="cert-name-input" type="text" placeholder="Ваше имя и фамилия" aria-label="Ваше имя и фамилия">
+              <button id="cert-print-btn" class="btn btn-primary btn-sm" type="button">Распечатать / Сохранить PDF</button>
+            </div>
+            <div class="cert-frame">
+              <div class="cert-badge">CYPRESS QA KIT · CERTIFICATE</div>
+              <h2 class="cert-heading">Сертификат об окончании курса</h2>
+              <p class="cert-lead">Настоящим подтверждается, что</p>
+              <div id="cert-recipient-name" class="cert-recipient">Студент QA</div>
+              <p class="cert-body">успешно освоил(а) программу «Автотесты на JavaScript + Cypress 16.5 с нуля» и прошёл(а) итоговый экзамен.</p>
+              <div class="cert-meta">
+                <span>Результат: <strong id="cert-score">0%</strong></span>
+                <span>Дата: <strong id="cert-date">—</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <div id="exam-questions" class="exam-questions"></div>
+
+          <div class="exam-footer">
+            <button id="exam-submit-btn" class="btn btn-primary" type="button">Завершить экзамен</button>
+            <button id="exam-reset-btn" class="btn btn-ghost" type="button">Пройти заново</button>
+          </div>
+        </section>
       </main>
     </div>
   </div>
@@ -279,14 +353,75 @@
           <span class="quiz-kicker">Справочник</span>
           <h2>Словарь терминов QA и Cypress</h2>
         </div>
-        <button id="glossary-close" class="icon-btn" type="button" aria-label="Закрыть словарь">&times;</button>
+        <div class="glossary-header-actions">
+          <div class="mode-tabs glossary-tabs" role="tablist">
+            <button id="glossary-mode-list" class="mode-tab active" type="button">Список</button>
+            <button id="glossary-mode-cards" class="mode-tab" type="button">Флэш-карточки</button>
+          </div>
+          <button id="glossary-close" class="icon-btn" type="button" aria-label="Закрыть словарь">&times;</button>
+        </div>
       </div>
-      <div class="glossary-search-wrap">
-        <input id="glossary-search" class="glossary-search-input" type="search" placeholder="Найти термин (например, DOM, Retry-ability, cy.session)..." autocomplete="off" aria-label="Поиск по словарю">
+
+      <div id="glossary-list-pane">
+        <div class="glossary-search-wrap">
+          <input id="glossary-search" class="glossary-search-input" type="search" placeholder="Найти термин (например, DOM, Retry-ability, cy.session)..." autocomplete="off" aria-label="Поиск по словарю">
+        </div>
+        <div id="glossary-list" class="glossary-list"></div>
       </div>
-      <div id="glossary-list" class="glossary-list"></div>
+
+      <div id="glossary-cards-pane" class="flashcards-pane hidden">
+        <div class="flashcards-top">
+          <span id="flashcard-pos" class="reading-time">Карточка 1 из 1</span>
+          <span id="flashcard-mastered-count" class="lesson-badge">Изучено: 0 / 0</span>
+        </div>
+
+        <div id="flashcard-card" class="flashcard" tabindex="0" role="button" aria-label="Перевернуть карточку">
+          <div class="flashcard-inner">
+            <div class="flashcard-face flashcard-front">
+              <span id="flashcard-cat" class="glossary-cat"></span>
+              <h3 id="flashcard-term" class="flashcard-term"></h3>
+              <span class="flashcard-hint">Нажмите, чтобы перевернуть</span>
+            </div>
+            <div class="flashcard-face flashcard-back">
+              <p id="flashcard-def" class="flashcard-def"></p>
+              <code id="flashcard-example" class="glossary-example"></code>
+            </div>
+          </div>
+        </div>
+
+        <div class="flashcards-actions">
+          <div class="flashcards-nav">
+            <button id="flashcard-prev" class="btn btn-secondary btn-sm" type="button">&larr; Назад</button>
+            <button id="flashcard-next" class="btn btn-secondary btn-sm" type="button">Далее &rarr;</button>
+          </div>
+          <div class="flashcards-mastery">
+            <button id="flashcard-repeat" class="btn btn-ghost btn-sm" type="button">Повторить</button>
+            <button id="flashcard-know" class="btn btn-primary btn-sm" type="button">✓ Знаю</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
+
+  <!-- Achievements Modal -->
+  <div id="achievements-modal" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Достижения">
+    <div class="glossary-dialog">
+      <div class="glossary-header">
+        <div>
+          <span class="quiz-kicker">Геймификация</span>
+          <h2>Ваши достижения</h2>
+        </div>
+        <div class="glossary-header-actions">
+          <span id="achievements-summary" class="lesson-badge">0 / 8</span>
+          <button id="achievements-close" class="icon-btn" type="button" aria-label="Закрыть достижения">&times;</button>
+        </div>
+      </div>
+      <div id="achievements-list" class="achievements-grid"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
   <script src="data_part1.js"></script>
   <script src="data_part2.js"></script>

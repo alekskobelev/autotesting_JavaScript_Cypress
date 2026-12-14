@@ -6,7 +6,8 @@
     "cy:run:data": "cypress run --spec cypress/e2e/lesson_data.cy.js",
     "cy:run:poke": "cypress run --spec cypress/e2e/poke.cy.js",
     "cy:run:lessons": "cypress run --spec \"cypress/e2e/lesson*.cy.js\"",
-    "cy:run:tutorial": "cypress run --spec cypress/e2e/tutorial_basics.cy.js"
+    "cy:run:tutorial": "cypress run --spec cypress/e2e/tutorial_basics.cy.js",
+    "cy:run:practice": "cypress run --spec cypress/e2e/practice_real_world.cy.js"
   },
   "devDependencies": {
     "cypress": "^16.5.0"

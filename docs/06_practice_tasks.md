@@ -218,3 +218,134 @@ npx cypress run --spec cypress/e2e/my_recovery.cy.js
 ```
 
 Ожидаемый результат: `2 passing`, `0 failing`. Дополнительно проверьте, что существующий набор `npm run cy:run:tutorial` по-прежнему полностью зелёный.
+
+---
+
+## Задания 6–8 в реальной песочнице `practice_real_world.cy.js`
+
+В проекте подготовлена дополнительная спецификация [new_cypress/cypress/e2e/practice_real_world.cy.js](../new_cypress/cypress/e2e/practice_real_world.cy.js): 4 готовых теста в ней уже проходят, а 3 шаблона помечены как `it.skip(...)` для самостоятельного решения. Перед началом запустите её в исходном виде:
+
+```powershell
+npm run cy:run:practice
+```
+
+Ожидаемый результат до правки: `4 passing`, `3 pending`, `0 failing`.
+
+---
+
+## Задание 6. Мобильный viewport и закрытие формы восстановления (`practice_real_world.cy.js`)
+
+**Цель:** научиться переключать разрешение экрана внутри теста через `cy.viewport()` и проверять возврат из формы восстановления пароля.
+
+**Файл:** [new_cypress/cypress/e2e/practice_real_world.cy.js](../new_cypress/cypress/e2e/practice_real_world.cy.js)
+
+### Что нужно сделать
+
+1. Найдите тест `Задание 6` и замените `it.skip(...)` на `it(...)`.
+2. Установите мобильное разрешение `cy.viewport(375, 812)`.
+3. Нажмите `main_page.forgot_pass_btn` и проверьте, что `#forgotForm > .header` видим (`be.visible`).
+4. Нажмите на крестик закрытия формы восстановления `#exitRestoreButton` и проверьте, что снова отображается поле входа `main_page.email` (`be.visible`).
+
+<details>
+<summary>Подсказка</summary>
+
+```js
+it("Задание 6: Проверка мобильного viewport (375x812) и закрытия формы восстановления", () => {
+    cy.viewport(375, 812);
+    cy.get(main_page.forgot_pass_btn).click();
+    cy.get("#forgotForm > .header").should("be.visible");
+    cy.get("#exitRestoreButton").click();
+    cy.get(main_page.email).should("be.visible");
+});
+```
+
+</details>
+
+### Самопроверка
+
+```powershell
+npm run cy:run:practice
+```
+
+Ожидаемый результат: `5 passing`, `2 pending`, `0 failing`.
+
+---
+
+## Задание 7. Массовая проверка невалидных email-адресов через цикл (`practice_real_world.cy.js`)
+
+**Цель:** научиться проверять серию однотипных негативных данных без дублирования кода.
+
+**Файл:** [new_cypress/cypress/e2e/practice_real_world.cy.js](../new_cypress/cypress/e2e/practice_real_world.cy.js)
+
+### Что нужно сделать
+
+1. В `Задание 7` замените `it.skip(...)` на `it(...)`.
+2. Объявите массив `const badEmails = ["plainaddress", "user@", "@domain.ru"];`.
+3. Внутри `badEmails.forEach((badEmail) => { ... })` вводите каждый адрес в `main_page.email`, пароль `"iLoveqastudio1"` в `main_page.password`, кликайте `main_page.login_button`, проверяйте в `result_page.title` текст `"Нужно исправить проблему валидации"`, а затем закрывайте окно через `result_page.close`.
+
+<details>
+<summary>Подсказка</summary>
+
+```js
+it("Задание 7: Массовая проверка невалидных email-адресов через цикл", () => {
+    const badEmails = ["plainaddress", "user@", "@domain.ru"];
+    badEmails.forEach((badEmail) => {
+        cy.get(main_page.email).type(badEmail);
+        cy.get(main_page.password).type("iLoveqastudio1");
+        cy.get(main_page.login_button).click();
+        cy.get(result_page.title)
+            .should("be.visible")
+            .and("contain.text", "Нужно исправить проблему валидации");
+        cy.get(result_page.close).click();
+    });
+});
+```
+
+</details>
+
+### Самопроверка
+
+```powershell
+npm run cy:run:practice
+```
+
+Ожидаемый результат: `6 passing`, `1 pending`, `0 failing`.
+
+---
+
+## Задание 8. Стаб ответа API с фикстурой `example.json` (`practice_real_world.cy.js`)
+
+**Цель:** научиться подменять сетевой ответ готовым JSON-файлом из `cypress/fixtures/example.json`.
+
+**Файл:** [new_cypress/cypress/e2e/practice_real_world.cy.js](../new_cypress/cypress/e2e/practice_real_world.cy.js)
+
+### Что нужно сделать
+
+1. В `Задание 8` замените `it.skip(...)` на `it(...)`.
+2. Зарегистрируйте стаб: `cy.intercept("GET", "/api/profile", { fixture: "example.json" }).as("profileStub");`.
+3. Вызовите запрос через `cy.window().then((win) => win.fetch("/api/profile"));`.
+4. Дождитесь `cy.wait("@profileStub")` и проверьте, что `interception.response.statusCode === 200` и `interception.response.body.email === "hello@cypress.io"`.
+
+<details>
+<summary>Подсказка</summary>
+
+```js
+it("Задание 8: Стаб API-ответа с фикстурой example.json", () => {
+    cy.intercept("GET", "/api/profile", { fixture: "example.json" }).as("profileStub");
+    cy.window().then((win) => win.fetch("/api/profile"));
+    cy.wait("@profileStub").then((interception) => {
+        expect(interception.response.statusCode).to.eq(200);
+        expect(interception.response.body.email).to.eq("hello@cypress.io");
+    });
+});
+```
+
+</details>
+
+### Самопроверка
+
+```powershell
+npm run cy:run:practice
+```
+
+После выполнения всех заданий 6–8 ожидаемый результат: `7 passing`, `0 pending`, `0 failing`.

@@ -1,0 +1,49 @@
+name: Cypress E2E Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  cypress-run:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js (from new_cypress/.node-version)
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: autotesting_JavaScript_Cypress/new_cypress/.node-version
+
+      - name: Install dependencies
+        working-directory: autotesting_JavaScript_Cypress/new_cypress
+        run: npm ci
+
+      - name: Run tutorial & real-world practice specs
+        working-directory: autotesting_JavaScript_Cypress/new_cypress
+        run: |
+          npm run cy:run:tutorial
+          npm run cy:run:practice
+
+      - name: Run Pokemon Battle E2E (when secrets are configured)
+        if: ${{ secrets.POKE_USER_LOGIN != '' && secrets.POKE_USER_PASSWORD != '' }}
+        working-directory: autotesting_JavaScript_Cypress/new_cypress
+        env:
+          CYPRESS_USER_LOGIN: ${{ secrets.POKE_USER_LOGIN }}
+          CYPRESS_USER_PASSWORD: ${{ secrets.POKE_USER_PASSWORD }}
+        run: npm run cy:run:poke
+
+      - name: Upload screenshots and videos on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypress-artifacts
+          path: |
+            autotesting_JavaScript_Cypress/new_cypress/cypress/screenshots
+            autotesting_JavaScript_Cypress/new_cypress/cypress/videos
+          if-no-files-found: ignore

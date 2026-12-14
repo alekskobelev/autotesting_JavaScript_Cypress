@@ -21,14 +21,15 @@
 
 Если вы только начинаете работать с JavaScript и Cypress:
 
-- **Интерактивный учебник (HTML+CSS+JS):** откройте [docs/index.html](docs/index.html) напрямую в браузере (работает без сервера и интернета через `file://`) — внутри все главы курса, встроенная JS-песочница, симулятор очереди команд Cypress и тесты для самопроверки.
-- **Текстовая версия в Markdown:** оглавление и маршрут обучения находятся в [docs/README.md](docs/README.md) (разделы `01`–`06` от основ JS и устройства DOM до ограничений Cypress и практических заданий).
+- **Интерактивный учебник (HTML+CSS+JS):** откройте [docs/index.html](docs/index.html) напрямую в браузере (работает без сервера и интернета через `file://`) — внутри все **10 модулей (`00`–`09`)** от основ JS и устройства DOM до Page Object, TypeScript, CI/CD и Best Practices, встроенная JS-песочница, симулятор Cypress с **10 автопроверяемыми `cy.*`-заданиями**, словарь с 3D-флэш-карточками, достижения и экзамен с сертификатом.
+- **Текстовая версия в Markdown:** оглавление и маршрут обучения находятся в [docs/README.md](docs/README.md) (разделы `01`–`06` и 8 практических заданий в [docs/06_practice_tasks.md](docs/06_practice_tasks.md); модули `07`–`09` доступны в интерактивном учебнике `docs/index.html`).
 
-Для практики в репозитории подготовлена полностью зелёная учебная спецификация `new_cypress/cypress/e2e/tutorial_basics.cy.js` с подробными русскоязычными комментариями. Запустить её из папки `new_cypress`:
+Для практики в репозитории подготовлены две зелёные учебные спецификации с подробными русскоязычными комментариями: `new_cypress/cypress/e2e/tutorial_basics.cy.js` (базовая) и `new_cypress/cypress/e2e/practice_real_world.cy.js` (Page Object, `cy.session()`, стабы `cy.intercept`, фикстуры и 3 задания `it.skip`). Запустить их из папки `new_cypress`:
 
 ```powershell
 Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
 npm run cy:run:tutorial
+npm run cy:run:practice
 ```
 
 ## Технологии и требования
@@ -79,6 +80,7 @@ npm run cy:open
 ```powershell
 npm run cy:run          # lesson_locators.cy.js (основной набор)
 npm run cy:run:tutorial # tutorial_basics.cy.js (учебный зелёный набор с комментариями)
+npm run cy:run:practice # practice_real_world.cy.js (6 готовых тестов + 3 шаблона it.skip)
 npm run cy:run:login    # lesson_locators.cy.js
 npm run cy:run:data     # lesson_data.cy.js (данные из default_data.json)
 npm run cy:run:lessons  # все lesson*.cy.js без skelet.cy.js и poke.cy.js
@@ -92,14 +94,15 @@ npm run cy:run:poke -- --env USER_LOGIN=...,USER_PASSWORD=...
 ## Структура
 
 ```text
-docs/               # курс «UI-автотесты на JavaScript и Cypress с нуля» (01–06 + README.md)
+.github/workflows/ # CI/CD workflow GitHub Actions (cypress.yml)
+docs/               # интерактивный курс HTML+CSS+JS (index.html, модули 00–08) + Markdown (01–06)
 new_cypress/
 ├── cypress/
-│   ├── e2e/        # сценарии тестов (tutorial_basics.cy.js, lesson*.cy.js, poke.cy.js, skelet.cy.js)
+│   ├── e2e/        # сценарии тестов (tutorial_basics.cy.js, practice_real_world.cy.js, lesson*.cy.js, poke.cy.js, skelet.cy.js)
 │   ├── fixtures/   # фикстуры
 │   ├── helpers/    # тестовые данные (default_data.json, pokemon_data.json)
 │   ├── locators/   # локаторы страниц
-│   └── support/    # общие команды и настройки
+│   └── support/    # общие команды (commands.js) и Page Object (pages/LoginPage.js)
 ├── .gitignore      # игнорирует node_modules, скриншоты, видео и cypress.env.json
 ├── cypress.config.js
 └── package.json

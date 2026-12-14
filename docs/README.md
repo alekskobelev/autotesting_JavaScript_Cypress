@@ -2,7 +2,7 @@
 
 Полное пошаговое руководство по автоматизации тестирования веб-интерфейсов на базе этого репозитория: от базовых конструкций JavaScript и устройства DOM до разбора реальных тестов проекта (`login.qa.studio` и `pokemonbattle.ru`) и практических заданий.
 
-> **Интерактивный веб-учебник (рекомендуется):** откройте файл [docs/index.html](index.html) прямо в браузере (Chrome, Edge или Firefox — работает полностью офлайн через `file://`). Внутри: поиск по урокам и коду, тёмная/светлая тема, сохранение прогресса и ответов на квизы, **Словарь терминов**, встроенная песочница JavaScript (кнопка **«В песочницу»** у JS-примеров и запуск по `Ctrl+Enter`), симулятор очереди команд и Time Travel Cypress, а также тесты самопроверки после каждой главы.
+> **Интерактивный веб-учебник (рекомендуется):** откройте файл [docs/index.html](index.html) прямо в браузере (Chrome, Edge или Firefox — работает полностью офлайн через `file://`). Внутри: поиск по урокам и коду, кликабельные интерактивные схемы в уроках, тёмная/светлая тема, сохранение прогресса и ответов на квизы, система достижений (ачивок), **Словарь терминов** с режимом **флэш-карточек**, встроенная песочница JavaScript (кнопка **«В песочницу»** у JS-примеров и запуск по `Ctrl+Enter`), симулятор очереди команд и Time Travel Cypress, а также **итоговый экзамен с сертификатом** (печать / сохранение в PDF).
 
 ---
 
@@ -23,11 +23,15 @@
 6. **[Разбор живого учебного теста `tutorial_basics.cy.js`](../new_cypress/cypress/e2e/tutorial_basics.cy.js)**
    Откройте файл в редакторе, прочитайте подробные комментарии на русском и запустите его в терминале (`npm run cy:run:tutorial`) или в Cypress UI (`npm run cy:open`).
 7. **[06. Практические задания](06_practice_tasks.md)**
-   5 прогрессивных задач с подсказками и чек-листами самопроверки: от добавления проверки в `tutorial_basics.cy.js` до собственной спецификации на базе `skelet.cy.js`.
+   8 прогрессивных задач с подсказками и чек-листами самопроверки: задания 1–5 в `tutorial_basics.cy.js` / `skelet.cy.js` и задания 6–8 в [practice_real_world.cy.js](../new_cypress/cypress/e2e/practice_real_world.cy.js) (`npm run cy:run:practice`).
 8. **[07. От новичка к Pro QA: сессии, моки, анти-флаки и CI/CD](index.html)** *(модуль `07` в интерактивном учебнике)*
-   Продвинутые практики: `cy.session()` и программный логин через `cy.request()`, стабы ответов в `cy.intercept()`, идемпотентность тестовых данных, отладка flaky-тестов и пайплайн GitHub Actions.
+   Продвинутые практики: `cy.session()` и программный логин через `cy.request()`, JWT/Token-авторизация, стабы ответов в `cy.intercept()`, работа с файлами (`.selectFile()`, `cy.readFile()`), идемпотентность тестовых данных, отладка flaky-тестов и пайплайн GitHub Actions ([.github/workflows/cypress.yml](../.github/workflows/cypress.yml)).
+9. **[08. Углублённый JS и TypeScript для QA: классы, async/await и Page Object](index.html)** *(модуль `08` в интерактивном учебнике)*
+   Архитектура масштабируемых тестов: ES6-классы и паттерн Page Object Model, `Promise`/`async-await` vs очередь команд Cypress, а также основы TypeScript и типизация `Cypress.Chainable`.
+10. **[09. Лучшие практики автоматизации тестирования (Best Practices)](index.html)** *(модуль `09` в интерактивном учебнике)*
+   Изоляция тестов и паттерн AAA, стратегия локаторов (`data-qa`), отказ от жёстких пауз `cy.wait(5000)`, безопасность секретов и культура работы с флаками.
 
-> **Совет для работы в веб-учебнике:** в `docs/index.html` открывайте **Словарь** в шапке для быстрого поиска терминов, нажимайте **«В песочницу»** на блоках чистого JS, чтобы сразу запустить пример, и используйте горячую клавишу **`Ctrl+Enter`** (`Cmd+Enter` на macOS) внутри редактора песочницы.
+> **Совет для работы в веб-учебнике:** в `docs/index.html` нажимайте на узлы интерактивных схем прямо внутри уроков, открывайте **Словарь** в шапке (есть режим **«Флэш-карточки»**), отправляйте JS-примеры в тренажёр кнопкой **«В песочницу»** (`Ctrl+Enter` / `Cmd+Enter` для запуска), решайте **10 интерактивных `cy.*` заданий с автопроверкой** в **Живом редакторе `cy.*`** во вкладке **«Симулятор»**, собирайте **достижения** и в конце пройдите вкладку **«Экзамен»**, чтобы получить именной сертификат.
 
 ---
 
@@ -63,6 +67,9 @@ Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
 # Запустить учебный зелёный тест с комментариями (для обучения)
 npm run cy:run:tutorial
 
+# Запустить расширенную реальную практику (4 готовых теста + 3 шаблона для заданий 6–8)
+npm run cy:run:practice
+
 # Открыть графический интерфейс Cypress UI (удобно смотреть шаги и Time Travel)
 npm run cy:open
 
@@ -96,7 +103,7 @@ npm run cy:run:poke -- --env USER_LOGIN=your_email@example.com,USER_PASSWORD=you
 | [docs/03_setup_config_and_ui.md](03_setup_config_and_ui.md) | Установка, `cypress.config.js`, секреты и интерфейс Cypress UI |
 | [docs/04_commands_and_examples.md](04_commands_and_examples.md) | Справочник команд и разбор реальных тестов проекта |
 | [docs/05_limitations_and_pitfalls.md](05_limitations_and_pitfalls.md) | Ограничения Cypress и типичные ошибки новичков |
-| [docs/06_practice_tasks.md](06_practice_tasks.md) | 5 практических заданий с подсказками и самопроверкой |
+| [docs/06_practice_tasks.md](06_practice_tasks.md) | 8 практических заданий с подсказками и самопроверкой |
 
 ### Проект Cypress (`new_cypress/`)
 
@@ -105,6 +112,9 @@ npm run cy:run:poke -- --env USER_LOGIN=your_email@example.com,USER_PASSWORD=you
 | [new_cypress/package.json](../new_cypress/package.json) | Зависимости и npm-скрипты (`cy:open`, `cy:run:*`, `cy:run:tutorial`) |
 | [new_cypress/cypress.config.js](../new_cypress/cypress.config.js) | Конфигурация Cypress (`baseUrl`, размер окна `1920x1080`, `blockHosts`) |
 | [new_cypress/cypress/e2e/tutorial_basics.cy.js](../new_cypress/cypress/e2e/tutorial_basics.cy.js) | Учебный полностью проходящий тест с подробными комментариями |
+| [new_cypress/cypress/e2e/practice_real_world.cy.js](../new_cypress/cypress/e2e/practice_real_world.cy.js) | Расширенная практика: 6 готовых тестов (`LoginPage`, `cy.session()`, стаб `500`, фикстура) + 3 шаблона `it.skip` для заданий 6–8 |
+| [new_cypress/cypress/support/pages/LoginPage.js](../new_cypress/cypress/support/pages/LoginPage.js) | Пример Page Object Model (ES6-класс) для `login.qa.studio` |
+| [.github/workflows/cypress.yml](../.github/workflows/cypress.yml) | Готовый CI/CD workflow GitHub Actions для автозапуска тестов |
 | [new_cypress/cypress/e2e/lesson_locators.cy.js](../new_cypress/cypress/e2e/lesson_locators.cy.js) | 6 кейсов для `login.qa.studio` с локаторами из JSON и `afterEach` |
 | [new_cypress/cypress/e2e/lesson_data.cy.js](../new_cypress/cypress/e2e/lesson_data.cy.js) | Те же 6 кейсов с данными из `default_data.json` |
 | [new_cypress/cypress/e2e/poke.cy.js](../new_cypress/cypress/e2e/poke.cy.js) | E2E-покупка аватара на `pokemonbattle.ru` с `cy.intercept` и `cy.env` |

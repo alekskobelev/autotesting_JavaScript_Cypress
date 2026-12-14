@@ -434,6 +434,24 @@ cy.get(result_page.title)
   <li><strong>UI / E2E-тесты</strong> — открывают реальный браузер и проходят путь пользователя целиком (<code>lesson_data.cy.js</code>, <code>poke.cy.js</code>). Это основная специализация Cypress.</li>
 </ul>
 
+<div class="interactive-diagram" data-diagram-title="Интерактивная пирамида тестирования">
+  <div class="diagram-nodes">
+    <button type="button" class="diagram-node active"
+      data-title="Unit-тесты (основание пирамиды)"
+      data-desc="Проверяют одну конкретную функцию или модуль без запуска браузера и сервера. Выполняются за миллисекунды, поэтому их пишут больше всего."
+      data-code="// Пример логики, которую проверяют unit-тестом&#10;function hasAtSymbol(email) {&#10;  return email.includes('@');&#10;}&#10;// Ожидание: hasAtSymbol('german@dolnikov.ru') === true">Unit-тесты (быстрые, изолированные)</button>
+    <button type="button" class="diagram-node"
+      data-title="API / Интеграционные тесты (середина пирамиды)"
+      data-desc="Отправляют реальные HTTP-запросы к серверу и проверяют статус-код и тело ответа. В Cypress для этого используется команда cy.request() (см. cypress/support/commands.js)."
+      data-code="// Из new_cypress/cypress/support/commands.js&#10;cy.request('GET', 'https://api.pokemonbattle.me/v2/pokemons?page=1')&#10;  .then((response) =&gt; {&#10;    expect(response.status).to.eq(200);&#10;  });">API / Интеграционные (cy.request)</button>
+    <button type="button" class="diagram-node"
+      data-title="UI / E2E-тесты (вершина пирамиды)"
+      data-desc="Открывают настоящий браузер и проверяют путь пользователя целиком: ввод логина, клик по кнопке и видимость результата. Самые дорогие и медленные, поэтому ими покрывают главные сценарии."
+      data-code="// Из new_cypress/cypress/e2e/lesson_data.cy.js&#10;cy.visit('/');&#10;cy.get(main_page.email).type(data.login);&#10;cy.get(main_page.password).type(data.password);&#10;cy.get(main_page.login_button).click();&#10;cy.get(result_page.title).should('be.visible');">UI / E2E (Cypress в браузере)</button>
+  </div>
+  <div class="diagram-detail"></div>
+</div>
+
 <h2>2. HTML, DOM-дерево и CSS-селекторы</h2>
 <p>Когда браузер загружает страницу, он превращает HTML-текст в <strong>DOM</strong> (<em>Document Object Model</em>) — живое дерево элементов в памяти. Для формы входа на <code>login.qa.studio</code> фрагмент DOM устроен так:</p>
 
@@ -519,6 +537,36 @@ cy.get(result_page.title)
   <li><strong>Длинные цепочки с позициями</strong> (<code>div &gt; div &gt; button:nth-child(3)</code>) — <strong>хрупкие</strong>, ломаются от любой новой обёртки в HTML.</li>
 </ol>
 
+<div class="interactive-diagram" data-diagram-title="Интерактивное DOM-дерево формы login.qa.studio">
+  <div class="diagram-nodes">
+    <button type="button" class="diagram-node active"
+      data-title="Контейнер формы: &lt;form id=&quot;form&quot;&gt;"
+      data-desc="Корневой элемент формы авторизации на login.qa.studio. Внутри него лежат поля ввода почты, пароля, кнопка входа и кнопка восстановления пароля."
+      data-code="// CSS-селектор: #form&#10;cy.get('#form').should('be.visible');">1. &lt;form id="form"&gt;</button>
+    <button type="button" class="diagram-node"
+      data-title="Поле email: &lt;input id=&quot;mail&quot;&gt;"
+      data-desc="Текстовое поле для ввода логина (почты). В локаторах проекта хранится в main_page.json под ключом email."
+      data-code="// CSS-селектор: #mail (main_page.email)&#10;cy.get('#mail').type('german@dolnikov.ru');">2. &lt;input id="mail"&gt;</button>
+    <button type="button" class="diagram-node"
+      data-title="Поле пароля: &lt;input id=&quot;pass&quot;&gt;"
+      data-desc="Поле ввода пароля. В проекте хранится в main_page.json под ключом password."
+      data-code="// CSS-селектор: #pass (main_page.password)&#10;cy.get('#pass').type('iLoveqastudio1');">3. &lt;input id="pass"&gt;</button>
+    <button type="button" class="diagram-node"
+      data-title="Кнопка входа: &lt;button id=&quot;loginButton&quot;&gt;"
+      data-desc="Кнопка «Войти». Становится активной после заполнения обоих полей, при клике отправляет форму авторизации."
+      data-code="// CSS-селектор: #loginButton (main_page.login_button)&#10;cy.get('#loginButton').click();">4. &lt;button id="loginButton"&gt;</button>
+    <button type="button" class="diagram-node"
+      data-title="Кнопка восстановления: &lt;button id=&quot;forgotEmailButton&quot;&gt;"
+      data-desc="Кнопка «Забыли пароль?». В beforeEach теста lesson_data.cy.js проверяется цвет её текста, а в 5-м кейсе по ней кликают для перехода на форму восстановления."
+      data-code="// CSS-селектор: #forgotEmailButton (main_page.forgot_pass_btn)&#10;cy.get('#forgotEmailButton')&#10;  .should('have.css', 'color', 'rgb(0, 85, 152)')&#10;  .click();">5. &lt;button id="forgotEmailButton"&gt;</button>
+    <button type="button" class="diagram-node"
+      data-title="Заголовок результата: &lt;h2 id=&quot;messageHeader&quot;&gt;"
+      data-desc="Заголовок всплывающего модального окна с итогом авторизации или восстановления пароля (успех или ошибка валидации)."
+      data-code="// CSS-селектор: #messageHeader (result_page.title)&#10;cy.get('#messageHeader')&#10;  .should('be.visible')&#10;  .and('contain', 'Авторизация прошла успешно');">6. &lt;h2 id="messageHeader"&gt;</button>
+  </div>
+  <div class="diagram-detail"></div>
+</div>
+
 <h2>3. Архитектура Cypress vs Selenium и Playwright</h2>
 <p>Selenium и Playwright запускаются <strong>снаружи браузера</strong> как отдельный процесс и общаются с ним по сетевому протоколу (WebDriver или CDP). Cypress устроен иначе: сам тест-раннер и ваш код тестов работают <strong>внутри того же браузера и в том же цикле событий (event loop)</strong>, что и тестируемый сайт.</p>
 
@@ -584,6 +632,28 @@ cy.get(result_page.title)
   <strong>Пример из <code>poke.cy.js</code>:</strong><br>
   <code>cy.get(poke_page.pay_button).should('not.have.class', 'disable').click();</code><br>
   Здесь <code>cy.get</code> + <code>should('not.have.class', 'disable')</code> будут повторяться, пока кнопка оплаты не разблокируется, и только после этого выполнится ровно один клик.
+</div>
+
+<div class="interactive-diagram" data-diagram-title="Интерактивная схема Retry-ability в Cypress">
+  <div class="diagram-nodes">
+    <button type="button" class="diagram-node active"
+      data-title="Шаг 1. Поиск элемента: cy.get()"
+      data-desc="Cypress ищет элемент в DOM по переданному CSS-селектору. Если элемент ещё не появился (например, модальное окно или ответ сервера задерживается), тест не падает сразу."
+      data-code="// Запрос (Query): пытается найти элемент в DOM&#10;cy.get('#messageHeader')">1. Поиск cy.get()</button>
+    <button type="button" class="diagram-node"
+      data-title="Шаг 2. Проверка условия: .should()"
+      data-desc="Cypress применяет утверждение к найденному элементу (видимость, текст, отсутствие класса disable). Если условие пока не выполнено, цепочка переходит к повторным попыткам."
+      data-code="// Проверка (Assertion): ждёт нужного состояния элемента&#10;cy.get(poke_page.pay_button)&#10;  .should('not.have.class', 'disable')">2. Проверка .should()</button>
+    <button type="button" class="diagram-node"
+      data-title="Шаг 3. Автоповтор каждые ~50 мс"
+      data-desc="Пока не истёк defaultCommandTimeout (по умолчанию 4000 мс), Cypress снова и снова перезапускает запрос cy.get() и проверку .should() без ручных cy.wait(5000)."
+      data-code="// Действие .click() ждёт, пока верхняя пара get + should не пройдёт&#10;cy.get(poke_page.pay_button)&#10;  .should('not.have.class', 'disable')&#10;  .click(); // выполнится ровно 1 раз!">3. Автоповтор (~50 мс)</button>
+    <button type="button" class="diagram-node"
+      data-title="Шаг 4. Успех или Timeout (4000 мс)"
+      data-desc="Как только проверка стала истинной, очередь идёт дальше. Если за 4000 мс условие так и не выполнилось, тест падает с понятной ошибкой Timed out retrying и делает скриншот."
+      data-code="// При необходимости для медленного элемента можно задать свой таймаут:&#10;cy.get('#messageHeader', { timeout: 10000 })&#10;  .should('be.visible');">4. Успех или Timeout (4000 мс)</button>
+  </div>
+  <div class="diagram-detail"></div>
 </div>
 
 <h2>5. Анатомия теста: <code>describe</code>, <code>it</code>, AAA и хуки</h2>

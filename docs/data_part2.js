@@ -212,6 +212,16 @@ screenshotsFolder: "cypress/screenshots" // Папка для скриншото
   <li><code>Cypress.Commands.add(name, fn)</code> — регистрация собственной команды в <code>cypress/support/commands.js</code> (файл <code>e2e.js</code> автоматически импортирует <code>./commands</code>).</li>
 </ul>
 
+<div class="interactive-diagram" data-diagram-title="Поток перехвата сети cy.intercept()">
+  <div class="diagram-nodes">
+    <button type="button" class="diagram-node active" data-title="1. Регистрация шпиона: cy.intercept()" data-desc="Перехватчик объявляется ДО действия, которое вызовет запрос. Cypress запоминает шаблон URL и вешает на него алиас через .as('payments')." data-code="cy.intercept('POST', 'https://lavka.pokemonbattle.ru/payments').as('payments');">1. Регистрация cy.intercept()</button>
+    <button type="button" class="diagram-node" data-title="2. Действие пользователя: .click()" data-desc="Тест нажимает кнопку отправки формы или оплаты. В этот момент браузер формирует и отправляет сетевой запрос на сервер." data-code="cy.get(poke_page.threeds_submit)&#10;  .should('not.have.class', 'disable')&#10;  .click();">2. Действие .click()</button>
+    <button type="button" class="diagram-node" data-title="3. Перехват XHR / Fetch в прокси Cypress" data-desc="Локальный прокси Cypress перехватывает подходящий запрос, может проверить тело req.body, подменить ответ (stub) или просто пропустить его к реальному серверу." data-code="cy.intercept('POST', '**/luhn_check', (req) =&gt; {&#10;  if (req.body?.card_number === poke_data.card_number) {&#10;    req.alias = 'luhnCheckValid';&#10;  }&#10;});">3. Перехват XHR/Fetch</button>
+    <button type="button" class="diagram-node" data-title="4. Синхронизация и проверка: cy.wait('@alias')" data-desc="Вместо ненадёжной паузы cy.wait(5000) тест ждёт ровно завершения нужного запроса и проверяет HTTP-статус ответа сервера." data-code="cy.wait('@payments')&#10;  .its('response.statusCode')&#10;  .should('eq', 200);">4. Ожидание cy.wait('@alias')</button>
+  </div>
+  <div class="diagram-detail"></div>
+</div>
+
 <pre><code class="language-js">// cypress/support/commands.js
 Cypress.Commands.add("logout", () =&gt; {
   cy.request("GET", "https://api.pokemonbattle.me/v2/pokemons?page=1").then((response) =&gt; {
@@ -359,8 +369,8 @@ cy.wait("@payments").its("response.statusCode").should("eq", 200);</code></pre>
 Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
 npm run cy:run:tutorial</code></pre>
 
-<h2>2. Пять практических заданий</h2>
-<p>Выполняйте задачи по порядку и проверяйте себя командой <code>npm run cy:run:tutorial</code> (или указанной командой самопроверки) после каждого шага.</p>
+<h2>2. Восемь практических заданий</h2>
+<p>Задания 1–5 выполняются на базе <code>tutorial_basics.cy.js</code> (проверка: <code>npm run cy:run:tutorial</code>), а задания 6–8 — на реальных заготовках <code>it.skip(...)</code> в файле <code>practice_real_world.cy.js</code> (проверка: <code>npm run cy:run:practice</code>).</p>
 
 <h3>Задание 1. Добавить проверку и новый кейс в tutorial_basics.cy.js</h3>
 <p><strong>Файл:</strong> <code>new_cypress/cypress/e2e/tutorial_basics.cy.js</code></p>
@@ -484,6 +494,63 @@ describe("Проверка восстановления пароля", () =&gt; 
     cy.get(recovery_password_page.email).type(data.invalid_email);
     cy.get(recovery_password_page.send_button).click();
     cy.get(result_page.title).should("be.visible").and("contain.text", "Нужно исправить проблему валидации");
+  });
+});</code></pre>
+</details>
+
+<h3>Задание 6. Мобильный viewport и закрытие формы восстановления (practice_real_world.cy.js)</h3>
+<p><strong>Файл:</strong> <code>new_cypress/cypress/e2e/practice_real_world.cy.js</code> (команда проверки: <code>npm run cy:run:practice</code>)</p>
+<ol>
+  <li>Замените <code>it.skip</code> на <code>it</code> в <code>Задании 6</code>.</li>
+  <li>Установите размер экрана <code>cy.viewport(375, 812)</code>, откройте форму восстановления по <code>main_page.forgot_pass_btn</code> и проверьте <code>#forgotForm &gt; .header</code>.</li>
+  <li>Закройте форму кликом по <code>#exitRestoreButton</code> и проверьте видимость <code>main_page.email</code>.</li>
+</ol>
+<details>
+  <summary>Подсказка и решение</summary>
+  <pre><code class="language-js">it("Задание 6: Проверка мобильного viewport (375x812) и закрытия формы восстановления", () =&gt; {
+  cy.viewport(375, 812);
+  cy.get(main_page.forgot_pass_btn).click();
+  cy.get("#forgotForm &gt; .header").should("be.visible");
+  cy.get("#exitRestoreButton").click();
+  cy.get(main_page.email).should("be.visible");
+});</code></pre>
+</details>
+
+<h3>Задание 7. Массовая проверка невалидных email-адресов через цикл</h3>
+<p><strong>Файл:</strong> <code>new_cypress/cypress/e2e/practice_real_world.cy.js</code></p>
+<ol>
+  <li>Снимите <code>.skip</code> с <code>Задания 7</code>.</li>
+  <li>Переберите массив <code>["plainaddress", "user@", "@domain.ru"]</code> через <code>forEach</code>: введите адрес и пароль, нажмите <code>main_page.login_button</code>, проверьте текст <code>'Нужно исправить проблему валидации'</code> и закройте модальное окно через <code>result_page.close</code>.</li>
+</ol>
+<details>
+  <summary>Подсказка и решение</summary>
+  <pre><code class="language-js">it("Задание 7: Массовая проверка невалидных email-адресов через цикл", () =&gt; {
+  const badEmails = ["plainaddress", "user@", "@domain.ru"];
+  badEmails.forEach((badEmail) =&gt; {
+    cy.get(main_page.email).type(badEmail);
+    cy.get(main_page.password).type("iLoveqastudio1");
+    cy.get(main_page.login_button).click();
+    cy.get(result_page.title).should("be.visible").and("contain.text", "Нужно исправить проблему валидации");
+    cy.get(result_page.close).click();
+  });
+});</code></pre>
+</details>
+
+<h3>Задание 8. Стаб ответа API с фикстурой example.json</h3>
+<p><strong>Файл:</strong> <code>new_cypress/cypress/e2e/practice_real_world.cy.js</code></p>
+<ol>
+  <li>Снимите <code>.skip</code> с <code>Задания 8</code>.</li>
+  <li>Зарегистрируйте <code>cy.intercept("GET", "/api/profile", { fixture: "example.json" }).as("profileStub")</code>.</li>
+  <li>Инициируйте <code>win.fetch("/api/profile")</code>, дождитесь <code>cy.wait("@profileStub")</code> и проверьте <code>statusCode === 200</code> и <code>body.email === "hello@cypress.io"</code>.</li>
+</ol>
+<details>
+  <summary>Подсказка и решение</summary>
+  <pre><code class="language-js">it("Задание 8: Стаб API-ответа с фикстурой example.json", () =&gt; {
+  cy.intercept("GET", "/api/profile", { fixture: "example.json" }).as("profileStub");
+  cy.window().then((win) =&gt; win.fetch("/api/profile"));
+  cy.wait("@profileStub").then((interception) =&gt; {
+    expect(interception.response.statusCode).to.eq(200);
+    expect(interception.response.body.email).to.eq("hello@cypress.io");
   });
 });</code></pre>
 </details>
@@ -779,7 +846,25 @@ jobs:
 <ul>
   <li><strong>Коды возврата (Exit codes):</strong> если все тесты прошли, Cypress завершается с кодом <code>0</code> (пайплайн зелёный); при любом падении возвращает ненулевой код (например, <code>1</code>), блокируя мерж сломанного кода.</li>
   <li><strong>Артефакты при падении (<code>if: failure()</code>):</strong> скриншоты и видео прикрепляются к сборке CI, чтобы баг можно было расследовать без воспроизведения вручную.</li>
+  <li><strong>Готовый рабочий пример в репозитории:</strong> смотрите реальный workflow в <code>.github/workflows/cypress.yml</code>, а также живой пример Page Object + <code>cy.session()</code> + стабов в <code>new_cypress/cypress/support/pages/LoginPage.js</code> и <code>new_cypress/cypress/e2e/practice_real_world.cy.js</code>.</li>
 </ul>
+
+<h3>6. Токен-авторизация (JWT/OAuth) и работа с файлами (<code>.selectFile</code>, <code>cy.readFile</code>)</h3>
+<p>В современных SPA-приложениях вход часто завязан на JWT-токен в <code>localStorage</code> или <code>cookie</code>, а в формах есть загрузка/скачивание файлов:</p>
+<pre><code class="language-js">// 1. Программный вход через API + запись JWT-токена в localStorage до cy.visit()
+cy.session("jwt-user", () =&gt; {
+  cy.request("POST", "/api/auth/login", { email, password }).then((res) =&gt; {
+    window.localStorage.setItem("access_token", res.body.token);
+  });
+});
+
+// 2. Загрузка файла в input[type="file"]
+cy.get('input[type="file"]').selectFile("cypress/fixtures/example.json", { force: true });
+
+// 3. Проверка локального файла или скачанного отчёта
+cy.readFile("cypress/fixtures/example.json").then((data) =&gt; {
+  expect(data.email).to.eq("hello@cypress.io");
+});</code></pre>
 `
     }
 );
@@ -941,3 +1026,821 @@ function parseApiResponse(rawText) {
 parseApiResponse(rawResponse);
 parseApiResponse(brokenResponse);`
 });
+
+window.COURSE_EXAM = [
+    {
+        moduleId: "00-overview",
+        moduleLabel: "00. Старт курса",
+        question: "Почему нельзя запускать команду npx cypress run без параметра --spec в этом проекте?",
+        options: [
+            "Cypress откажется запускаться без ключа --browser",
+            "Без --spec Cypress выполнит также незаполненный шаблон skelet.cy.js с адресом 'ДОМЕН', который упадёт",
+            "Без --spec удалятся файлы в cypress/helpers/",
+            "Команда --spec обязательна только для запуска poke.cy.js"
+        ],
+        correctIndex: 1,
+        explanation: "В cypress/e2e/ лежит пустой шаблон skelet.cy.js для самостоятельных заданий. Используйте npm run cy:run:tutorial, cy:run:login или передавайте --spec явно."
+    },
+    {
+        moduleId: "01-js",
+        moduleLabel: "01. Основы JS",
+        question: "Что вернёт выражение USER_LOGIN || poke_data.login, если USER_LOGIN равен пустой строке ''?",
+        options: [
+            "Пустую строку ''",
+            "Значение undefined",
+            "Запасное значение poke_data.login",
+            "Ошибку TypeError"
+        ],
+        correctIndex: 2,
+        explanation: "Логический оператор ИЛИ (||) возвращает первый истинный (truthy) операнд, поэтому при пустом USER_LOGIN подставляется poke_data.login."
+    },
+    {
+        moduleId: "01-js",
+        moduleLabel: "01. Основы JS",
+        question: "Как безопасно прочитать свойство card_number у объекта req.body, если body может оказаться undefined?",
+        options: [
+            "req.body.card_number!",
+            "req.body?.card_number",
+            "req.body->card_number",
+            "req.body::card_number"
+        ],
+        correctIndex: 1,
+        explanation: "Опциональная цепочка (?.) возвращает undefined вместо выброса TypeError, если слева находится null или undefined."
+    },
+    {
+        moduleId: "02-theory",
+        moduleLabel: "02. Теория и архитектура",
+        question: "Какой селектор считается самым надёжным и устойчивым к изменениям вёрстки?",
+        options: [
+            "Длинный путь от body через :nth-child(2)",
+            "Автогенерируемый CSS-класс вроде .sc-dkzDqf",
+            "Специальный тестовый атрибут вроде [data-qa=\"shop\"]",
+            "Стилизованный тег div > span > button"
+        ],
+        correctIndex: 2,
+        explanation: "Атрибуты data-qa / data-testid создаются специально для автотестов и не зависят от редизайна и пересборки CSS-классов."
+    },
+    {
+        moduleId: "02-theory",
+        moduleLabel: "02. Теория и архитектура",
+        question: "Какие команды в Cypress обладают встроенной Retry-ability (автоповтором до таймаута)?",
+        options: [
+            "Только команды действий: .click() и .type()",
+            "Запросы поиска и проверки: cy.get(), cy.contains(), .should()",
+            "Только cy.visit() и cy.reload()",
+            "Только команды внутри afterEach()"
+        ],
+        correctIndex: 1,
+        explanation: "Cypress повторяет команды поиска и утверждения .should() до появления ожидаемого состояния, а действия вроде .click() выполняются один раз после проверок готовности."
+    },
+    {
+        moduleId: "03-setup-ui",
+        moduleLabel: "03. Настройка и UI",
+        question: "Какой способ чтения переменных окружения работает в Cypress 16.5.0?",
+        options: [
+            "Синхронный вызов Cypress.env('USER_LOGIN')",
+            "Асинхронная команда cy.env(['USER_LOGIN']).then(({ USER_LOGIN }) => ...)",
+            "Глобальный объект window.CypressEnv",
+            "Чтение через cy.fixture('cypress.env.json')"
+        ],
+        correctIndex: 1,
+        explanation: "В Cypress 16.5.0 синхронный Cypress.env() удалён — переменные читаются через асинхронную команду cy.env([...]).then(...)."
+    },
+    {
+        moduleId: "03-setup-ui",
+        moduleLabel: "03. Настройка и UI",
+        question: "Что нужно выполнить в PowerShell на Windows, если Cypress не стартует из встроенного терминала IDE?",
+        options: [
+            "Переустановить Cypress через npm install -g cypress",
+            "Сбросить переменную окружения Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue",
+            "Удалить файл .node-version",
+            "Отключить baseUrl в cypress.config.js"
+        ],
+        correctIndex: 1,
+        explanation: "IDE на Electron задают ELECTRON_RUN_AS_NODE=1, из-за чего Cypress запускается как обычный Node.js вместо браузерного процесса."
+    },
+    {
+        moduleId: "04-commands",
+        moduleLabel: "04. Команды и примеры",
+        question: "Зачем в lesson_locators.cy.js используется хук afterEach() с кликом по result_page.close?",
+        options: [
+            "Чтобы сохранить пароль в cookies",
+            "Чтобы закрыть модальное окно результата и проверить его скрытие после каждого теста",
+            "Чтобы перезапустить сервер login.qa.studio",
+            "Чтобы очистить папку screenshots"
+        ],
+        correctIndex: 1,
+        explanation: "afterEach() автоматически закрывает всплывающее окно результата и проверяет, что result_page.title стал невидимым (not.be.visible)."
+    },
+    {
+        moduleId: "04-commands",
+        moduleLabel: "04. Команды и примеры",
+        question: "Какую проблему в poke.cy.js решает комбинация { delay: 60 } и условного алиаса req.alias = 'luhnCheckValid'?",
+        options: [
+            "Обходит 3DS-подтверждение на сервере",
+            "Устраняет гонку запросов /luhn_check при быстром вводе номера карты",
+            "Скрывает номер карты из видеоотчёта",
+            "Заменяет собой cy.visit()"
+        ],
+        correctIndex: 1,
+        explanation: "Запросы с неполным номером карты возвращают 400 и могут прийти позже ответа 200; задержка ввода и ожидание запроса с полным номером решают гонку."
+    },
+    {
+        moduleId: "05-limitations",
+        moduleLabel: "05. Ограничения и ошибки",
+        question: "Как обойти ограничение одной вкладки в Cypress, если ссылка имеет target=\"_blank\"?",
+        options: [
+            "Открыть вторую вкладку через cy.tab(2)",
+            "Удалить атрибут через .invoke('removeAttr', 'target') перед кликом",
+            "Использовать cy.origin() без URL",
+            "Указать twoTabs: true в cypress.config.js"
+        ],
+        correctIndex: 1,
+        explanation: "Удаление target='_blank' заставляет браузер открыть целевую страницу в текущей вкладке, доступной Cypress."
+    },
+    {
+        moduleId: "05-limitations",
+        moduleLabel: "05. Ограничения и ошибки",
+        question: "Почему запуск --browser chrome против login.qa.studio может падать на Windows с цветом кнопки rgb(0, 0, 0)?",
+        options: [
+            "На сайте отсутствует кнопка #forgotEmailButton",
+            "Антивирус (например, Kaspersky) перехватывает HTTPS через прокси Cypress и блокирует CSS/JS со статусом 499",
+            "Chrome не поддерживает rgb-цвета",
+            "В lesson_locators.cy.js опечатка в ожидаемом цвете"
+        ],
+        correctIndex: 1,
+        explanation: "Из-за блокировки styles.css со статусом 499 страница рендерится без стилей; в таком окружении используют Electron или исключение для прокси."
+    },
+    {
+        moduleId: "06-practice",
+        moduleLabel: "06. Практика",
+        question: "Какое ключевое отличие tutorial_basics.cy.js от lesson_locators.cy.js?",
+        options: [
+            "tutorial_basics.cy.js не использует cy.visit('/')",
+            "tutorial_basics.cy.js содержит только проходящие зелёные тесты (без падающего кейса с регистром) и подробные комментарии",
+            "tutorial_basics.cy.js запускается только в Chrome",
+            "tutorial_basics.cy.js тестирует сайт pokemonbattle.ru"
+        ],
+        correctIndex: 1,
+        explanation: "Учебный файл tutorial_basics.cy.js специально сделан полностью зелёным (4 passing) для безопасной практики новичков."
+    },
+    {
+        moduleId: "07-pro-qa",
+        moduleLabel: "07. Pro QA и CI/CD",
+        question: "Что даёт команда cy.session() в паре с авторизацией через cy.request()?",
+        options: [
+            "Кэширует авторизованную сессию (cookies/storage) между тестами и избавляет от медленного логина через UI в каждом it()",
+            "Автоматически чинит падающие селекторы",
+            "Отключает проверку статус-кодов в cy.wait()",
+            "Запускает тесты без Node.js"
+        ],
+        correctIndex: 0,
+        explanation: "API-логин внутри cy.session() выполняется за миллисекунды, а сессия переиспользуется последующими тестами."
+    },
+    {
+        moduleId: "07-pro-qa",
+        moduleLabel: "07. Pro QA и CI/CD",
+        question: "Какой префикс должен быть у переменной окружения в CI/CD (GitHub Actions), чтобы Cypress автоматически передал её в cy.env()?",
+        options: [
+            "NODE_",
+            "CYPRESS_",
+            "QA_KIT_",
+            "TEST_ENV_"
+        ],
+        correctIndex: 1,
+        explanation: "Любая переменная ОС с префиксом CYPRESS_ (например, CYPRESS_USER_LOGIN) автоматически доступна в тестах через cy.env(['USER_LOGIN'])."
+    },
+    {
+        moduleId: "08-js-pro-ts",
+        moduleLabel: "08. JS Pro и TypeScript",
+        question: "Зачем в реальном проекте используют класс Page Object (например, LoginPage.js) поверх JSON-локаторов?",
+        options: [
+            "Чтобы инкапсулировать и селекторы, и повторяемые сценарии действий (login, closeResultModal) в одном переиспользуемом объекте",
+            "Чтобы Cypress перестал проверять статус-коды в cy.visit()",
+            "Чтобы заменить package.json",
+            "Чтобы запретить использование .should() в тестах"
+        ],
+        correctIndex: 0,
+        explanation: "Page Object объединяет локаторы и методы действий: при изменении интерфейса тест правят в одном классе, а не в десятках спецификаций."
+    },
+    {
+        moduleId: "08-js-pro-ts",
+        moduleLabel: "08. JS Pro и TypeScript",
+        question: "Что даёт настройка \"types\": [\"cypress\", \"node\"] в tsconfig.json для QA-проекта на TypeScript?",
+        options: [
+            "Автоматически устанавливает Chrome",
+            "Подключает автодополнение и проверку типов для глобального объекта cy, Mocha (describe/it) и модулей Node.js",
+            "Отключает строгую проверку типов",
+            "Запускает тесты в облаке"
+        ],
+        correctIndex: 1,
+        explanation: "Поле types в tsconfig.json подсказывает TypeScript и IDE типы всех команд Cypress и встроенных функций."
+    }
+];
+
+window.COURSE_ACHIEVEMENTS = [
+    {
+        id: "first-lesson",
+        icon: "🌱",
+        title: "Первый шаг",
+        desc: "Отметить 1 урок пройденным"
+    },
+    {
+        id: "all-lessons",
+        icon: "🎓",
+        title: "Полный курс",
+        desc: "Пройти все 10 модулей"
+    },
+    {
+        id: "quiz-master",
+        icon: "🎯",
+        title: "Без ошибок",
+        desc: "Пройти любой мини-тест на 100%"
+    },
+    {
+        id: "sandbox-runner",
+        icon: "⚡",
+        title: "Практик JS",
+        desc: "Запустить код в JS-песочнице"
+    },
+    {
+        id: "simulator-explorer",
+        icon: "🧭",
+        title: "Повелитель очереди",
+        desc: "Пройти симулятор Cypress до конца"
+    },
+    {
+        id: "antipattern-spotted",
+        icon: "🕵️",
+        title: "Охотник за антипаттернами",
+        desc: "Разобрать ошибку const x = cy.get(...) в симуляторе"
+    },
+    {
+        id: "flashcards-pro",
+        icon: "🧠",
+        title: "Мастер терминов",
+        desc: "Отметить 5 терминов «Знаю» во флэш-карточках"
+    },
+    {
+        id: "exam-passed",
+        icon: "🏆",
+        title: "Сертифицированный QA",
+        desc: "Сдать итоговый экзамен от 75%"
+    }
+];
+
+window.COURSE_MODULES.push({
+    id: "08-js-pro-ts",
+    number: "08",
+    title: "Углублённый JS и TypeScript для QA: классы, async/await и Page Object",
+    subtitle: "Переход от скриптов к архитектуре масштабируемых автотестов",
+    readingTime: "15 мин",
+    html: `
+<h2>1. Классы ES6 и паттерн Page Object Model (POM)</h2>
+<p>В проекте <code>new_cypress</code> мы выносим селекторы в JSON-файлы (<code>main_page.json</code>, <code>result_page.json</code>) — это простая и удобная схема для старта. Когда тестов становится десятки или сотни, в крупных командах идут дальше и объединяют селекторы и действия со страницей в один <strong>класс (Page Object)</strong>:</p>
+
+<pre><code class="language-js">// cypress/pages/LoginPage.js
+export class LoginPage {
+  // Геттеры или свойства возвращают локаторы страницы
+  elements = {
+    emailInput: () =&gt; cy.get("#mail"),
+    passwordInput: () =&gt; cy.get("#pass"),
+    loginButton: () =&gt; cy.get("#loginButton"),
+    resultTitle: () =&gt; cy.get("#messageHeader"),
+  };
+
+  visit() {
+    cy.visit("/");
+    return this;
+  }
+
+  login(email, password) {
+    this.elements.emailInput().type(email);
+    this.elements.passwordInput().type(password, { log: false });
+    this.elements.loginButton().click();
+    return this;
+  }
+}</code></pre>
+
+<table>
+  <thead>
+    <tr><th>Подход</th><th>Плюсы</th><th>Когда выбирать</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>JSON-локаторы (<code>main_page.json</code>)</td><td>Минимум кода, понятен новичкам, легко править селекторы.</td><td>Небольшие и средние наборы тестов (как в учебном <code>new_cypress</code>).</td></tr>
+    <tr><td>Page Object (<code>class LoginPage</code>)</td><td>Инкапсулирует и локаторы, и методы шагов (<code>loginPage.login(...)</code>), удобно переиспользовать сложные сценарии.</td><td>Крупные проекты с множеством переиспользуемых форм и сложной логикой.</td></tr>
+  </tbody>
+</table>
+
+<h2>2. Promise и async/await в JavaScript vs очередь команд Cypress</h2>
+<p>В обычном JavaScript сетевые запросы и таймеры работают асинхронно через <strong><code>Promise</code></strong> и синтаксис <strong><code>async / await</code></strong>:</p>
+
+<pre><code class="language-js">// Обычный JS (или Node.js-код внутри cy.task в cypress.config.js)
+async function loadUser() {
+  const response = await fetch("/api/user");
+  const data = await response.json();
+  return data;
+}</code></pre>
+
+<div class="callout warn">
+  <strong>Почему в тестах Cypress НЕ пишут <code>await cy.get(...)</code>!</strong><br>
+  Команды <code>cy.*</code> не возвращают стандартный <code>Promise</code>, а добавляют задачи во внутреннюю <strong>очередь команд (Command Queue)</strong> и возвращают объект <code>Chainer</code>. Использование <code>async / await</code> прямо внутри <code>it()</code> ломает порядок выполнения очереди Cypress. Для работы с результатом команды в тесте используют <code>.then(...)</code>, а <code>async / await</code> применяют в Node.js-задачах (<code>setupNodeEvents</code> / <code>cy.task()</code>) или сторонних утилитах.
+</div>
+
+<h2>3. Основы TypeScript для QA-инженера</h2>
+<p><strong>TypeScript (TS)</strong> — это JavaScript со статической проверкой типов ещё до запуска теста в браузере. Вместо ошибки в рантайме через 5 минут прогона редактор сразу подсветит опечатку в имени поля или неверный тип аргумента.</p>
+
+<pre><code class="language-js">// 1. Описание формы тестовых данных через interface
+interface UserData {
+  login: string;
+  password: string;
+  isAdmin?: boolean; // необязательное поле
+}
+
+// 2. Типизация аргументов функции
+function fillLoginForm(user: UserData): void {
+  cy.get("#mail").type(user.login);
+  cy.get("#pass").type(user.password, { log: false });
+}
+
+// 3. Расширение типов для кастомных команд (cypress/support/commands.d.ts)
+declare namespace Cypress {
+  interface Chainable {
+    login(email: string, password: string): Chainable&lt;void&gt;;
+  }
+}</code></pre>
+
+<p>Чтобы TypeScript знал про глобальный объект <code>cy</code> и команды Mocha (<code>describe</code>, <code>it</code>), в корне проекта создают <code>tsconfig.json</code>:</p>
+<pre><code class="language-json">{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "types": ["cypress", "node"]
+  },
+  "include": ["**/*.ts"]
+}</code></pre>
+
+<div class="callout tip">
+  <strong>Попробуйте на практике:</strong> переключитесь во вкладку <strong>«Песочница JS»</strong>, чтобы запустить примеры классов и промисов (пресеты 6 и 7), или откройте вкладку <strong>«Симулятор» → «Живой код cy.* + Задания»</strong> и решите 10 практических задач прямо в браузере!
+</div>
+`
+});
+
+window.COURSE_QUIZZES["08-js-pro-ts"] = [
+    {
+        question: "Что объединяет в себе класс Page Object (например, class LoginPage)?",
+        options: [
+            "Только настройки cypress.config.js",
+            "Селекторы элементов страницы и методы взаимодействия с ними в одном классе",
+            "Только список npm-скриптов",
+            "Только HTTP-запросы без браузера"
+        ],
+        correctIndex: 1,
+        explanation: "Page Object Model (POM) инкапсулирует как локаторы элементов, так и действия пользователя (visit, login) в методах класса."
+    },
+    {
+        question: "Почему внутри тестов Cypress (в it()) нельзя писать await cy.get('#mail')?",
+        options: [
+            "В Cypress запрещено использовать слово const",
+            "Команды cy.* возвращают объект Chainer и ставятся в очередь команд Cypress, а не возвращают обычный Promise",
+            "Оператор await работает только с CSS-селекторами",
+            "TypeScript не поддерживает await"
+        ],
+        correctIndex: 1,
+        explanation: "Команды Cypress управляются собственной очередью Command Queue; для последовательной обработки значений используется .then(), а async/await уместен в Node-коде вроде cy.task()."
+    },
+    {
+        question: "Какой файл и настройка нужны в TypeScript-проекте, чтобы компилятор знал о командах cy.*?",
+        options: [
+            "В package.json добавить cypress: true",
+            "В tsconfig.json указать \"types\": [\"cypress\"]",
+            "Переименовать cypress.config.js в cypress.env.json",
+            "Удалить commands.js"
+        ],
+        correctIndex: 1,
+        explanation: "Поле \"types\": [\"cypress\"] в tsconfig.json подключает встроенные определения типов Cypress (cy, Cypress, describe, it)."
+    },
+    {
+        question: "Для чего в TypeScript используют declare namespace Cypress { interface Chainable { ... } }?",
+        options: [
+            "Чтобы ускорить загрузку Electron",
+            "Чтобы добавить автодополнение и проверку типов для собственных команд из Cypress.Commands.add",
+            "Чтобы заблокировать внешние домены",
+            "Чтобы преобразовать JSON в HTML"
+        ],
+        correctIndex: 1,
+        explanation: "Расширение интерфейса Cypress.Chainable в commands.d.ts сообщает TypeScript о существовании вашей кастомной команды (например, cy.login)."
+    }
+];
+
+window.JS_PRESETS.push(
+    {
+        id: "class-page-object",
+        title: "6. ES6-класс и Page Object",
+        description: "Создание класса LoginPage с инкапсуляцией локаторов и методов",
+        code: `class LoginPage {
+  constructor(baseUrl) {
+    this.baseUrl = baseUrl;
+    this.selectors = {
+      email: "#mail",
+      password: "#pass",
+      submit: "#loginButton"
+    };
+  }
+
+  describeStep(email) {
+    console.log(\`Открываем \${this.baseUrl}\`);
+    console.log(\`Вводим \${email} в поле \${this.selectors.email}\`);
+    console.log(\`Кликаем по кнопке \${this.selectors.submit}\`);
+  }
+}
+
+const loginPage = new LoginPage("https://login.qa.studio");
+loginPage.describeStep("german@dolnikov.ru");`
+    },
+    {
+        id: "promise-async-await",
+        title: "7. Promise и цепочка .then()",
+        description: "Как работают асинхронные операции в JavaScript через Promise",
+        code: `function fakeApiLogin(email) {
+  return new Promise((resolve, reject) => {
+    if (email.includes("@")) {
+      resolve({ status: 200, message: "Авторизация прошла успешно" });
+    } else {
+      reject(new Error("Нужно исправить проблему валидации"));
+    }
+  });
+}
+
+fakeApiLogin("german@dolnikov.ru")
+  .then((res) => {
+    console.log("Успех:", res.status, res.message);
+    return fakeApiLogin("invalid-email");
+  })
+  .catch((err) => {
+    console.error("Перехвачена ошибка Promise:", err.message);
+  });`
+    }
+);
+
+window.COURSE_GLOSSARY.push(
+    {
+        term: "Page Object (POM)",
+        category: "Архитектура тестов",
+        definition: "Паттерн проектирования автотестов, при котором каждая страница или компонент описывается классом с её локаторами и методами действий.",
+        example: "const loginPage = new LoginPage(); loginPage.login(email, pass);"
+    },
+    {
+        term: "Promise / async-await",
+        category: "JavaScript",
+        definition: "Механизм асинхронных операций в JS. В обычном JS и cy.task() используют Promise и async/await, а в тестах Cypress — очередь Command Queue и .then().",
+        example: "const data = await fetch('/api').then(r => r.json());"
+    },
+    {
+        term: "TypeScript",
+        category: "Язык и типизация",
+        definition: "Надмножество JavaScript со статической типизацией. Позволяет ловить опечатки в данных и локаторах на этапе написания кода, а также типизировать Cypress.Chainable.",
+        example: "interface UserData { login: string; password: string; }"
+    },
+    {
+        term: "JWT / Token Auth",
+        category: "Архитектура и API",
+        definition: "Авторизация по токену (JSON Web Token), который получают через POST-запрос cy.request() и сохраняют в localStorage/cookies внутри cy.session().",
+        example: "window.localStorage.setItem('access_token', res.body.token);"
+    },
+    {
+        term: ".selectFile() / cy.readFile()",
+        category: "Команды Cypress",
+        definition: "Команды для загрузки файлов в input[type='file'] без системного окна ОС и чтения локальных/скачанных файлов для проверки содержимого.",
+        example: "cy.get('input[type=\"file\"]').selectFile('cypress/fixtures/example.json');"
+    }
+);
+
+window.CY_CHALLENGES = [
+    {
+        id: "ch-login-success",
+        title: "1. Успешный вход",
+        description: "Откройте '/', введите логин 'german@dolnikov.ru' в #mail и пароль 'iLoveqastudio1' в #pass, нажмите #loginButton и проверьте, что #messageHeader видим и содержит 'Авторизация прошла успешно'.",
+        starterCode: `cy.visit('/');
+cy.get('#mail').type('german@dolnikov.ru');
+// Допишите ввод пароля, клик по #loginButton и проверку #messageHeader`,
+        rules: {
+            requirePass: true,
+            expectedUrlIncludes: "/",
+            expectedModalVisible: true,
+            expectedModalText: "Авторизация прошла успешно",
+            minSteps: 5
+        }
+    },
+    {
+        id: "ch-disabled-btn",
+        title: "2. Проверка disabled-кнопки",
+        description: "Откройте '/', убедитесь, что #loginButton изначально отключена (be.disabled), введите только email в #mail и снова проверьте, что кнопка всё ещё be.disabled.",
+        starterCode: `cy.visit('/');
+cy.get('#loginButton').should('be.disabled');
+// Введите только #mail и проверьте #loginButton ещё раз`,
+        rules: {
+            requirePass: true,
+            expectedUrlIncludes: "/",
+            expectedModalVisible: false,
+            expectedButtonDisabled: true,
+            minSteps: 4
+        }
+    },
+    {
+        id: "ch-wrong-pass",
+        title: "3. Неверный пароль",
+        description: "Откройте '/', введите 'german@dolnikov.ru' и неверный пароль 'wrong123', нажмите #loginButton и проверьте текст 'Такого логина или пароля нет' в #messageHeader.",
+        starterCode: `cy.visit('/');
+cy.get('#mail').type('german@dolnikov.ru');
+cy.get('#pass').type('wrong123');
+// Нажмите #loginButton и проверьте сообщение об ошибке`,
+        rules: {
+            requirePass: true,
+            expectedUrlIncludes: "/",
+            expectedModalVisible: true,
+            expectedModalText: "Такого логина или пароля нет",
+            minSteps: 5
+        }
+    },
+    {
+        id: "ch-close-modal",
+        title: "4. Закрытие окна результата",
+        description: "Выполните успешный вход ('german@dolnikov.ru' / 'iLoveqastudio1'), затем нажмите на крестик #exitMessageButton и проверьте, что #messageHeader скрылся (not.be.visible).",
+        starterCode: `cy.visit('/');
+cy.get('#mail').type('german@dolnikov.ru');
+cy.get('#pass').type('iLoveqastudio1');
+cy.get('#loginButton').click();
+cy.get('#messageHeader').should('be.visible');
+// Закройте окно через #exitMessageButton и проверьте not.be.visible`,
+        rules: {
+            requirePass: true,
+            expectedUrlIncludes: "/",
+            expectedModalVisible: false,
+            minSteps: 7
+        }
+    },
+    {
+        id: "ch-wrong-login",
+        title: "5. Неверный логин и верный пароль",
+        description: "Откройте '/', введите неверный логин 'man@dolnikov.ru' и верный пароль 'iLoveqastudio1', нажмите #loginButton и проверьте, что #messageHeader содержит 'Такого логина или пароля нет'.",
+        starterCode: `cy.visit('/');
+cy.get('#mail').type('man@dolnikov.ru');
+// TODO: введите верный пароль 'iLoveqastudio1', кликните #loginButton и проверьте #messageHeader`,
+        rules: {
+            requirePass: true,
+            expectedUrlIncludes: "/",
+            expectedModalVisible: true,
+            expectedModalText: "Такого логина или пароля нет",
+            minSteps: 5
+        }
+    },
+    {
+        id: "ch-no-at-validation",
+        title: "6. Валидация email без символа @",
+        description: "Откройте '/', введите некорректный email 'germandolnikov.ru' (без @) и пароль 'iLoveqastudio1', нажмите #loginButton и проверьте сообщение 'Нужно исправить проблему валидации'.",
+        starterCode: `cy.visit('/');
+cy.get('#mail').type('germandolnikov.ru');
+// TODO: введите пароль 'iLoveqastudio1', нажмите #loginButton и проверьте #messageHeader`,
+        rules: {
+            requirePass: true,
+            expectedUrlIncludes: "/",
+            expectedModalVisible: true,
+            expectedModalText: "Нужно исправить проблему валидации",
+            minSteps: 5
+        }
+    },
+    {
+        id: "ch-forgot-css",
+        title: "7. Проверка цвета кнопки «Забыли пароль?»",
+        description: "Откройте '/' и проверьте CSS-цвет кнопки #forgotEmailButton с помощью .should('have.css', 'color', 'rgb(0, 85, 152)').",
+        starterCode: `cy.visit('/');
+// TODO: проверьте цвет #forgotEmailButton через .should('have.css', 'color', 'rgb(0, 85, 152)')`,
+        rules: {
+            requirePass: true,
+            expectedUrlIncludes: "/",
+            minSteps: 2
+        }
+    },
+    {
+        id: "ch-button-enable",
+        title: "8. Разблокировка кнопки после ввода обоих полей",
+        description: "Откройте '/', введите email 'german@dolnikov.ru', проверьте, что #loginButton пока be.disabled, затем введите пароль 'iLoveqastudio1' и проверьте, что кнопка стала not.be.disabled.",
+        starterCode: `cy.visit('/');
+cy.get('#mail').type('german@dolnikov.ru');
+cy.get('#loginButton').should('be.disabled');
+// TODO: введите пароль в #pass и проверьте #loginButton с not.be.disabled`,
+        rules: {
+            requirePass: true,
+            expectedUrlIncludes: "/",
+            expectedButtonDisabled: false,
+            minSteps: 5
+        }
+    },
+    {
+        id: "ch-masked-password",
+        title: "9. Безопасный ввод пароля с { log: false }",
+        description: "Откройте '/', введите 'german@dolnikov.ru', введите пароль 'iLoveqastudio1' с опцией { log: false }, нажмите #loginButton и проверьте 'Авторизация прошла успешно'.",
+        starterCode: `cy.visit('/');
+cy.get('#mail').type('german@dolnikov.ru');
+// TODO: введите пароль с { log: false }, кликните #loginButton и проверьте #messageHeader`,
+        rules: {
+            requirePass: true,
+            expectedUrlIncludes: "/",
+            expectedModalVisible: true,
+            expectedModalText: "Авторизация прошла успешно",
+            minSteps: 5
+        }
+    },
+    {
+        id: "ch-lowercase-bug",
+        title: "10. Охота на баг с регистром (GerMan@Dolnikov.ru)",
+        description: "На стенде email не приводится к нижнему регистру. Откройте '/', введите 'GerMan@Dolnikov.ru' и 'iLoveqastudio1', нажмите #loginButton и зафиксируйте текущее сообщение 'Такого логина или пароля нет'.",
+        starterCode: `cy.visit('/');
+cy.get('#mail').type('GerMan@Dolnikov.ru');
+cy.get('#pass').type('iLoveqastudio1');
+// TODO: нажмите #loginButton и проверьте сообщение в #messageHeader`,
+        rules: {
+            requirePass: true,
+            expectedUrlIncludes: "/",
+            expectedModalVisible: true,
+            expectedModalText: "Такого логина или пароля нет",
+            minSteps: 5
+        }
+    }
+];
+
+window.COURSE_MODULES.push({
+    id: "09-best-practices",
+    number: "09",
+    title: "Лучшие практики автоматизации тестирования (Best Practices)",
+    subtitle: "Золотые правила проектирования надёжных, быстрых и поддерживаемых автотестов",
+    readingTime: "15 мин",
+    html: `
+<h2>Зачем нужны Best Practices</h2>
+<p>Написать автотест, который проходит один раз на локальном компьютере, легко. Сложнее сделать набор тестов, который стабильно работает месяцами в CI/CD, быстро находит реальные баги и не требует ежедневной «починки» при мелких правках интерфейса.</p>
+
+<h3>1. Что стоит и НЕ стоит автоматизировать в UI E2E</h3>
+<table>
+  <thead>
+    <tr>
+      <th>Автоматизировать в Cypress (UI)</th>
+      <th>Лучше проверять на уровне API / Unit или вручную</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Критичные бизнес-потоки (логин, регистрация, оплата, ключевые формы)</td>
+      <td>Сотни комбинаций граничных значений и математические расчёты (лучше Unit/API)</td>
+    </tr>
+    <tr>
+      <td>Регрессионные сценарии и smoke-проверки после деплоя</td>
+      <td>Защита от ботов (CAPTCHA), сторонние платёжные шлюзы чужих доменов</td>
+    </tr>
+    <tr>
+      <td>Проверка связи фронтенда с бэкендом (перехват <code>cy.intercept</code>)</td>
+      <td>Разовые проверки, pixel-perfect дизайн и визуальная эстетика</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>2. Изоляция и независимость тестов (Zero Test Coupling)</h3>
+<p>Золотое правило: <strong>каждый <code>it()</code> должен уметь запускаться отдельно и в любом порядке</strong>.</p>
+<ul>
+  <li><strong>Никаких цепочек между тестами:</strong> тест №2 не должен полагаться на то, что тест №1 оставил пользователя залогиненным или создал товар.</li>
+  <li><strong>Паттерн AAA (Arrange – Act – Assert):</strong> подготовка (<code>cy.visit('/')</code> / <code>beforeEach</code>) → действие пользователя (<code>.type</code>, <code>.click</code>) → проверка результата (<code>.should</code>).</li>
+  <li><strong>Убирайте состояние ДО теста, а не только после:</strong> если тест упал на середине, <code>afterEach</code> может не исправить побочные эффекты. Подготовку делайте в <code>beforeEach</code>.</li>
+</ul>
+
+<h3>3. Надёжные локаторы и контракт с разработкой</h3>
+<p>Хрупкие селекторы — причина №1 ложных падений UI-тестов:</p>
+<pre><code class="language-js">// Плохо: сгенерированный CSS-класс или длинная цепочка вёрстки
+cy.get("div.css-1pk1fka &gt; span:nth-child(2) &gt; button").click();
+
+// Плохо: завязка на текст, который поменяет маркетинг или перевод
+cy.contains("Отправить сейчас и получить бонус").click();
+
+// Хорошо: выделенный атрибут тестирования или стабильный id
+cy.get('[data-qa="shop"]').click();
+cy.get("#loginButton").click();</code></pre>
+<p>Договаривайтесь с фронтенд-разработчиками о добавлении <code>data-qa</code> / <code>data-testid</code> (в нашем проекте такой пример уже есть в <code>pokemonbattle.ru</code>: <code>[data-qa="shop"]</code>).</p>
+
+<h3>4. Детерминированные ожидания вместо <code>cy.wait(5000)</code></h3>
+<p>Жёсткие паузы замедляют прогон на ровном месте и всё равно падают, если сервер ответил за 5.2 секунды:</p>
+<pre><code class="language-js">// Антипаттерн:
+cy.get("#loginButton").click();
+cy.wait(3000);
+
+// Best Practice: привязываемся к реальному сетевому запросу или DOM-состоянию
+cy.intercept("POST", "/payments").as("payments");
+cy.get("#payBtn").click();
+cy.wait("@payments").its("response.statusCode").should("eq", 200);</code></pre>
+
+<h3>5. Архитектура без оверинжиниринга и безопасность</h3>
+<ul>
+  <li><strong>Разумный DRY:</strong> выносите повторяющиеся селекторы в JSON или Page Object (как <code>LoginPage.js</code>), а частые последовательности шагов — в <code>commands.js</code>, но не прячьте проверки так глубоко, чтобы тест перестал читаться.</li>
+  <li><strong>Никаких секретов в Git:</strong> пароли и ключи храните в <code>cypress.env.json</code> (в <code>.gitignore</code>) или переменных CI (<code>CYPRESS_*</code>), читайте через <code>cy.env([...])</code> и маскируйте ввод пароля опцией <code>{ log: false }</code>.</li>
+  <li><strong>Быстрый старт состояния:</strong> для предусловий (авторизация, создание тестовых сущностей) используйте <code>cy.request()</code> + <code>cy.session()</code>, а не клики по UI.</li>
+</ul>
+
+<h3>6. Код-ревью тестов и культура работы с флаками</h3>
+<div class="callout warn">
+  <strong>Нельзя игнорировать нестабильные (flaky) тесты:</strong> если тест «иногда падает и потом сам проходит на ретрае», команда перестаёт доверять результатам прогона. Причину нужно находить (гонка запросов, кэш, нехватка <code>cy.intercept</code>) и лечить, как это было сделано с <code>/luhn_check</code> в <code>poke.cy.js</code>.
+</div>
+<ul>
+  <li>Пишите понятные названия <code>describe</code> и <code>it</code> на языке команды — по названию упавшего теста сразу должно быть ясно, какая функция сломалась.</li>
+  <li>Один тест — одна логическая цель (не смешивайте в одном <code>it()</code> вход, смену пароля и покупку, если это не сквозной E2E-путь).</li>
+</ul>
+`
+});
+
+window.COURSE_QUIZZES["09-best-practices"] = [
+    {
+        question: "Почему тест B никогда не должен зависеть от результата выполнения теста A?",
+        options: [
+            "Из-за правила изоляции тестов: каждый it() должен стабильно проходить при одиночном запуске и в любом порядке",
+            "Потому что Cypress запрещает создавать больше одного it() в файле",
+            "Потому что afterEach удаляет весь файл теста",
+            "Иначе TypeScript не скомпилирует JSON-локаторы"
+        ],
+        correctIndex: 0,
+        explanation: "При падении теста A тест B упадёт каскадом без реального бага, а одиночный запуск теста B станет невозможен."
+    },
+    {
+        question: "Какой селектор считается самым надёжным с точки зрения Best Practices?",
+        options: [
+            "div &gt; div:nth-child(3) &gt; button",
+            "[data-qa=\"submit-order\"] или стабильный #id",
+            ".MuiButton-root.css-1j6ff4",
+            "Поиск по длинному рекламному тексту кнопки"
+        ],
+        correctIndex: 1,
+        explanation: "Атрибуты data-qa / data-testid создаются специально для автотестов и не ломаются при редизайне или смене текста."
+    },
+    {
+        question: "Что делать вместо жесткого ожидания cy.wait(5000) после клика, отправляющего запрос на сервер?",
+        options: [
+            "Увеличить паузу до cy.wait(15000)",
+            "Перехватить запрос через cy.intercept().as('req') и дождаться cy.wait('@req')",
+            "Вызвать click() три раза подряд",
+            "Отключить проверки .should()"
+        ],
+        correctIndex: 1,
+        explanation: "cy.wait('@alias') ждёт ровно столько, сколько реально идёт сетевой запрос — тест не тормозит и не падает раньше времени."
+    },
+    {
+        question: "Как по Best Practices правильно передавать пароли в Cypress?",
+        options: [
+            "Записывать прямо в git-отслеживаемый файл pokemon_data.json",
+            "Хранить локально в gitignored cypress.env.json или в CI Secrets (CYPRESS_*), читать через cy.env() и вводить с { log: false }",
+            "Передавать в заголовке describe()",
+            "Комментировать пароль перед каждым пушем и возвращать вручную"
+        ],
+        correctIndex: 1,
+        explanation: "Так реальные учётные данные никогда не попадают в историю Git и не светятся в Command Log и скриншотах."
+    }
+];
+
+window.COURSE_EXAM.push(
+    {
+        moduleId: "09-best-practices",
+        moduleLabel: "09. Best Practices",
+        question: "В чём главная опасность завязки локаторов на сгенерированные классы вроде .css-1pk1fka или длинные пути div > div:nth-child(2)?",
+        options: [
+            "Они слишком быстро работают в браузере",
+            "Любое незначительное изменение вёрстки или пересборка стилей сломает тесты без реального бага в логике",
+            "Cypress не поддерживает символы дефиса в классах",
+            "Они работают только в Electron"
+        ],
+        correctIndex: 1,
+        explanation: "Хрупкие селекторы создают ложные падения при любых правках дизайна; используйте data-qa/data-testid или стабильные id."
+    },
+    {
+        moduleId: "09-best-practices",
+        moduleLabel: "09. Best Practices",
+        question: "Что означает принцип AAA (Arrange – Act – Assert) в структуре автотеста?",
+        options: [
+            "Три раза подряд запустить тест в разных браузерах",
+            "Подготовка состояния (Arrange) → действие пользователя (Act) → проверка ожидаемого результата (Assert)",
+            "Авторизация → Аватар → Аналитика",
+            "Удаление всех локаторов перед запуском"
+        ],
+        correctIndex: 1,
+        explanation: "Паттерн AAA делает каждый тест понятным и предсказуемым: сначала готовим страницу/данные, затем действуем, затем проверяем результат."
+    }
+);
+
+window.COURSE_GLOSSARY.push(
+    {
+        term: "AAA (Arrange-Act-Assert)",
+        category: "Best Practices",
+        definition: "Стандартная структура любого автотеста: подготовка исходного состояния (Arrange), действие пользователя (Act) и проверка результата (Assert).",
+        example: "cy.visit('/'); cy.get('#btn').click(); cy.get('#msg').should('be.visible');"
+    },
+    {
+        term: "data-qa / data-testid",
+        category: "Локаторы",
+        definition: "Специальные HTML-атрибуты, которые разработчики добавляют для автотестов, чтобы селекторы не зависели от стилей, вёрстки и текста.",
+        example: "cy.get('[data-qa=\"shop\"]').click();"
+    }
+);

@@ -9,14 +9,15 @@
 
 Если вы изучаете JavaScript и Cypress с нуля:
 
-- **Интерактивный учебник (HTML+CSS+JS):** откройте [docs/index.html](../docs/index.html) напрямую в браузере (работает офлайн через `file://`) — внутри все уроки, JS-песочница, симулятор очереди команд / Time Travel и квизы после каждой главы.
-- **Markdown-версия курса:** начните с оглавления [docs/README.md](../docs/README.md) (разделы `01`–`06` и практические задания).
+- **Интерактивный учебник (HTML+CSS+JS):** откройте [docs/index.html](../docs/index.html) напрямую в браузере (работает офлайн через `file://`) — внутри все **10 модулей (`00`–`09`)** от основ JS до Page Object, TypeScript, CI/CD и Best Practices, JS-песочница, симулятор Cypress с **10 автопроверяемыми `cy.*`-заданиями**, словарь с 3D-флэш-карточками, достижения и экзамен с сертификатом.
+- **Markdown-версия курса:** начните с оглавления [docs/README.md](../docs/README.md) (разделы `01`–`06` и 8 практических заданий в [06_practice_tasks.md](../docs/06_practice_tasks.md); модули `07`–`09` доступны в интерактивном учебнике `docs/index.html`).
 
-Для первых шагов в коде используйте файл `cypress/e2e/tutorial_basics.cy.js` — все тесты в нём проходят без ошибок, а в комментариях разобраны основы JS (`const`, объекты, массивы, шаблонные строки, стрелочные функции) и базовые команды Cypress (`beforeEach`, `cy.get`, `.type()`, `.click()`, `.should()`, `cy.intercept()`). Запуск из папки `new_cypress`:
+Для первых шагов в коде используйте `cypress/e2e/tutorial_basics.cy.js` (базовые команды) и `cypress/e2e/practice_real_world.cy.js` (Page Object, `cy.session()`, стабы `cy.intercept`, фикстуры и 3 задания `it.skip`). Запуск из папки `new_cypress`:
 
 ```powershell
 Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
 npm run cy:run:tutorial
+npm run cy:run:practice
 ```
 
 ## Требования
@@ -87,6 +88,7 @@ npm run cy:open
 - `npm run cy:run:poke` — запустить E2E-тест `cypress/e2e/poke.cy.js` для `pokemonbattle.ru`.
 - `npm run cy:run:lessons` — запустить все учебные спецификации `cypress/e2e/lesson*.cy.js` (исключая незаполненный шаблон `skelet.cy.js` и `poke.cy.js`).
 - `npm run cy:run:tutorial` — запустить учебный зелёный набор `cypress/e2e/tutorial_basics.cy.js`.
+- `npm run cy:run:practice` — запустить расширенную практику `cypress/e2e/practice_real_world.cy.js` (6 готовых тестов + 3 шаблона `it.skip`).
 
 Примеры запуска из терминала:
 
@@ -142,11 +144,13 @@ npm run cy:run:poke -- --env USER_LOGIN=your_email@example.com,USER_PASSWORD=you
 
 ## Структура проекта
 
-- `cypress/e2e/` — спецификации с тестами (`tutorial_basics.cy.js`, `lesson_locators.cy.js`, `lesson_data.cy.js`, `poke.cy.js`, учебные `lesson*.cy.js`, шаблон `skelet.cy.js`).
+- `cypress/e2e/` — спецификации с тестами (`tutorial_basics.cy.js`, `practice_real_world.cy.js`, `lesson_locators.cy.js`, `lesson_data.cy.js`, `poke.cy.js`, учебные `lesson*.cy.js`, шаблон `skelet.cy.js`).
 - `cypress/locators/` — JSON-файлы с локаторами страниц (`main_page.json`, `recovery_password_page.json`, `result_page.json`, `pokemon_battle_page.json`).
 - `cypress/helpers/` — тестовые данные (`default_data.json`, `pokemon_data.json`).
-- `cypress/fixtures/` — фикстуры Cypress.
+- `cypress/fixtures/` — фикстуры Cypress (`example.json`).
 - `cypress/support/commands.js` — пользовательские команды.
+- `cypress/support/pages/LoginPage.js` — пример Page Object Model (ES6-класс) для `login.qa.studio`.
+- `../.github/workflows/cypress.yml` — CI/CD workflow GitHub Actions для автозапуска тестов.
 - `cypress.config.js` — настройки Cypress, включая `baseUrl` (`https://login.qa.studio`).
 - `cypress.env.json` — локальные переменные окружения для секретов (игнорируется в `.gitignore`).
 
