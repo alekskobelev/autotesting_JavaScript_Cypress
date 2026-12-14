@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Автотесты на JavaScript + Cypress 16.5 — Интерактивный учебник с нуля</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sticky Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="menu-toggle-btn" class="icon-btn mobile-only" type="button" aria-label="Открыть меню уроков" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <div class="brand">
+          <span class="brand-badge">cy</span>
+          <div class="brand-text">
+            <span class="brand-title">Cypress QA Kit</span>
+            <span class="brand-sub">Учебник с нуля · v16.5.0</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" aria-label="Разделы учебника">
+        <button class="mode-tab active" type="button" data-mode="reader" id="tab-reader">Учебник</button>
+        <button class="mode-tab" type="button" data-mode="sandbox" id="tab-sandbox">JS-песочница</button>
+        <button class="mode-tab" type="button" data-mode="simulator" id="tab-simulator">Симулятор Cypress</button>
+      </nav>
+
+      <div class="topbar-right">
+        <div class="search-box">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="search-input" type="search" placeholder="Поиск по урокам..." autocomplete="off" aria-label="Поиск по урокам">
+          <button id="search-clear-btn" class="search-clear hidden" type="button" aria-label="Очистить поиск">&times;</button>
+          <div id="search-results" class="search-results hidden" role="listbox"></div>
+        </div>
+
+        <div class="progress-pill" title="Прогресс изучения курса">
+          <span id="progress-text">0 / 7 уроков</span>
+          <div class="progress-track">
+            <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <button id="glossary-btn" class="btn btn-ghost btn-sm" type="button">Словарь</button>
+
+        <button id="theme-toggle-btn" class="icon-btn" type="button" title="Переключить тему (Светлая / Тёмная)" aria-label="Переключить тему">
+          <span id="theme-icon">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="app-body">
+      <!-- Backdrop for mobile drawer -->
+      <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+      <!-- Left Sidebar -->
+      <aside id="sidebar" class="sidebar" aria-label="Содержание курса">
+        <div class="sidebar-header">
+          <h2>Модули курса</h2>
+          <button id="sidebar-close-btn" class="icon-btn mobile-only" type="button" aria-label="Закрыть меню">&times;</button>
+        </div>
+        <ul id="module-list" class="module-list"></ul>
+        <div class="sidebar-footer">
+          <button id="reset-progress-btn" class="text-btn" type="button">Сбросить прогресс</button>
+        </div>
+      </aside>
+
+      <!-- Main Workspace -->
+      <main class="main-content">
+        <!-- View 1: Textbook Reader -->
+        <section id="view-reader" class="view-section">
+          <div id="reader-empty" class="empty-state hidden">
+            <h2>Материалы курса не найдены</h2>
+            <p>Убедитесь, что рядом с <code>index.html</code> находятся файлы <code>data_part1.js</code> и <code>data_part2.js</code>.</p>
+          </div>
+
+          <article id="lesson-article" class="lesson-article">
+            <header class="lesson-header">
+              <div class="lesson-meta">
+                <span id="lesson-number" class="lesson-badge">Модуль 00</span>
+                <span id="lesson-reading-time" class="reading-time">5 мин</span>
+              </div>
+              <h1 id="lesson-title">Загрузка...</h1>
+              <p id="lesson-subtitle" class="lesson-subtitle"></p>
+            </header>
+
+            <div id="lesson-content" class="lesson-content"></div>
+
+            <!-- Quiz Engine -->
+            <section id="quiz-section" class="quiz-section hidden">
+              <div class="quiz-header">
+                <div>
+                  <span class="quiz-kicker">Самопроверка</span>
+                  <h2>Мини-тест по модулю</h2>
+                </div>
+                <div class="quiz-score-box">
+                  <span id="quiz-score">Результат: 0 / 0</span>
+                  <button id="quiz-reset-btn" class="btn btn-ghost btn-sm" type="button">Пройти заново</button>
+                </div>
+              </div>
+              <div id="quiz-questions" class="quiz-questions"></div>
+            </section>
+
+            <!-- Completion & Prev/Next Footer -->
+            <footer class="lesson-footer">
+              <button id="toggle-complete-btn" class="btn btn-complete" type="button">
+                <span id="complete-icon">✓</span>
+                <span id="complete-label">Отметить урок пройденным</span>
+              </button>
+
+              <div class="lesson-nav-buttons">
+                <button id="prev-lesson-btn" class="btn btn-secondary" type="button">&larr; Назад</button>
+                <button id="next-lesson-btn" class="btn btn-primary" type="button">Далее &rarr;</button>
+              </div>
+            </footer>
+          </article>
+        </section>
+
+        <!-- View 2: Interactive JS Sandbox -->
+        <section id="view-sandbox" class="view-section hidden">
+          <div class="panel-header">
+            <div>
+              <span class="lesson-badge">Интерактив</span>
+              <h1>JavaScript-песочница для QA</h1>
+              <p class="lesson-subtitle">Выберите готовый пример или напишите свой код — выполнение происходит прямо в браузере без интернета.</p>
+            </div>
+          </div>
+
+          <div class="sandbox-layout">
+            <div class="sandbox-presets">
+              <label for="preset-select" class="field-label">Готовый пример:</label>
+              <select id="preset-select" class="select-input"></select>
+              <p id="preset-description" class="preset-description"></p>
+            </div>
+
+            <div class="sandbox-grid">
+              <div class="sandbox-editor-card">
+                <div class="card-bar">
+                  <span>Редактор кода (Tab = 2 пробела)</span>
+                  <div class="card-actions">
+                    <button id="sandbox-reset-btn" class="btn btn-ghost btn-sm" type="button">Сбросить</button>
+                    <button id="sandbox-run-btn" class="btn btn-primary btn-sm" type="button">&#9654; Запустить JS</button>
+                  </div>
+                </div>
+                <textarea id="sandbox-code" class="code-textarea" spellcheck="false" aria-label="Редактор JavaScript"></textarea>
+              </div>
+
+              <div class="sandbox-console-card">
+                <div class="card-bar">
+                  <span>Консоль вывода</span>
+                  <button id="sandbox-clear-btn" class="btn btn-ghost btn-sm" type="button">Очистить</button>
+                </div>
+                <div id="sandbox-output" class="console-output">
+                  <div class="console-hint">Нажмите «Запустить JS», чтобы увидеть вывод <code>console.log()</code>.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- View 3: Cypress Command Queue & Time Travel Simulator -->
+        <section id="view-simulator" class="view-section hidden">
+          <div class="panel-header">
+            <div>
+              <span class="lesson-badge">Визуализатор</span>
+              <h1>Симулятор Command Queue и Time Travel</h1>
+              <p class="lesson-subtitle">Посмотрите, как Cypress сначала ставит команды в очередь, затем выполняет их по одной с автоматическим ожиданием (Retry-ability) и сохраняет DOM-снимки.</p>
+            </div>
+          </div>
+
+          <div class="sim-toolbar">
+            <div class="sim-controls">
+              <button id="sim-play-btn" class="btn btn-primary btn-sm" type="button">&#9654; Запустить</button>
+              <button id="sim-step-btn" class="btn btn-secondary btn-sm" type="button">Шаг вперёд</button>
+              <button id="sim-reset-btn" class="btn btn-ghost btn-sm" type="button">Сброс</button>
+            </div>
+
+            <label class="toggle-switch">
+              <input id="sim-antipattern-toggle" type="checkbox">
+              <span>Показать ошибку новичка: <code>const x = cy.get(...)</code></span>
+            </label>
+          </div>
+
+          <div id="sim-status-banner" class="callout info">
+            Нажмите <strong>«Запустить»</strong> или <strong>«Шаг вперёд»</strong>, чтобы увидеть разницу между постановкой команд в очередь и их выполнением. Клик по выполненному шагу открывает его DOM-снимок (Time Travel).
+          </div>
+
+          <div class="sim-workspace">
+            <!-- Left: Cypress Command Log + Queue -->
+            <div class="sim-left-col">
+              <div class="sim-card">
+                <div class="card-bar">
+                  <span>Command Log (Журнал команд)</span>
+                  <span id="sim-phase-badge" class="phase-badge">Ожидание</span>
+                </div>
+                <ul id="sim-command-log" class="sim-command-log"></ul>
+              </div>
+
+              <div class="sim-card">
+                <div class="card-bar">
+                  <span>Очередь выполнения (Command Queue)</span>
+                </div>
+                <div id="sim-queue-box" class="sim-queue-box"></div>
+              </div>
+            </div>
+
+            <!-- Right: Simulated login.qa.studio Browser -->
+            <div class="sim-right-col">
+              <div class="sim-browser">
+                <div class="sim-browser-bar">
+                  <span class="browser-dots"><i></i><i></i><i></i></span>
+                  <span id="sim-url-bar" class="browser-url">about:blank</span>
+                  <span id="sim-snapshot-badge" class="snapshot-badge">Live</span>
+                </div>
+
+                <div id="sim-viewport" class="sim-viewport">
+                  <div id="sim-blank-page" class="sim-blank-page">
+                    <p>Страница ещё не открыта.</p>
+                    <small>Ожидается выполнение <code>cy.visit('/')</code></small>
+                  </div>
+
+                  <div id="sim-login-page" class="sim-login-page hidden">
+                    <div class="sim-form-card">
+                      <h3>Форма логина</h3>
+                      <div class="sim-field">
+                        <label>E-mail</label>
+                        <input id="sim-email-input" type="text" readonly placeholder="Почта">
+                      </div>
+                      <div class="sim-field">
+                        <label>Пароль</label>
+                        <input id="sim-pass-input" type="password" readonly placeholder="Пароль">
+                      </div>
+                      <button id="sim-login-btn" class="sim-btn-submit" type="button">Войти</button>
+                      <span class="sim-forgot-link">Забыли пароль?</span>
+                    </div>
+
+                    <div id="sim-modal" class="sim-modal hidden">
+                      <span id="sim-modal-close" class="sim-modal-close">&times;</span>
+                      <div id="sim-modal-title" class="sim-modal-title">Авторизация прошла успешно</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="sim-inspector" class="sim-inspector">
+                <strong>Инспектор шага:</strong> <span id="sim-inspector-text">Нажмите «Шаг вперёд» для начала симуляции.</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Image Lightbox Modal -->
+  <div id="lightbox-modal" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Просмотр иллюстрации">
+    <button id="lightbox-close" class="lightbox-close" type="button" aria-label="Закрыть">&times;</button>
+    <div class="lightbox-inner">
+      <img id="lightbox-img" src="" alt="">
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <!-- Glossary Modal -->
+  <div id="glossary-modal" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Словарь терминов">
+    <div class="glossary-dialog">
+      <div class="glossary-header">
+        <div>
+          <span class="quiz-kicker">Справочник</span>
+          <h2>Словарь терминов QA и Cypress</h2>
+        </div>
+        <button id="glossary-close" class="icon-btn" type="button" aria-label="Закрыть словарь">&times;</button>
+      </div>
+      <div class="glossary-search-wrap">
+        <input id="glossary-search" class="glossary-search-input" type="search" placeholder="Найти термин (например, DOM, Retry-ability, cy.session)..." autocomplete="off" aria-label="Поиск по словарю">
+      </div>
+      <div id="glossary-list" class="glossary-list"></div>
+    </div>
+  </div>
+
+  <script src="data_part1.js"></script>
+  <script src="data_part2.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

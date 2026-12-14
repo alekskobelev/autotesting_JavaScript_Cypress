@@ -1,7 +1,12 @@
 {
   "scripts": {
     "cy:open": "cypress open",
-    "cy:run": "cypress run --spec cypress/e2e/lesson_locators.cy.js"
+    "cy:run": "cypress run --spec cypress/e2e/lesson_locators.cy.js",
+    "cy:run:login": "cypress run --spec cypress/e2e/lesson_locators.cy.js",
+    "cy:run:data": "cypress run --spec cypress/e2e/lesson_data.cy.js",
+    "cy:run:poke": "cypress run --spec cypress/e2e/poke.cy.js",
+    "cy:run:lessons": "cypress run --spec \"cypress/e2e/lesson*.cy.js\"",
+    "cy:run:tutorial": "cypress run --spec cypress/e2e/tutorial_basics.cy.js"
   },
   "devDependencies": {
     "cypress": "^16.5.0"

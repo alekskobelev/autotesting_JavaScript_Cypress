@@ -44,6 +44,3 @@ describe('Проверка авторизации', function () {
         cy.get('#exitMessageButton > .exitIcon').should('be.visible');
     })
 })
-
-
-// запуск через теринал: npx cypress run --spec cypress/e2e/poke.cy.js --browser chrome

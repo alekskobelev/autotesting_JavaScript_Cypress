@@ -1,0 +1,16 @@
+{
+  "email": "#k_email",
+  "password": "#k_password",
+  "login_button": ".k_form_send_auth",
+  "trainer_card": ".header_card_trainer",
+  "shop_button": "[data-qa=\"shop\"]",
+  "available_avatar_buy": ".shop__item.available > .shop__button",
+  "card_number": ".card_number",
+  "card_date": ".card_date",
+  "card_csv": ".card_csv",
+  "card_name": ".card_name",
+  "pay_button": ".payment_form_card_form .style_1_base_button_payment",
+  "threeds_input": ".threeds_number",
+  "threeds_submit": ".payment_form_card .style_1_base_button_payment",
+  "success_title": ".payment_status_top_title"
+}

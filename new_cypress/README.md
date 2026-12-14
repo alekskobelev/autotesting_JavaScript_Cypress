@@ -1,13 +1,29 @@
 # Автотесты на Cypress
 
-Проект содержит UI-автотесты для учебного сайта [login.qa.studio](https://login.qa.studio/).
-Тесты проверяют вход с корректными и некорректными данными, валидацию email и восстановление пароля.
+Проект содержит UI-автотесты на Cypress `16.5.0`:
+- проверки авторизации, валидации email и восстановления пароля для учебного сайта [login.qa.studio](https://login.qa.studio/) (`lesson_locators.cy.js`, `lesson_data.cy.js` и другие учебные спецификации `lesson*.cy.js`);
+- сквозной E2E-сценарий покупки аватара тренера для [pokemonbattle.ru](https://pokemonbattle.ru/) (`poke.cy.js`);
+- учебную спецификацию с подробными комментариями для новичков (`tutorial_basics.cy.js`).
+
+## Обучение с нуля
+
+Если вы изучаете JavaScript и Cypress с нуля:
+
+- **Интерактивный учебник (HTML+CSS+JS):** откройте [docs/index.html](../docs/index.html) напрямую в браузере (работает офлайн через `file://`) — внутри все уроки, JS-песочница, симулятор очереди команд / Time Travel и квизы после каждой главы.
+- **Markdown-версия курса:** начните с оглавления [docs/README.md](../docs/README.md) (разделы `01`–`06` и практические задания).
+
+Для первых шагов в коде используйте файл `cypress/e2e/tutorial_basics.cy.js` — все тесты в нём проходят без ошибок, а в комментариях разобраны основы JS (`const`, объекты, массивы, шаблонные строки, стрелочные функции) и базовые команды Cypress (`beforeEach`, `cy.get`, `.type()`, `.click()`, `.should()`, `cy.intercept()`). Запуск из папки `new_cypress`:
+
+```powershell
+Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
+npm run cy:run:tutorial
+```
 
 ## Требования
 
 - Node.js `24.23.0` — версия указана в `.node-version`.
 - npm (устанавливается вместе с Node.js).
-- Доступ к интернету и сайту `login.qa.studio`.
+- Доступ к интернету и тестовым сайтам `login.qa.studio` и `pokemonbattle.ru`.
 - Chrome нужен только для запуска тестов в Chrome. По умолчанию Cypress запускается в Electron; в Cypress 16 он помечен устаревающим браузером.
 
 ## Первая установка
@@ -43,6 +59,14 @@ npx cypress install
 npx cypress verify
 ```
 
+### Особенность запуска из терминала IDE на Windows (`ELECTRON_RUN_AS_NODE`)
+
+Встроенный терминал VS Code и некоторых других IDE на Windows задаёт переменную окружения `ELECTRON_RUN_AS_NODE=1`, из-за чего запуск `cypress` завершается с ошибкой. Перед выполнением команд `npm run cy:*` или `npx cypress ...` сбросьте переменную в текущей сессии PowerShell:
+
+```powershell
+Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
+```
+
 ## Запуск тестов
 
 ### Cypress UI
@@ -51,66 +75,109 @@ npx cypress verify
 npm run cy:open
 ```
 
-В Cypress выберите **E2E Testing**, браузер и спецификацию `lesson_locators.cy.js`.
+В Cypress выберите **E2E Testing**, браузер и нужную спецификацию (`lesson_locators.cy.js`, `lesson_data.cy.js` или `poke.cy.js`).
 В UI можно запускать отдельные тесты и видеть шаги выполнения.
 
-### Из терминала
+### npm-скрипты в `package.json`
 
-Запустить основной набор из четырёх тестов:
+- `npm run cy:open` — открыть Cypress UI.
+- `npm run cy:run` — запустить основной набор `cypress/e2e/lesson_locators.cy.js`.
+- `npm run cy:run:login` — запустить `cypress/e2e/lesson_locators.cy.js` (6 кейсов для `login.qa.studio`).
+- `npm run cy:run:data` — запустить `cypress/e2e/lesson_data.cy.js` (те же 6 кейсов с тестовыми данными из `cypress/helpers/default_data.json`).
+- `npm run cy:run:poke` — запустить E2E-тест `cypress/e2e/poke.cy.js` для `pokemonbattle.ru`.
+- `npm run cy:run:lessons` — запустить все учебные спецификации `cypress/e2e/lesson*.cy.js` (исключая незаполненный шаблон `skelet.cy.js` и `poke.cy.js`).
+- `npm run cy:run:tutorial` — запустить учебный зелёный набор `cypress/e2e/tutorial_basics.cy.js`.
+
+Примеры запуска из терминала:
 
 ```powershell
-npm run cy:run
+Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
+npm run cy:run:login
+npm run cy:run:data
+npm run cy:run:lessons
 ```
 
-Запустить тот же набор в установленном Chrome:
-
-```powershell
-npm run cy:run -- --browser chrome
-```
-
-Запустить отдельную спецификацию:
+Запустить отдельную спецификацию напрямую:
 
 ```powershell
 npx cypress run --spec cypress/e2e/lesson_locators.cy.js
 ```
 
-Запустить учебные спецификации `lesson*.cy.js`:
+Команда `npx cypress run` без `--spec` запускает все файлы `.cy.js`, включая `skelet.cy.js`. Это шаблон с незаполненным адресом сайта, поэтому не запускайте все спецификации без фильтра, пока шаблон не будет реализован.
+
+### Запуск в Chrome (`--browser chrome`)
 
 ```powershell
-npx cypress run --spec "cypress/e2e/lesson*.cy.js"
+npm run cy:run -- --browser chrome
 ```
 
-Команда `npx cypress run` без `--spec` запускает все файлы `.cy.js`, включая `skelet.cy.js`. Это шаблон с незаполненным адресом сайта, поэтому не запускайте все спецификации без фильтра, пока шаблон не будет реализован.
+> **Примечание для Windows:** при активном перехвате HTTPS-трафика локальным антивирусом (например, Kaspersky) запуск `--browser chrome` против `https://login.qa.studio/` может падать ещё в `beforeEach` с `rgb(0, 0, 0)` вместо `rgb(0, 85, 152)`: документ загружается, но статические ресурсы (`src/styles.css`, `src/normalize.css`, `src/script.js`, `static/cross.svg`) через прокси Cypress блокируются с HTTP `499` («Обнаружена проблема при проверке сертификата»). Настройки Cypress (включая `chromeWebSecurity: false`) на это не влияют — в таком окружении используйте запуск по умолчанию (`Electron`) либо среду без перехвата HTTPS-сертификата прокси Cypress.
+
+## Учётные данные для `poke.cy.js` (`cypress.env.json` и `cy.env`)
+
+Тест `cypress/e2e/poke.cy.js` проверяет авторизацию на `https://pokemonbattle.ru`, переход в лавку и покупку аватара с оплатой тестовой картой и 3DS-подтверждением.
+
+В репозитории файл `cypress/helpers/pokemon_data.json` не содержит реальных паролей: в полях `login` и `password` указаны плейсхолдеры `"USER_LOGIN"` и `"USER_PASSWORD"`. Тест читает учётные данные через `cy.env(['USER_LOGIN', 'USER_PASSWORD'])` (в Cypress `16.5.0` синхронный метод `Cypress.env()` удалён в пользу асинхронного `cy.env()`) с запасным чтением из `pokemon_data.json`.
+
+Способ 1 — создать локальный файл `new_cypress/cypress.env.json` (он добавлен в `.gitignore` и не попадёт в git):
+
+```json
+{
+  "USER_LOGIN": "your_email@example.com",
+  "USER_PASSWORD": "your_password"
+}
+```
+
+Затем запустить:
+
+```powershell
+npm run cy:run:poke
+```
+
+Способ 2 — передать переменные через CLI-флаг `--env`:
+
+```powershell
+npm run cy:run:poke -- --env USER_LOGIN=your_email@example.com,USER_PASSWORD=your_password
+```
 
 ## Структура проекта
 
-- `cypress/e2e/` — спецификации с тестами. Основной рабочий набор — `lesson_locators.cy.js`; остальные `lesson*.cy.js` — учебные варианты.
-- `cypress/locators/` — JSON-файлы с локаторами элементов страниц.
-- `cypress/helpers/default_data.json` — используемые тестовые данные.
+- `cypress/e2e/` — спецификации с тестами (`tutorial_basics.cy.js`, `lesson_locators.cy.js`, `lesson_data.cy.js`, `poke.cy.js`, учебные `lesson*.cy.js`, шаблон `skelet.cy.js`).
+- `cypress/locators/` — JSON-файлы с локаторами страниц (`main_page.json`, `recovery_password_page.json`, `result_page.json`, `pokemon_battle_page.json`).
+- `cypress/helpers/` — тестовые данные (`default_data.json`, `pokemon_data.json`).
 - `cypress/fixtures/` — фикстуры Cypress.
 - `cypress/support/commands.js` — пользовательские команды.
-- `cypress.config.js` — настройки Cypress, включая `baseUrl`.
+- `cypress.config.js` — настройки Cypress, включая `baseUrl` (`https://login.qa.studio`).
+- `cypress.env.json` — локальные переменные окружения для секретов (игнорируется в `.gitignore`).
 
-В основном наборе `cy.visit('/')` открывает адрес из `baseUrl` в `cypress.config.js`. Перед запуском убедитесь, что тестовый сайт доступен и его интерфейс не изменился.
+В наборе для `login.qa.studio` вызов `cy.visit('/')` открывает адрес из `baseUrl` в `cypress.config.js`. Перед запуском убедитесь, что тестовые сайты доступны и их интерфейс не изменился.
 
 ## Добавление или изменение тестов
 
 1. Создайте или измените файл `*.cy.js` в `cypress/e2e/`.
 2. Используйте `describe()` для группы и `it()` для отдельного сценария.
 3. Для поиска элементов переиспользуйте локаторы из `cypress/locators/`; при необходимости добавьте их в соответствующий JSON-файл.
-4. Тестовые данные храните в `cypress/helpers/` или `cypress/fixtures/`, а не дублируйте в сценариях.
-5. Запустите нужную спецификацию, например `npx cypress run --spec cypress/e2e/lesson_locators.cy.js`, либо выберите её в Cypress UI.
+4. Тестовые данные храните в `cypress/helpers/` или `cypress/fixtures/`, а чувствительные данные передавайте через `cypress.env.json` или `--env` и читайте через `cy.env(...)`.
+5. Запустите нужную спецификацию, например `npm run cy:run:login`, либо выберите её в Cypress UI.
 
-Используйте только тестовые учётные данные. Не сохраняйте реальные пароли и другие секреты в тестах или репозитории.
+Не сохраняйте реальные пароли и другие секреты в тестах или репозитории.
 
-## Что проверяет основной набор
+## Что проверяют тесты
 
-В `lesson_locators.cy.js` находятся проверки:
+### Наборы для `login.qa.studio` (`lesson_locators.cy.js` и `lesson_data.cy.js`)
 
-1. Успешная авторизация.
-2. Авторизация с неверным паролем.
-3. Валидация email без символа `@`.
-4. Восстановление пароля.
+Оба файла содержат 6 кейсов и общие хуки `beforeEach` (проверка цвета кнопки «Забыли пароль?») и `afterEach` (клик по `result_page.close` для закрытия модального окна результата и проверка, что `result_page.title` скрыт):
+
+1. Верный пароль и верный логин (`Авторизация прошла успешно`).
+2. Верный логин и неверный пароль (`Такого логина или пароля нет`).
+3. Неверный логин и верный пароль (`Такого логина или пароля нет`).
+4. Валидация email без символа `@` (`Нужно исправить проблему валидации`).
+5. Восстановление пароля (`Успешно отправили пароль на e-mail`).
+6. Приведение логина к строчным буквам (`GerMan@Dolnikov.ru`) — негативный кейс на баг сайта: тест ожидает `Авторизация прошла успешно` и намеренно падает, фиксируя ошибку `Такого логина или пароля нет`, так как сайт не нормализует регистр email (кейсы 1–5 проходят).
+
+### E2E-набор для `pokemonbattle.ru` (`poke.cy.js`)
+
+1. Сквозной сценарий покупки нового аватара тренера: авторизация через `cy.env(['USER_LOGIN', 'USER_PASSWORD'])`, переход в лавку, ввод тестовой карты (`pokemon_data.json`), ожидание валидации `/luhn_check`, подтверждение 3DS и проверка перехода на `/payment_success` («Покупка прошла успешно»).
 
 ## Иллюстрации
 

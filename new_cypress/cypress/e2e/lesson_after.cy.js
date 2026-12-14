@@ -39,6 +39,3 @@ describe('Проверка авторизации', function () {
         cy.get('#messageHeader').contains('Успешно отправили пароль на e-mail');
     })
 })
-
-
-// npx cypress run --spec cypress/e2e/poke.cy.js --browser chrome

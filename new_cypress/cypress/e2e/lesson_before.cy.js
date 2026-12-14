@@ -43,6 +43,3 @@ describe('Проверка авторизации', function () {
 
     })
 })
-
-
-// npx cypress run --spec cypress/e2e/poke.cy.js --browser chrome

@@ -1,4 +1,8 @@
 {
-	"login":"user_login",
-	"password":"user_password"
+  "login": "german@dolnikov.ru",
+  "password": "iLoveqastudio1",
+  "wrong_login": "man@dolnikov.ru",
+  "wrong_password": "iLoveqastudio2",
+  "invalid_email": "germandolnikov.ru",
+  "uppercase_login": "GerMan@Dolnikov.ru"
 }
