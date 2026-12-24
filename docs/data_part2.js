@@ -76,7 +76,8 @@ npx cypress verify</code></pre>
   </thead>
   <tbody>
     <tr><td><code>npm run cy:open</code></td><td>Графический интерфейс Cypress UI</td><td>При написании, отладке и пошаговом разборе тестов.</td></tr>
-    <tr><td><code>npm run cy:run:tutorial</code></td><td><code>tutorial_basics.cy.js</code></td><td>Для обучения и самопроверки практических заданий (все 4 теста зелёные).</td></tr>
+    <tr><td><code>npm run cy:run:tutorial</code></td><td><code>tutorial_basics.cy.js</code></td><td>Для обучения и самопроверки заданий 1–5 (все 4 теста зелёные).</td></tr>
+    <tr><td><code>npm run cy:run:practice</code></td><td><code>practice_real_world.cy.js</code></td><td>Расширенная практика (6 готовых тестов + 3 шаблона <code>it.skip</code> для заданий 6–8).</td></tr>
     <tr><td><code>npm run cy:run</code> / <code>cy:run:login</code></td><td><code>lesson_locators.cy.js</code></td><td>Основной набор для <code>login.qa.studio</code> (5 проходят, 6-й ловит баг сайта).</td></tr>
     <tr><td><code>npm run cy:run:data</code></td><td><code>lesson_data.cy.js</code></td><td>Те же 6 кейсов с данными из <code>default_data.json</code>.</td></tr>
     <tr><td><code>npm run cy:run:lessons</code></td><td>Все файлы <code>lesson*.cy.js</code></td><td>Массовый прогон уроков без <code>skelet.cy.js</code> и <code>poke.cy.js</code>.</td></tr>
@@ -84,9 +85,9 @@ npx cypress verify</code></pre>
   </tbody>
 </table>
 
-<div class="callout warn">
-  <strong>Не запускайте <code>npx cypress run</code> без <code>--spec</code>!</strong><br>
-  Без фильтра Cypress попытается выполнить все файлы <code>*.cy.js</code>, включая пустой шаблон <code>skelet.cy.js</code> с адресом <code>'ДОМЕН'</code>, который сразу упадёт. Дополнительные флаги передаются через <code>--</code>, например: <code>npm run cy:run:login -- --headed</code>.
+<div class="callout info">
+  <strong>Зачем передавать <code>--spec</code> или использовать npm-скрипты?</strong><br>
+  Хотя шаблон <code>skelet.cy.js</code> уже исключён через <code>excludeSpecPattern</code> в <code>cypress.config.js</code>, без фильтра Cypress запустит сразу все наборы (и учебные, и <code>lesson_locators</code> с намеренно падающим кейсом №6, и <code>poke.cy.js</code>). Дополнительные флаги передаются через <code>--</code>, например: <code>npm run cy:run:login -- --headed</code>.
 </div>
 
 <h2>4. Особенность терминала IDE на Windows (ELECTRON_RUN_AS_NODE)</h2>
@@ -107,15 +108,17 @@ module.exports = defineConfig({
     viewportWidth: 1920,
     blockHosts: ["*mc.yandex.ru"],
     baseUrl: "https://login.qa.studio",
+    excludeSpecPattern: ["**/skelet.cy.js"],
   },
 });</code></pre>
 
-<img src="../new_cypress/static/baseUrl.png" alt="Настройка baseUrl в cypress.config.js" class="guide-img">
+<img src="assets/screenshots/baseUrl.png" alt="Настройка baseUrl в cypress.config.js" class="guide-img">
 
 <ul>
   <li><code>baseUrl</code> — базовый URL сайта. Позволяет писать короткий вызов <code>cy.visit('/')</code> и переключать стенды в одном месте.</li>
   <li><code>viewportWidth</code> и <code>viewportHeight</code> — виртуальное разрешение экрана браузера (<code>1920x1080</code>). Для одного мобильного теста можно локально вызвать <code>cy.viewport('iphone-x')</code>.</li>
   <li><code>blockHosts</code> — блокировка сторонних доменов вроде счётчиков аналитики (<code>*mc.yandex.ru</code>), чтобы они не замедляли тесты.</li>
+  <li><code>excludeSpecPattern</code> — исключает файлы по шаблону из автоматического поиска (например, незаполненный <code>**/skelet.cy.js</code>).</li>
 </ul>
 
 <p>Дополнительные опции внутри <code>e2e: { ... }</code> для реальных проектов:</p>
@@ -150,7 +153,7 @@ screenshotsFolder: "cypress/screenshots" // Папка для скриншото
   <li><strong>Экран Specs:</strong> кликните на <code>tutorial_basics.cy.js</code> или <code>lesson_locators.cy.js</code>.</li>
 </ol>
 
-<img src="../new_cypress/static/Cypress_UI.png" alt="Интерфейс Cypress UI Test Runner" class="guide-img">
+<img src="assets/screenshots/Cypress_UI.png" alt="Интерфейс Cypress UI Test Runner" class="guide-img">
 
 <ul>
   <li><strong>Command Log (слева):</strong> дерево <code>describe</code> → <code>it</code> → шаги (<code>VISIT</code>, <code>GET</code>, <code>TYPE</code>, <code>CLICK</code>, <code>ASSERT</code>) и перехваченные запросы.</li>
@@ -161,7 +164,7 @@ screenshotsFolder: "cypress/screenshots" // Папка для скриншото
 </ul>
 
 <p>Для отчётности и CI/CD используется консольный прогон <code>cypress run</code>:</p>
-<img src="../new_cypress/static/Cypress_cli.png" alt="Вывод Cypress в терминале при запуске cypress run" class="guide-img">
+<img src="assets/screenshots/Cypress_cli.png" alt="Вывод Cypress в терминале при запуске cypress run" class="guide-img">
 `
     },
     {
@@ -244,9 +247,9 @@ Cypress.Commands.add("logout", () =&gt; {
   <li><strong><code>lesson_data.cy.js</code>:</strong> все тестовые логины и пароли вынесены в <code>cypress/helpers/default_data.json</code>.</li>
 </ol>
 
-<img src="../new_cypress/static/hooks.png" alt="Хуки beforeEach и afterEach в lesson_locators.cy.js" class="guide-img">
-<img src="../new_cypress/static/locators.png" alt="Локаторы в JSON-файлах" class="guide-img">
-<img src="../new_cypress/static/user_data.png" alt="Тестовые данные в default_data.json" class="guide-img">
+<img src="assets/screenshots/hooks.png" alt="Хуки beforeEach и afterEach в lesson_locators.cy.js" class="guide-img">
+<img src="assets/screenshots/locators.png" alt="Локаторы в JSON-файлах" class="guide-img">
+<img src="assets/screenshots/user_data.png" alt="Тестовые данные в default_data.json" class="guide-img">
 
 <h3>Почему 6-й кейс (GerMan@Dolnikov.ru) падает?</h3>
 <p>По стандарту email не чувствителен к регистру: сайт должен приводить <code>GerMan@Dolnikov.ru</code> к строчным буквам и пускать пользователя. На учебном стенде <code>login.qa.studio</code> в этом месте намеренно оставлен баг — сервер отвечает <em>«Такого логина или пароля нет»</em>, поэтому 6-й тест падает и подтверждает, что автотест ловит реальную ошибку.</p>
@@ -284,6 +287,10 @@ cy.get(poke_page.pay_button).should("not.have.class", "disable").click();</code>
         readingTime: "10 мин",
         html: `
 <h2>1. Архитектурные ограничения Cypress</h2>
+<figure class="guide-figure">
+  <img src="assets/fig_cypress_limits.svg" alt="4 главных ограничения Cypress и способы обхода" class="guide-img">
+  <figcaption>Четыре ключевых ограничения Cypress (одна вкладка, Cross-Origin, iframe/OS-окна, TLS-прокси) и типовые решения.</figcaption>
+</figure>
 
 <h3>1.1. Одна вкладка браузера (target="_blank")</h3>
 <p>Cypress выполняется внутри одной вкладки и не умеет переключаться на новые вкладки или окна. Если у ссылки указан атрибут <code>target="_blank"</code>, перед кликом его удаляют через <code>.invoke('removeAttr', 'target')</code>:</p>
@@ -350,11 +357,15 @@ cy.wait("@payments").its("response.statusCode").should("eq", 200);</code></pre>
     {
         id: "06-practice",
         number: "06",
-        title: "Живой пример и 5 практических заданий",
-        subtitle: "Разбор учебного теста tutorial_basics.cy.js и 5 пошаговых задач для самостоятельной практики в проекте",
+        title: "Живой пример и 8 практических заданий",
+        subtitle: "Разбор tutorial_basics.cy.js, practice_real_world.cy.js и 8 пошаговых задач для самостоятельной практики",
         readingTime: "20 мин",
         html: `
 <h2>1. Разбор учебного теста tutorial_basics.cy.js</h2>
+<figure class="guide-figure">
+  <img src="assets/fig_practice_roadmap.svg" alt="Маршрут практических заданий" class="guide-img">
+  <figcaption>Пошаговый маршрут практики: от симулятора в браузере до реального E2E и TypeScript.</figcaption>
+</figure>
 <p>Файл <code>new_cypress/cypress/e2e/tutorial_basics.cy.js</code> написан специально для старта с нуля: все 4 теста в нём полностью проходят (без падающего кейса с регистром) и наглядно показывают ключевые приёмы JS и Cypress:</p>
 <ul>
   <li><code>const</code> и объект <code>credentials</code> — хранение email, массива подходящих паролей <code>validPasswords</code> и неверного пароля;</li>
@@ -554,6 +565,14 @@ describe("Проверка восстановления пароля", () =&gt; 
   });
 });</code></pre>
 </details>
+
+<h2>3. Дополнительные проверки в репозитории (TypeScript, Docs Smoke и Lint)</h2>
+<p>Помимо учебных спецификаций, в проекте настроены автотест на TypeScript (<code>new_cypress/cypress/e2e/ts_example.cy.ts</code> с конфигурацией <code>new_cypress/tsconfig.json</code> и типами команд в <code>new_cypress/cypress/support/commands.d.ts</code>), smoke-тест самого учебника (<code>new_cypress/cypress/e2e/docs_smoke.cy.js</code>) и статические проверки перед запуском CI:</p>
+<pre><code class="language-bash">cd .\\new_cypress
+npm run lint:static      # проверка синтаксиса cypress.config.js и docs/*.js
+npm run typecheck        # tsc --noEmit по tsconfig.json и commands.d.ts
+npm run cy:run:docs      # smoke-проверка docs/index.html (docs_smoke.cy.js)
+npm run cy:run:ts        # запуск примера на TypeScript (ts_example.cy.ts)</code></pre>
 `
     }
 );
@@ -744,6 +763,10 @@ window.COURSE_MODULES.push(
         readingTime: "15 мин",
         html: `
 <h2>1. Быстрая авторизация: cy.session() и программный логин через cy.request()</h2>
+<figure class="guide-figure">
+  <img src="assets/fig_cicd_pipeline.svg" alt="CI/CD пайплайн GitHub Actions" class="guide-img">
+  <figcaption>Как устроен реальный пайплайн проверок в <code>.github/workflows/cypress.yml</code>.</figcaption>
+</figure>
 <p>В реальных проектах десятки тестов начинаются с одного и того же входа через UI. Если каждый <code>it(...)</code> открывает форму, печатает логин/пароль и ждёт редиректа, прогон раздувается на минуты.</p>
 <p>Вместо этого используют <strong><code>cy.session()</code></strong> (кэширует cookies, <code>localStorage</code> и <code>sessionStorage</code> между тестами) в паре с программным запросом <code>cy.request()</code> в <code>cypress/support/commands.js</code> (по аналогии с командой <code>logout</code> в этом проекте):</p>
 
@@ -815,38 +838,57 @@ cy.intercept("GET", "**/api/v2/profile", {
 <h2>5. Запуск в CI/CD (пример для GitHub Actions)</h2>
 <p>На сервере непрерывной интеграции (CI/CD) тесты запускаются в headless-режиме при каждом Pull Request. Секреты передаются через переменные окружения с префиксом <code>CYPRESS_</code> — Cypress автоматически подхватывает их в <code>cy.env(['USER_LOGIN', 'USER_PASSWORD'])</code> без файла <code>cypress.env.json</code>:</p>
 
-<pre><code class="language-bash"># .github/workflows/e2e.yml (фрагмент конфигурации CI)
+<pre><code class="language-yaml"># .github/workflows/cypress.yml (реальный фрагмент CI-пайплайна репозитория)
 jobs:
-  cypress-e2e:
+  cypress-run:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js (from new_cypress/.node-version)
+        uses: actions/setup-node@v4
         with:
           node-version-file: new_cypress/.node-version
       - name: Install dependencies
         working-directory: new_cypress
         run: npm ci
-      - name: Run green tutorial suite
+      - name: Static syntax &amp; TypeScript check
         working-directory: new_cypress
-        run: npm run cy:run:tutorial
-      - name: Run Pokemon E2E with CI secrets
+        run: |
+          npm run lint:static
+          npm run typecheck
+      - name: Run docs smoke, tutorial, practice, and TypeScript specs in Chrome
+        working-directory: new_cypress
+        run: |
+          npm run cy:run:docs -- --browser chrome
+          npm run cy:run:tutorial -- --browser chrome
+          npm run cy:run:practice -- --browser chrome
+          npm run cy:run:ts -- --browser chrome
+      - name: Run Pokemon Battle E2E in Chrome (when secrets are configured)
         working-directory: new_cypress
         env:
-          CYPRESS_USER_LOGIN: \${{ secrets.CYPRESS_USER_LOGIN }}
-          CYPRESS_USER_PASSWORD: \${{ secrets.CYPRESS_USER_PASSWORD }}
-        run: npm run cy:run:poke
-      - name: Upload failure screenshots
+          CYPRESS_USER_LOGIN: \${{ secrets.POKE_USER_LOGIN }}
+          CYPRESS_USER_PASSWORD: \${{ secrets.POKE_USER_PASSWORD }}
+        run: |
+          if [ -n "$CYPRESS_USER_LOGIN" ] &amp;&amp; [ -n "$CYPRESS_USER_PASSWORD" ]; then
+            npm run cy:run:poke -- --browser chrome
+          else
+            echo "Skipping poke.cy.js: POKE_USER_LOGIN / POKE_USER_PASSWORD secrets are not set."
+          fi
+      - name: Upload screenshots and videos on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: cypress-screenshots
-          path: new_cypress/cypress/screenshots</code></pre>
+          name: cypress-artifacts
+          path: |
+            new_cypress/cypress/screenshots
+            new_cypress/cypress/videos
+          if-no-files-found: ignore</code></pre>
 
 <ul>
   <li><strong>Коды возврата (Exit codes):</strong> если все тесты прошли, Cypress завершается с кодом <code>0</code> (пайплайн зелёный); при любом падении возвращает ненулевой код (например, <code>1</code>), блокируя мерж сломанного кода.</li>
   <li><strong>Артефакты при падении (<code>if: failure()</code>):</strong> скриншоты и видео прикрепляются к сборке CI, чтобы баг можно было расследовать без воспроизведения вручную.</li>
-  <li><strong>Готовый рабочий пример в репозитории:</strong> смотрите реальный workflow в <code>.github/workflows/cypress.yml</code>, а также живой пример Page Object + <code>cy.session()</code> + стабов в <code>new_cypress/cypress/support/pages/LoginPage.js</code> и <code>new_cypress/cypress/e2e/practice_real_world.cy.js</code>.</li>
+  <li><strong>Готовый рабочий пример в репозитории:</strong> смотрите реальный workflow в <code>.github/workflows/cypress.yml</code> (проверяет <code>tsconfig.json</code>, <code>commands.d.ts</code>, <code>docs_smoke.cy.js</code> и <code>ts_example.cy.ts</code>), а также живой пример Page Object + <code>cy.session()</code> + стабов в <code>new_cypress/cypress/support/pages/LoginPage.js</code> и <code>new_cypress/cypress/e2e/practice_real_world.cy.js</code>.</li>
 </ul>
 
 <h3>6. Токен-авторизация (JWT/OAuth) и работа с файлами (<code>.selectFile</code>, <code>cy.readFile</code>)</h3>
@@ -1031,15 +1073,15 @@ window.COURSE_EXAM = [
     {
         moduleId: "00-overview",
         moduleLabel: "00. Старт курса",
-        question: "Почему нельзя запускать команду npx cypress run без параметра --spec в этом проекте?",
+        question: "Зачем в этом проекте настраивают excludeSpecPattern: ['**/skelet.cy.js'] в cypress.config.js?",
         options: [
-            "Cypress откажется запускаться без ключа --browser",
-            "Без --spec Cypress выполнит также незаполненный шаблон skelet.cy.js с адресом 'ДОМЕН', который упадёт",
-            "Без --spec удалятся файлы в cypress/helpers/",
-            "Команда --spec обязательна только для запуска poke.cy.js"
+            "Чтобы Cypress отказался запускаться без ключа --browser",
+            "Чтобы пустой шаблон skelet.cy.js с адресом 'ДОМЕН' не запускался при общем прогоне без --spec",
+            "Чтобы автоматически удалять файлы в cypress/helpers/",
+            "Эта настройка нужна только для работы poke.cy.js"
         ],
         correctIndex: 1,
-        explanation: "В cypress/e2e/ лежит пустой шаблон skelet.cy.js для самостоятельных заданий. Используйте npm run cy:run:tutorial, cy:run:login или передавайте --spec явно."
+        explanation: "excludeSpecPattern оставляет шаблон skelet.cy.js в папке для самостоятельных заданий, но исключает его из случайного запуска при общем прогоне."
     },
     {
         moduleId: "01-js",
@@ -1297,9 +1339,13 @@ window.COURSE_MODULES.push({
     readingTime: "15 мин",
     html: `
 <h2>1. Классы ES6 и паттерн Page Object Model (POM)</h2>
+<figure class="guide-figure">
+  <img src="assets/fig_pom_architecture.svg" alt="Архитектура Page Object Model" class="guide-img">
+  <figcaption>Связка тестов, ES6-класса <code>LoginPage.js</code> и словарей селекторов <code>locators/*.json</code>.</figcaption>
+</figure>
 <p>В проекте <code>new_cypress</code> мы выносим селекторы в JSON-файлы (<code>main_page.json</code>, <code>result_page.json</code>) — это простая и удобная схема для старта. Когда тестов становится десятки или сотни, в крупных командах идут дальше и объединяют селекторы и действия со страницей в один <strong>класс (Page Object)</strong>:</p>
 
-<pre><code class="language-js">// cypress/pages/LoginPage.js
+<pre><code class="language-js">// cypress/support/pages/LoginPage.js
 export class LoginPage {
   // Геттеры или свойства возвращают локаторы страницы
   elements = {
@@ -1350,35 +1396,51 @@ async function loadUser() {
 <h2>3. Основы TypeScript для QA-инженера</h2>
 <p><strong>TypeScript (TS)</strong> — это JavaScript со статической проверкой типов ещё до запуска теста в браузере. Вместо ошибки в рантайме через 5 минут прогона редактор сразу подсветит опечатку в имени поля или неверный тип аргумента.</p>
 
-<pre><code class="language-js">// 1. Описание формы тестовых данных через interface
-interface UserData {
-  login: string;
+<pre><code class="language-ts">// new_cypress/cypress/e2e/ts_example.cy.ts (фрагмент)
+import main_page from "../locators/main_page.json";
+import result_page from "../locators/result_page.json";
+
+interface UserCredentials {
+  email: string;
   password: string;
-  isAdmin?: boolean; // необязательное поле
 }
 
-// 2. Типизация аргументов функции
-function fillLoginForm(user: UserData): void {
-  cy.get("#mail").type(user.login);
-  cy.get("#pass").type(user.password, { log: false });
+function submitLogin(credentials: UserCredentials): void {
+  cy.get(main_page.email).type(credentials.email);
+  cy.get(main_page.password).type(credentials.password, { log: false });
+  cy.get(main_page.login_button).click();
 }
 
-// 3. Расширение типов для кастомных команд (cypress/support/commands.d.ts)
+// new_cypress/cypress/support/commands.d.ts
 declare namespace Cypress {
   interface Chainable {
-    login(email: string, password: string): Chainable&lt;void&gt;;
+    logout(): Chainable&lt;void&gt;;
   }
 }</code></pre>
 
-<p>Чтобы TypeScript знал про глобальный объект <code>cy</code> и команды Mocha (<code>describe</code>, <code>it</code>), в корне проекта создают <code>tsconfig.json</code>:</p>
+<p>Чтобы TypeScript знал про глобальный объект <code>cy</code>, команды Mocha (<code>describe</code>, <code>it</code>) и JSON-импорты локаторов, в <code>new_cypress/tsconfig.json</code> заданы настройки:</p>
 <pre><code class="language-json">{
   "compilerOptions": {
     "target": "ES2022",
     "lib": ["ES2022", "DOM"],
-    "types": ["cypress", "node"]
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "types": ["cypress"],
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true
   },
-  "include": ["**/*.ts"]
+  "include": ["cypress/**/*.ts", "cypress/**/*.d.ts"]
 }</code></pre>
+
+<p>Проверка типов, синтаксиса и запуск TypeScript- и smoke-спецификаций в репозитории:</p>
+<pre><code class="language-bash">cd .\\new_cypress
+npm run typecheck      # tsc --noEmit (без генерации JS-файлов)
+npm run lint:static    # node --check для конфига и docs/*.js
+npm run cy:run:ts      # запуск cypress/e2e/ts_example.cy.ts
+npm run cy:run:docs    # запуск cypress/e2e/docs_smoke.cy.js</code></pre>
 
 <div class="callout tip">
   <strong>Попробуйте на практике:</strong> переключитесь во вкладку <strong>«Песочница JS»</strong>, чтобы запустить примеры классов и промисов (пресеты 6 и 7), или откройте вкладку <strong>«Симулятор» → «Живой код cy.* + Задания»</strong> и решите 10 практических задач прямо в браузере!
@@ -1678,6 +1740,10 @@ window.COURSE_MODULES.push({
     readingTime: "15 мин",
     html: `
 <h2>Зачем нужны Best Practices</h2>
+<figure class="guide-figure">
+  <img src="assets/fig_best_practices.svg" alt="Best Practices: AAA и рейтинг устойчивости селекторов" class="guide-img">
+  <figcaption>Паттерн AAA (Arrange–Act–Assert) и приоритет выбора надёжных локаторов.</figcaption>
+</figure>
 <p>Написать автотест, который проходит один раз на локальном компьютере, легко. Сложнее сделать набор тестов, который стабильно работает месяцами в CI/CD, быстро находит реальные баги и не требует ежедневной «починки» при мелких правках интерфейса.</p>
 
 <h3>1. Что стоит и НЕ стоит автоматизировать в UI E2E</h3>
@@ -1842,5 +1908,351 @@ window.COURSE_GLOSSARY.push(
         category: "Локаторы",
         definition: "Специальные HTML-атрибуты, которые разработчики добавляют для автотестов, чтобы селекторы не зависели от стилей, вёрстки и текста.",
         example: "cy.get('[data-qa=\"shop\"]').click();"
+    }
+);
+
+window.JS_PRESETS.push(
+    {
+        id: "strings-validation",
+        title: "8. Строки: .trim(), .toLowerCase() и валидация email",
+        description: "Нормализация ввода, кейс с регистром GerMan@Dolnikov.ru, .includes() и .replace()",
+        code: `// Ситуация из теста login.qa.studio: пользователь ввёл пробелы и разный регистр
+const rawInput = "  GerMan@Dolnikov.ru  ";
+const expected = "german@dolnikov.ru";
+
+const trimmed = rawInput.trim();
+const normalized = trimmed.toLowerCase();
+
+console.log("Исходная строка:", JSON.stringify(rawInput));
+console.log("После .trim():", JSON.stringify(trimmed));
+console.log("После .toLowerCase():", normalized);
+console.log("Совпадает без нормализации?", rawInput === expected);
+console.log("Совпадает после нормализации?", normalized === expected);
+
+// Базовая проверка формата и очистка строки телефона
+const invalidEmail = "germandolnikov.ru";
+console.log("Валидный email содержит '@'?", normalized.includes("@"));
+console.log("Битый email содержит '@'?", invalidEmail.includes("@"));
+
+const rawPrice = "6 000 ₽";
+const cleanPrice = rawPrice.replaceAll(" ", "").replace("₽", "");
+console.log("Цена без пробелов и валюты:", cleanPrice);`
+    },
+    {
+        id: "conditions-ternary",
+        title: "9. Условия if/else, === vs == и тернарный оператор",
+        description: "Обработка HTTP-статусов 200/400/500 и ловушки нестрогого равенства == vs ===",
+        code: `// Почему в тестах всегда используют строгое сравнение ===
+console.log("200 == '200':", 200 == "200");   // true — опасное приведение типов!
+console.log("200 === '200':", 200 === "200"); // false — честная проверка
+console.log("0 == false:", 0 == false);       // true — частая ловушка
+console.log("0 === false:", 0 === false);     // false
+
+function classifyStatus(statusCode) {
+  if (statusCode >= 200 && statusCode < 300) {
+    return "OK (успешно)";
+  } else if (statusCode >= 400 && statusCode < 500) {
+    return "Ошибка клиента (4xx)";
+  } else if (statusCode >= 500) {
+    return "Ошибка сервера (5xx)";
+  }
+  return "Другой статус";
+}
+
+[200, 400, 404, 500].forEach((code) => {
+  // Тернарный оператор для короткого выбора подписи
+  const mark = code === 200 ? "PASS" : "CHECK";
+  console.log(\`[\${mark}] HTTP \${code} -> \${classifyStatus(code)}\`);
+});`
+    },
+    {
+        id: "arrays-map-filter-find",
+        title: "10. Массивы: .filter(), .map(), .find(), .some(), .every()",
+        description: "Фильтрация доступных аватаров магазина, список названий, поиск по цене и инварианты",
+        code: `const avatars = [
+  { id: 1, title: "Пикачу Неон", price: 6000, available: false },
+  { id: 2, title: "Бульбазавр Ретро", price: 3500, available: true },
+  { id: 3, title: "Чармандер Огонь", price: 4200, available: true },
+  { id: 4, title: "Сквиртл Волна", price: 2800, available: true }
+];
+
+// 1. .filter() — оставляем только доступные к покупке
+const available = avatars.filter((item) => item.available);
+console.log("Доступных аватаров:", available.length);
+
+// 2. .map() — извлекаем только названия
+const titles = available.map((item) => item.title);
+console.log("Названия доступных:", titles);
+
+// 3. .find() — первый аватар дешевле 4000
+const affordable = available.find((item) => item.price < 4000);
+console.log("Первый дешевле 4000:", affordable);
+
+// 4. .some() и .every() — проверки инвариантов ответа API
+console.log("Есть ли хоть один недоступный?", avatars.some((item) => !item.available));
+console.log("У всех цена > 0?", avatars.every((item) => item.price > 0));`
+    },
+    {
+        id: "destructuring-spread",
+        title: "11. Деструктуризация и spread-оператор (...)",
+        description: "Распаковка ответа API и клонирование фикстуры с переопределением полей без мутации оригинала",
+        code: `// Имитация ответа API профиля тренера
+const apiResponse = {
+  status: 200,
+  data: {
+    id: 42,
+    email: "german@dolnikov.ru",
+    role: "student",
+    balance: 10000
+  }
+};
+
+// Деструктуризация (удобно в .then(({ status, data }) => ...))
+const { status, data: { email, balance } } = apiResponse;
+console.log(\`HTTP \${status}: пользователь \${email}, баланс \${balance}\`);
+
+// Базовая фикстура пользователя
+const baseUser = {
+  email: "qa@example.com",
+  role: "student",
+  active: true
+};
+
+// Spread-оператор (...) создаёт новый объект и переопределяет нужные поля
+const blockedUser = { ...baseUser, active: false, role: "guest" };
+
+console.log("Оригинал baseUser не мутирован:", baseUser);
+console.log("Копия blockedUser:", blockedUser);
+
+// Объединение массивов локаторов/тестов
+const smokeSpecs = ["docs_smoke.cy.js", "ts_example.cy.ts"];
+const allSpecs = [...smokeSpecs, "tutorial_basics.cy.js"];
+console.log("Список спеков:", allSpecs);`
+    },
+    {
+        id: "closures-helpers",
+        title: "12. Функции, стрелочные функции и замыкания (QA-хэлперы)",
+        description: "Генератор data-qa селекторов, счётчик попыток на замыкании и фабрика тестовых данных",
+        code: `// 1. Хэлпер-строитель селекторов data-qa
+const qa = (name) => \`[data-qa="\${name}"]\`;
+console.log("Селектор магазина:", qa("shop"));
+console.log("Селектор оплаты:", qa("pay-button"));
+
+// 2. Замыкание: счётчик попыток хранит состояние внутри функции
+function createRetryTracker(maxAttempts) {
+  let attempt = 0;
+  return (actionName) => {
+    attempt += 1;
+    const canRetry = attempt < maxAttempts;
+    return \`Попытка \${attempt}/\${maxAttempts} (\${actionName}): повтор=\${canRetry}\`;
+  };
+}
+
+const trackLogin = createRetryTracker(3);
+console.log(trackLogin("POST /login"));
+console.log(trackLogin("POST /login"));
+console.log(trackLogin("POST /login"));
+
+// 3. Фабрика тестовых данных с префиксом
+const makeUserFactory = (prefix) => (index, overrides = {}) => ({
+  email: \`\${prefix}_\${index}@qa.test\`,
+  name: \`QA User \${index}\`,
+  ...overrides
+});
+
+const createStudent = makeUserFactory("cypress");
+console.log("Студент 1:", createStudent(1));
+console.log("Админ 2:", createStudent(2, { role: "admin" }));`
+    },
+    {
+        id: "regex-selectors",
+        title: "13. Регулярные выражения (RegExp) для текста и цен",
+        description: "Извлечение числа из строки '6 000 ₽', проверка формата email и номера заказа",
+        code: `// 1. Извлекаем числовую цену из текста интерфейса
+const priceText = "Итого к оплате: 6 000 ₽ (со скидкой)";
+const priceMatch = priceText.match(/\\d[\\d\\s]*\\d|\\d+/);
+const priceNumber = priceMatch ? Number(priceMatch[0].replace(/\\s+/g, "")) : NaN;
+console.log("Исходный текст:", priceText);
+console.log("Распознанная цена (number):", priceNumber);
+
+// 2. Проверка формата email (учебный шаблон)
+const emailRegex = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
+["german@dolnikov.ru", "germandolnikov.ru", "user@domain"].forEach((sample) => {
+  console.log(\`Email "\${sample}" валиден?\`, emailRegex.test(sample));
+});
+
+// 3. Проверка формата ID заказа вида ORD-2026-0042
+const orderRegex = /^ORD-\\d{4}-\\d{4}$/;
+["ORD-2026-0042", "ORDER-42", "ORD-2026-9999"].forEach((orderId) => {
+  console.log(\`Заказ "\${orderId}" соответствует маске?\`, orderRegex.test(orderId));
+});`
+    },
+    {
+        id: "dates-timestamps",
+        title: "14. Даты и время (Date, ISO и таймстемпы)",
+        description: "Генерация уникального email через Date.now(), ISO-строки и проверка срока действия",
+        code: `// 1. Уникальный email для изоляции тестов (имитация прогона)
+const nowMs = Date.now();
+const uniqueEmail = \`student+\${nowMs}@qa.test\`;
+console.log("Timestamp (мс):", nowMs);
+console.log("Уникальный email:", uniqueEmail);
+
+// 2. ISO-формат для логов и сравнения дат с бэкенда
+const issuedAt = new Date("2026-01-10T10:00:00.000Z");
+const expiresAt = new Date(issuedAt.getTime() + 60 * 60 * 1000); // +1 час
+console.log("Выдан (ISO):", issuedAt.toISOString());
+console.log("Истекает (ISO):", expiresAt.toISOString());
+
+// 3. Проверка, истёк ли токен к заданному моменту
+const checkAt = new Date("2026-01-10T11:30:00.000Z");
+const diffMinutes = Math.round((checkAt.getTime() - expiresAt.getTime()) / 60000);
+console.log("Просрочен?", checkAt.getTime() > expiresAt.getTime());
+console.log("Разница с дедлайном (мин):", diffMinutes);`
+    },
+    {
+        id: "object-methods-json",
+        title: "15. Object.keys/values/entries и проверка схемы API",
+        description: "Обход словаря JSON-локаторов и валидация обязательных полей и их типов",
+        code: `// Словарь локаторов, как в cypress/locators/main_page.json
+const mainPageLocators = {
+  email: "#mail",
+  password: "#pass",
+  login_button: "#loginButton",
+  forgot_pass_btn: "#forgotEmailButton"
+};
+
+console.log("Ключи (keys):", Object.keys(mainPageLocators));
+console.log("Селекторы (values):", Object.values(mainPageLocators));
+
+Object.entries(mainPageLocators).forEach(([key, selector]) => {
+  console.log(\`  \${key} -> \${selector}\`);
+});
+
+// Проверка минимальной схемы ответа API
+const schema = {
+  id: "number",
+  email: "string",
+  isActive: "boolean"
+};
+
+function validateSchema(payload, expectedSchema) {
+  const errors = [];
+  Object.entries(expectedSchema).forEach(([field, expectedType]) => {
+    const actualType = typeof payload[field];
+    if (!(field in payload)) {
+      errors.push(\`Отсутствует поле "\${field}"\`);
+    } else if (actualType !== expectedType) {
+      errors.push(\`Поле "\${field}": ожидался \${expectedType}, получен \${actualType}\`);
+    }
+  });
+  return errors;
+}
+
+console.log("Валидный ответ:", validateSchema({ id: 7, email: "qa@test.ru", isActive: true }, schema));
+console.log("Сломанный ответ:", validateSchema({ id: "7", isActive: true }, schema));`
+    },
+    {
+        id: "set-map-dedup",
+        title: "16. Set и Map: поиск дубликатов и кэш",
+        description: "Обнаружение дублирующихся ID товаров в ответе API и словарь HTTP-статусов на Map",
+        code: `// 1. Set помогает быстро находить дубликаты в списке из API
+const productIds = ["av-101", "av-102", "av-103", "av-102", "av-104", "av-101"];
+const seen = new Set();
+const duplicates = [];
+
+productIds.forEach((id) => {
+  if (seen.has(id)) {
+    duplicates.push(id);
+  } else {
+    seen.add(id);
+  }
+});
+
+console.log("Всего записей:", productIds.length);
+console.log("Уникальных ID (Set.size):", seen.size);
+console.log("Найденные дубликаты:", duplicates);
+
+// 2. Map для удобного словаря человекочитаемых статусов
+const statusLabels = new Map([
+  [200, "Успешно"],
+  [201, "Создано"],
+  [400, "Неверный запрос"],
+  [401, "Не авторизован"],
+  [499, "Обрыв TLS/прокси"],
+  [500, "Внутренняя ошибка сервера"]
+]);
+
+[200, 499, 500, 503].forEach((code) => {
+  const label = statusLabels.get(code) || "Неизвестный статус";
+  console.log(\`HTTP \${code}: \${label}\`);
+});`
+    },
+    {
+        id: "assertions-mini",
+        title: "17. Пишем свой expect() — как работают проверки",
+        description: "Мини-библиотека синхронных утверждений toEqual / toContain с отчётом PASS / FAIL",
+        code: `// Упрощённый аналог Chai expect(), встроенного в Cypress
+function miniExpect(actual, label = "значение") {
+  return {
+    toEqual(expected) {
+      const ok = actual === expected;
+      console.log(
+        ok
+          ? \`[PASS] \${label}: \${JSON.stringify(actual)} === \${JSON.stringify(expected)}\`
+          : \`[FAIL] \${label}: ожидалось \${JSON.stringify(expected)}, получено \${JSON.stringify(actual)}\`
+      );
+      return ok;
+    },
+    toContain(substring) {
+      const ok = typeof actual === "string" && actual.includes(substring);
+      console.log(
+        ok
+          ? \`[PASS] \${label} содержит "\${substring}"\`
+          : \`[FAIL] \${label}: "\${actual}" не содержит "\${substring}"\`
+      );
+      return ok;
+    }
+  };
+}
+
+const results = [
+  miniExpect(200, "HTTP статус").toEqual(200),
+  miniExpect("Авторизация прошла успешно", "Заголовок модалки").toContain("успешно"),
+  miniExpect("Такого логина или пароля нет", "Баг регистра (ожидаем успех)").toContain("успешно")
+];
+
+console.log(\`Итог: \${results.filter(Boolean).length} PASS, \${results.filter((r) => !r).length} FAIL\`);`
+    },
+    {
+        id: "reduce-summary",
+        title: "18. .reduce() и сводка прогона автотестов",
+        description: "Агрегация статусов passed/failed/skipped, процента прохождения и суммарного времени",
+        code: `const specResults = [
+  { spec: "docs_smoke.cy.js", status: "passed", durationMs: 12000 },
+  { spec: "ts_example.cy.ts", status: "passed", durationMs: 4100 },
+  { spec: "tutorial_basics.cy.js", status: "passed", durationMs: 8500 },
+  { spec: "lesson_locators.cy.js", status: "failed", durationMs: 14200 },
+  { spec: "practice_skip_1", status: "skipped", durationMs: 0 },
+  { spec: "practice_real_world.cy.js", status: "passed", durationMs: 9300 }
+];
+
+// Собираем сводку за один проход через .reduce()
+const summary = specResults.reduce(
+  (acc, item) => {
+    acc[item.status] += 1;
+    acc.totalDurationMs += item.durationMs;
+    return acc;
+  },
+  { passed: 0, failed: 0, skipped: 0, totalDurationMs: 0 }
+);
+
+const executed = summary.passed + summary.failed;
+const passRate = executed > 0 ? Math.round((summary.passed / executed) * 100) : 0;
+const totalSec = (summary.totalDurationMs / 1000).toFixed(1);
+
+console.log("Сводка прогона:", summary);
+console.log(\`Выполнено: \${executed} (пропущено: \${summary.skipped})\`);
+console.log(\`Pass rate: \${passRate}%\`);
+console.log(\`Общее время: \${totalSec} с\`);`
     }
 );

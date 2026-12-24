@@ -11,10 +11,24 @@ window.COURSE_MODULES.push(
     readingTime: "5 мин",
     html: `
 <h2>О курсе «UI-автотесты на JavaScript и Cypress с нуля»</h2>
-<p>Этот интерактивный учебник построен на реальных файлах этого репозитория. Вы пройдёте путь от базовых конструкций JavaScript и устройства веб-страницы до разбора рабочих тестов для <code>https://login.qa.studio</code> и <code>https://pokemonbattle.ru</code>, а в финале выполните 5 практических заданий.</p>
+<div class="hero-card">
+  <img src="assets/hero_banner.jpg" alt="Интерактивный портал автотестов на JavaScript и Cypress" class="hero-banner-img">
+  <div class="hero-overlay">
+    <div class="hero-kicker">Офлайн-портал · Cypress 16.5.0 · JS &amp; TypeScript</div>
+    <h3>От первой переменной до CI/CD и Page Object</h3>
+    <p>10 наглядных модулей, живой мини-браузер с инспектором локаторов, 10 автопроверяемых заданий и именной сертификат.</p>
+  </div>
+</div>
+<div class="stat-strip">
+  <div class="stat-tile"><strong>10</strong><span>модулей 00–09</span></div>
+  <div class="stat-tile"><strong>10</strong><span>cy.*-заданий</span></div>
+  <div class="stat-tile"><strong>18</strong><span>вопросов экзамена</span></div>
+  <div class="stat-tile"><strong>21</strong><span>термин в словаре</span></div>
+</div>
+<p>Этот интерактивный учебник построен на реальных файлах этого репозитория. Вы пройдёте путь от базовых конструкций JavaScript и устройства веб-страницы до разбора рабочих тестов для <code>https://login.qa.studio</code> и <code>https://pokemonbattle.ru</code>, Page Object, TypeScript, CI/CD и Best Practices, выполните 8 практических заданий в проекте и 10 интерактивных <code>cy.*</code>-заданий в симуляторе.</p>
 
 <div class="callout tip">
-  <strong>Как пользоваться учебником:</strong> читайте модули по порядку <strong>00 → 06</strong>, запускайте примеры JavaScript прямо во встроенной песочнице (вкладка <strong>JS Песочница</strong>), проверяйте себя в <strong>симуляторе очереди Cypress</strong> и проходите квиз в конце каждого урока.
+  <strong>Как пользоваться учебником:</strong> читайте модули по порядку <strong>00 → 09</strong>, запускайте примеры JavaScript прямо во встроенной песочнице (вкладка <strong>JS Песочница</strong> или кнопка <strong>«В песочницу»</strong>), проверяйте себя в <strong>симуляторе очереди Cypress</strong> (10 автопроверяемых <code>cy.*</code>-заданий), учите термины в <strong>Словаре</strong> (список и 3D-флэш-карточки), проходите квизы и итоговый экзамен.
 </div>
 
 <h2>Рекомендуемый маршрут обучения</h2>
@@ -24,7 +38,10 @@ window.COURSE_MODULES.push(
   <li><strong>03. Настройка, конфиги и Cypress UI</strong> — скрипты <code>package.json</code>, настройка <code>cypress.config.js</code>, секреты в <code>cypress.env.json</code> / <code>cy.env()</code>, сброс <code>ELECTRON_RUN_AS_NODE</code> на Windows и интерфейс <code>npm run cy:open</code>.</li>
   <li><strong>04. Команды Cypress и разбор тестов проекта</strong> — шпаргалка команд, эволюция от <code>lesson.cy.js</code> к <code>lesson_data.cy.js</code> и разбор сквозного теста <code>poke.cy.js</code>.</li>
   <li><strong>05. Ограничения Cypress и ошибки новичков</strong> — одна вкладка, <code>cy.origin()</code>, <code>&lt;iframe&gt;</code>, прокси и антивирусы (HTTP <code>499</code> в Chrome + Kaspersky vs Electron), антипаттерны.</li>
-  <li><strong>06. Живой пример и 5 практических заданий</strong> — разбор проходящей спецификации <code>tutorial_basics.cy.js</code> и 5 задач с подсказками.</li>
+  <li><strong>06. Живой пример и 8 практических заданий</strong> — разбор <code>tutorial_basics.cy.js</code>, <code>practice_real_world.cy.js</code> (<code>LoginPage</code>, <code>cy.session()</code>, стаб <code>500</code>, фикстуры), smoke-теста <code>docs_smoke.cy.js</code> и 8 задач с подсказками.</li>
+  <li><strong>07. От новичка к Pro QA: сессии, моки, анти-флаки и CI/CD</strong> — <code>cy.session()</code>, JWT/Token-авторизация, стабы <code>cy.intercept</code>, работа с файлами (<code>.selectFile()</code>, <code>cy.readFile()</code>), идемпотентность и GitHub Actions (<code>.github/workflows/cypress.yml</code>).</li>
+  <li><strong>08. Углублённый JS и TypeScript для QA</strong> — ES6-классы и Page Object (<code>LoginPage.js</code>), <code>Promise</code>/<code>async-await</code> vs Command Queue, <code>tsconfig.json</code>, <code>commands.d.ts</code> (<code>Cypress.Chainable</code>) и автотест <code>ts_example.cy.ts</code>.</li>
+  <li><strong>09. Лучшие практики автоматизации тестирования (Best Practices)</strong> — что автоматизировать, изоляция тестов и AAA, стратегия локаторов <code>data-qa</code>, отказ от жёстких <code>cy.wait</code>, безопасность секретов и работа с флаками.</li>
 </ol>
 
 <h2>Быстрый старт в Windows PowerShell</h2>
@@ -36,7 +53,7 @@ window.COURSE_MODULES.push(
 fnm use --install-if-missing
 node --version          # ожидается v24.23.0 (из .node-version)
 npm install
-npx cypress verify</code></pre>
+npx cypress verify      # если бинарник не найден: npx cypress install</code></pre>
 
 <h3>2. Сброс ELECTRON_RUN_AS_NODE в терминале IDE на Windows</h3>
 <p>Если вы запускаете команды из встроенного терминала VS Code или другой IDE на базе Electron, перед первым запуском Cypress в текущей сессии сбросьте переменную окружения:</p>
@@ -45,6 +62,19 @@ npx cypress verify</code></pre>
 <h3>3. Основные команды запуска тестов</h3>
 <pre><code class="language-bash"># Учебный полностью зелёный тест с подробными комментариями
 npm run cy:run:tutorial
+
+# Расширенная практика (Page Object, cy.session, стаб 500, фикстуры + 3 шаблона it.skip)
+npm run cy:run:practice
+
+# Пример автотеста на TypeScript (ts_example.cy.ts)
+npm run cy:run:ts
+
+# Smoke-проверка интерактивного учебника docs/index.html (docs_smoke.cy.js)
+npm run cy:run:docs
+
+# Статические проверки синтаксиса JS и типов TypeScript (tsc --noEmit)
+npm run lint:static
+npm run typecheck
 
 # Графический интерфейс Cypress UI (удобно смотреть шаги и Time Travel)
 npm run cy:open
@@ -58,11 +88,11 @@ npm run cy:run:data
 # Все учебные спецификации lesson*.cy.js (без skelet.cy.js и poke.cy.js)
 npm run cy:run:lessons
 
-# E2E-тест покупки аватара на pokemonbattle.ru (передача секретов через --env)
+# E2E-тест покупки аватара на pokemonbattle.ru (передача секретов через --env или cypress.env.json)
 npm run cy:run:poke -- --env USER_LOGIN=your_email@example.com,USER_PASSWORD=your_password</code></pre>
 
-<div class="callout warn">
-  <strong>Важно:</strong> не запускайте <code>npx cypress run</code> без флага <code>--spec</code> — иначе Cypress попытается выполнить незаполненный шаблон <code>skelet.cy.js</code> с адресом <code>'ДОМЕН'</code> и упадёт.
+<div class="callout info">
+  <strong>Совет по <code>--spec</code>:</strong> пустой шаблон <code>skelet.cy.js</code> исключён из прогона через <code>excludeSpecPattern</code> в <code>new_cypress/cypress.config.js</code>, но лучше всё равно запускать нужные наборы через готовые npm-скрипты (чтобы не смешивать учебные, баговые и E2E-тесты <code>poke.cy.js</code>).
 </div>
 
 <h2>Карта файлов проекта (<code>new_cypress/</code>)</h2>
@@ -76,15 +106,23 @@ npm run cy:run:poke -- --env USER_LOGIN=your_email@example.com,USER_PASSWORD=you
   <tbody>
     <tr>
       <td><code>new_cypress/package.json</code></td>
-      <td>Зависимости (<code>cypress ^16.5.0</code>) и npm-скрипты (<code>cy:open</code>, <code>cy:run:tutorial</code>, <code>cy:run:login</code> и др.)</td>
+      <td>Зависимости (<code>cypress ^16.5.0</code>, <code>typescript ^7.1.2</code>) и npm-скрипты (<code>cy:open</code>, <code>cy:run:tutorial</code>, <code>cy:run:ts</code>, <code>cy:run:docs</code>, <code>lint:static</code>, <code>typecheck</code> и др.)</td>
+    </tr>
+    <tr>
+      <td><code>new_cypress/tsconfig.json</code></td>
+      <td>Конфигурация TypeScript (<code>strict: true</code>, <code>moduleResolution: "bundler"</code>, <code>types: ["cypress"]</code>, <code>noEmit: true</code>)</td>
     </tr>
     <tr>
       <td><code>new_cypress/cypress.config.js</code></td>
-      <td>Конфигурация Cypress: <code>baseUrl: "https://login.qa.studio"</code>, окно <code>1920x1080</code>, <code>blockHosts</code></td>
+      <td>Конфигурация Cypress: <code>baseUrl: "https://login.qa.studio"</code>, окно <code>1920x1080</code>, <code>blockHosts</code>, <code>excludeSpecPattern</code></td>
     </tr>
     <tr>
       <td><code>new_cypress/cypress/e2e/tutorial_basics.cy.js</code></td>
       <td>Учебный полностью проходящий тест с подробными комментариями на русском</td>
+    </tr>
+    <tr>
+      <td><code>new_cypress/cypress/e2e/practice_real_world.cy.js</code></td>
+      <td>Расширенная практика: 6 готовых тестов (<code>LoginPage</code>, <code>cy.session()</code>, стаб <code>500</code>, фикстуры) + 3 <code>it.skip</code></td>
     </tr>
     <tr>
       <td><code>new_cypress/cypress/e2e/lesson_locators.cy.js</code></td>
@@ -97,6 +135,14 @@ npm run cy:run:poke -- --env USER_LOGIN=your_email@example.com,USER_PASSWORD=you
     <tr>
       <td><code>new_cypress/cypress/e2e/poke.cy.js</code></td>
       <td>Сквозной E2E-тест покупки аватара на <code>pokemonbattle.ru</code> (<code>cy.env</code>, <code>cy.intercept</code>, 3DS)</td>
+    </tr>
+    <tr>
+      <td><code>new_cypress/cypress/e2e/ts_example.cy.ts</code></td>
+      <td>Пример автотеста на TypeScript (<code>interface UserCredentials</code>, типизированный <code>submitLogin</code> и JSON-локаторы)</td>
+    </tr>
+    <tr>
+      <td><code>new_cypress/cypress/e2e/docs_smoke.cy.js</code></td>
+      <td>Smoke-проверка интерактивного учебника <code>docs/index.html</code> без сетевых запросов</td>
     </tr>
     <tr>
       <td><code>new_cypress/cypress/e2e/skelet.cy.js</code></td>
@@ -114,6 +160,22 @@ npm run cy:run:poke -- --env USER_LOGIN=your_email@example.com,USER_PASSWORD=you
       <td><code>new_cypress/cypress/support/commands.js</code></td>
       <td>Пользовательские команды (<code>Cypress.Commands.add('logout', ...)</code>)</td>
     </tr>
+    <tr>
+      <td><code>new_cypress/cypress/support/commands.d.ts</code></td>
+      <td>Декларации типов TypeScript (<code>Cypress.Chainable.logout()</code>) для кастомных команд</td>
+    </tr>
+    <tr>
+      <td><code>new_cypress/cypress/support/pages/LoginPage.js</code></td>
+      <td>Пример Page Object Model (ES6-класс) для <code>login.qa.studio</code></td>
+    </tr>
+    <tr>
+      <td><code>.github/workflows/cypress.yml</code></td>
+      <td>CI/CD workflow GitHub Actions для автозапуска тестов при <code>push</code> / <code>pull_request</code></td>
+    </tr>
+    <tr>
+      <td><code>docs/index.html</code></td>
+      <td>Единый офлайн веб-учебник на HTML + CSS + JavaScript (вся документация проекта)</td>
+    </tr>
   </tbody>
 </table>
 `
@@ -126,6 +188,10 @@ npm run cy:run:poke -- --env USER_LOGIN=your_email@example.com,USER_PASSWORD=you
     readingTime: "15 мин",
     html: `
 <h2>1. Переменные: <code>const</code>, <code>let</code> и почему не <code>var</code></h2>
+<figure class="guide-figure">
+  <img src="assets/fig_js_memory_queue.svg" alt="Схема: объекты JavaScript, JSON и очередь команд Cypress" class="guide-img">
+  <figcaption>Как JSON-локаторы превращаются в объекты JavaScript и почему команды Cypress работают через очередь.</figcaption>
+</figure>
 <p><strong>Переменная</strong> — это именованная ячейка в памяти, куда можно положить значение (логин, пароль, число, селектор или ответ сервера) и обращаться к нему по имени.</p>
 <ul>
   <li><code>const</code> (константа) — значение нельзя переназначить после создания. <strong>Используйте <code>const</code> по умолчанию</strong>.</li>

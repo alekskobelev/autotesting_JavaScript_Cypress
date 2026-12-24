@@ -10,6 +10,7 @@
   <div class="app-shell">
     <!-- Sticky Top Bar -->
     <header class="topbar">
+      <div id="reading-progress-bar" class="reading-progress-bar" aria-hidden="true"></div>
       <div class="topbar-left">
         <button id="menu-toggle-btn" class="icon-btn mobile-only" type="button" aria-label="Открыть меню уроков" aria-expanded="false">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -27,11 +28,11 @@
         </div>
       </div>
 
-      <nav class="mode-tabs" aria-label="Разделы учебника">
-        <button class="mode-tab active" type="button" data-mode="reader" id="tab-reader">Учебник</button>
-        <button class="mode-tab" type="button" data-mode="sandbox" id="tab-sandbox">JS-песочница</button>
-        <button class="mode-tab" type="button" data-mode="simulator" id="tab-simulator">Симулятор Cypress</button>
-        <button class="mode-tab" type="button" data-mode="exam" id="tab-exam">Экзамен</button>
+      <nav class="mode-tabs" role="tablist" aria-label="Разделы учебника">
+        <button class="mode-tab active" type="button" role="tab" aria-selected="true" aria-controls="view-reader" data-mode="reader" id="tab-reader">Учебник</button>
+        <button class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="view-sandbox" data-mode="sandbox" id="tab-sandbox">JS-песочница</button>
+        <button class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="view-simulator" data-mode="simulator" id="tab-simulator">Симулятор Cypress</button>
+        <button class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="view-exam" data-mode="exam" id="tab-exam">Экзамен</button>
       </nav>
 
       <div class="topbar-right">
@@ -46,7 +47,7 @@
         </div>
 
         <div class="progress-pill" title="Прогресс изучения курса">
-          <span id="progress-text">0 / 7 уроков</span>
+          <span id="progress-text">0 / 10 уроков</span>
           <div class="progress-track">
             <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
           </div>
@@ -73,6 +74,9 @@
         </div>
         <ul id="module-list" class="module-list"></ul>
         <div class="sidebar-footer">
+          <button id="export-progress-btn" class="text-btn" type="button">Экспорт</button>
+          <button id="import-progress-btn" class="text-btn" type="button">Импорт</button>
+          <input id="import-progress-input" class="hidden" type="file" accept="application/json,.json" aria-label="Импортировать прогресс">
           <button id="reset-progress-btn" class="text-btn" type="button">Сбросить прогресс</button>
         </div>
       </aside>
@@ -80,13 +84,14 @@
       <!-- Main Workspace -->
       <main class="main-content">
         <!-- View 1: Textbook Reader -->
-        <section id="view-reader" class="view-section">
+        <section id="view-reader" class="view-section" role="tabpanel" aria-labelledby="tab-reader">
           <div id="reader-empty" class="empty-state hidden">
             <h2>Материалы курса не найдены</h2>
             <p>Убедитесь, что рядом с <code>index.html</code> находятся файлы <code>data_part1.js</code> и <code>data_part2.js</code>.</p>
           </div>
 
-          <article id="lesson-article" class="lesson-article">
+          <div class="reader-layout">
+            <article id="lesson-article" class="lesson-article">
             <header class="lesson-header">
               <div class="lesson-meta">
                 <span id="lesson-number" class="lesson-badge">Модуль 00</span>
@@ -125,11 +130,19 @@
                 <button id="next-lesson-btn" class="btn btn-primary" type="button">Далее &rarr;</button>
               </div>
             </footer>
-          </article>
+            </article>
+
+            <aside id="lesson-toc-aside" class="lesson-toc-aside" aria-label="На этой странице">
+              <div class="lesson-toc-card">
+                <div class="lesson-toc-title">На этой странице</div>
+                <nav id="lesson-toc" class="lesson-toc-list"></nav>
+              </div>
+            </aside>
+          </div>
         </section>
 
         <!-- View 2: Interactive JS Sandbox -->
-        <section id="view-sandbox" class="view-section hidden">
+        <section id="view-sandbox" class="view-section hidden" role="tabpanel" aria-labelledby="tab-sandbox">
           <div class="panel-header">
             <div>
               <span class="lesson-badge">Интерактив</span>
@@ -171,7 +184,7 @@
         </section>
 
         <!-- View 3: Cypress Command Queue & Time Travel Simulator -->
-        <section id="view-simulator" class="view-section hidden">
+        <section id="view-simulator" class="view-section hidden" role="tabpanel" aria-labelledby="tab-simulator">
           <div class="panel-header">
             <div>
               <span class="lesson-badge">Визуализатор</span>
@@ -204,7 +217,7 @@
                 <label for="sim-challenge-select" class="field-label">Интерактивное задание:</label>
                 <select id="sim-challenge-select" class="select-input"></select>
               </div>
-              <span id="sim-challenges-progress" class="lesson-badge">0 / 4 решено</span>
+              <span id="sim-challenges-progress" class="lesson-badge">0 / 10 решено</span>
             </div>
             <p id="sim-challenge-desc" class="preset-description"></p>
             <textarea id="sim-code-input" class="code-textarea sim-code-textarea" spellcheck="false" aria-label="Редактор команд cy.*"></textarea>
@@ -240,58 +253,178 @@
               </div>
             </div>
 
-            <!-- Right: Simulated login.qa.studio Browser -->
+            <!-- Right: Interactive Mini-Browser (login.qa.studio & pokemonbattle.ru) -->
             <div class="sim-right-col">
-              <div class="sim-browser">
+              <div id="sim-browser" class="sim-browser">
+                <div class="sim-browser-tabs">
+                  <button id="sim-site-login" class="sim-site-tab active" type="button" data-site="login">login.qa.studio</button>
+                  <button id="sim-site-shop" class="sim-site-tab" type="button" data-site="shop">pokemonbattle.ru/shop</button>
+                  <div class="sim-browser-tools">
+                    <button id="sim-inspector-toggle" class="tool-chip" type="button" title="Включить инспектор локаторов (DevTools)">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="7"></circle><line x1="12" y1="2" x2="12" y2="6"></line><line x1="12" y1="18" x2="12" y2="22"></line><line x1="2" y1="12" x2="6" y2="12"></line><line x1="18" y1="12" x2="22" y2="12"></line></svg>
+                      <span>Локатор</span>
+                    </button>
+                    <button id="sim-viewport-toggle" class="tool-chip" type="button" title="Переключить Desktop / Mobile (375px)">Desktop</button>
+                    <button id="sim-network-toggle" class="tool-chip" type="button" title="Показать журнал Network-запросов">Network <span id="sim-network-count" class="chip-count">0</span></button>
+                    <a id="sim-open-live-link" class="tool-chip tool-chip-link" href="https://login.qa.studio/" target="_blank" rel="noopener noreferrer" title="Открыть живой сайт в новой вкладке">Живой сайт &#8599;</a>
+                  </div>
+                </div>
+
                 <div class="sim-browser-bar">
                   <span class="browser-dots"><i></i><i></i><i></i></span>
+                  <button id="sim-reload-btn" class="browser-mini-btn" type="button" title="Перезагрузить стенд">&#8635;</button>
                   <span id="sim-url-bar" class="browser-url">about:blank</span>
                   <span id="sim-snapshot-badge" class="snapshot-badge">Live</span>
                 </div>
 
                 <div id="sim-viewport" class="sim-viewport">
-                  <div id="sim-blank-page" class="sim-blank-page">
-                    <p>Страница ещё не открыта.</p>
-                    <small>Ожидается выполнение <code>cy.visit('/')</code></small>
-                  </div>
-
-                  <div id="sim-login-page" class="sim-login-page hidden">
-                    <div class="sim-form-card">
-                      <h3>Форма логина</h3>
-                      <div class="sim-field">
-                        <label>E-mail</label>
-                        <input id="sim-email-input" type="text" readonly placeholder="Почта">
+                  <div id="sim-viewport-frame" class="sim-viewport-frame">
+                    <div id="sim-blank-page" class="sim-blank-page">
+                      <p>Страница ещё не открыта.</p>
+                      <small>Нажмите <strong>«Открыть сайт»</strong> ниже, кликайте вручную или запустите <code>cy.visit('/')</code>.</small>
+                      <div class="sim-blank-actions">
+                        <button id="sim-open-manual-btn" class="btn btn-primary btn-sm" type="button">Открыть сайт вручную</button>
                       </div>
-                      <div class="sim-field">
-                        <label>Пароль</label>
-                        <input id="sim-pass-input" type="password" readonly placeholder="Пароль">
-                      </div>
-                      <button id="sim-login-btn" class="sim-btn-submit" type="button">Войти</button>
-                      <span class="sim-forgot-link">Забыли пароль?</span>
                     </div>
 
-                    <div id="sim-modal" class="sim-modal hidden">
-                      <span id="sim-modal-close" class="sim-modal-close">&times;</span>
-                      <div id="sim-modal-title" class="sim-modal-title">Авторизация прошла успешно</div>
+                    <!-- Site 1: login.qa.studio -->
+                    <div id="sim-login-page" class="sim-login-page hidden">
+                      <div id="sim-login-form-card" class="sim-form-card" data-inspect-selector="#form" data-inspect-tag="form#form">
+                        <h3>Форма логина</h3>
+                        <div class="sim-field">
+                          <label for="sim-email-input">E-mail</label>
+                          <input id="sim-email-input" type="text" placeholder="Почта (german@dolnikov.ru)" data-inspect-selector="#mail" data-inspect-tag="input#mail">
+                        </div>
+                        <div class="sim-field">
+                          <label for="sim-pass-input">Пароль</label>
+                          <input id="sim-pass-input" type="password" placeholder="Пароль (iLoveqastudio1)" data-inspect-selector="#pass" data-inspect-tag="input#pass">
+                        </div>
+                        <button id="sim-login-btn" class="sim-btn-submit" type="button" data-inspect-selector="#loginButton" data-inspect-tag="button#loginButton">Войти</button>
+                        <button id="sim-forgot-btn" class="sim-forgot-link" type="button" data-inspect-selector="#forgotEmailButton" data-inspect-tag="button#forgotEmailButton">Забыли пароль?</button>
+                        <a class="sim-footer-link" href="#qa-studio" data-inspect-selector="a.link" data-inspect-tag="a.link">qa.studio</a>
+                      </div>
+
+                      <!-- Recovery Form (#forgotForm) -->
+                      <div id="sim-forgot-card" class="sim-form-card hidden" data-inspect-selector="#forgotForm" data-inspect-tag="form#forgotForm">
+                        <button id="sim-forgot-close" class="sim-card-close" type="button" aria-label="Закрыть" data-inspect-selector="#exitRestoreButton" data-inspect-tag="button#exitRestoreButton">&times;</button>
+                        <h3 data-inspect-selector="#forgotForm > .header" data-inspect-tag="h2.header">Восстановите пароль</h3>
+                        <div class="sim-field">
+                          <label for="sim-forgot-email">E-mail</label>
+                          <input id="sim-forgot-email" type="text" placeholder="Введите ваш email" data-inspect-selector="#mailForgot" data-inspect-tag="input#mailForgot">
+                        </div>
+                        <button id="sim-restore-btn" class="sim-btn-submit" type="button" data-inspect-selector="#restoreEmailButton" data-inspect-tag="button#restoreEmailButton">Отправить код</button>
+                      </div>
+
+                      <!-- Result Modal -->
+                      <div id="sim-modal" class="sim-modal hidden" data-inspect-selector="#message" data-inspect-tag="div#message">
+                        <span id="sim-modal-close" class="sim-modal-close" role="button" tabindex="0" data-inspect-selector="#exitMessageButton" data-inspect-tag="button#exitMessageButton">&times;</span>
+                        <div id="sim-modal-title" class="sim-modal-title" data-inspect-selector="#messageHeader" data-inspect-tag="h2#messageHeader">Авторизация прошла успешно</div>
+                      </div>
+                    </div>
+
+                    <!-- Site 2: pokemonbattle.ru/shop mini-mock -->
+                    <div id="sim-shop-page" class="sim-shop-page hidden">
+                      <div id="sim-shop-list-view">
+                        <div class="shop-mock-header">
+                          <h3>Магазин аватаров</h3>
+                          <span class="lesson-badge">Демо-макет</span>
+                        </div>
+                        <div class="shop-mock-grid">
+                          <div class="shop-mock-card" data-inspect-selector=".shop__item.available" data-inspect-tag="li.shop__item.available">
+                            <div class="avatar-badge av-1">A1</div>
+                            <div class="shop-mock-title">Аватар № 1</div>
+                            <div class="shop-mock-price">6 000 ₽</div>
+                            <button class="shop-mock-buy btn btn-primary btn-sm" type="button" data-avatar="Аватар № 1" data-price="6 000 ₽" data-inspect-selector=".shop__item.available > .shop__button" data-inspect-tag="button.shop__button">Купить</button>
+                          </div>
+                          <div class="shop-mock-card owned" data-inspect-selector=".shop__item.owned" data-inspect-tag="li.shop__item">
+                            <div class="avatar-badge av-2">A2</div>
+                            <div class="shop-mock-title">Аватар № 2</div>
+                            <div class="shop-mock-price">Куплен</div>
+                            <button class="btn btn-ghost btn-sm" type="button" disabled>Активен</button>
+                          </div>
+                          <div class="shop-mock-card" data-inspect-selector=".shop__item.available" data-inspect-tag="li.shop__item.available">
+                            <div class="avatar-badge av-3">A3</div>
+                            <div class="shop-mock-title">Аватар № 3</div>
+                            <div class="shop-mock-price">1 400 ₽</div>
+                            <button class="shop-mock-buy btn btn-primary btn-sm" type="button" data-avatar="Аватар № 3" data-price="1 400 ₽" data-inspect-selector=".shop__item.available > .shop__button" data-inspect-tag="button.shop__button">Купить</button>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div id="sim-shop-pay-view" class="sim-form-card hidden">
+                        <button id="sim-shop-back" class="text-btn" type="button">&larr; В магазин</button>
+                        <h3 id="sim-pay-title">Оплата аватара</h3>
+                        <div class="sim-field">
+                          <label for="sim-card-number">Номер карты (тестовая: 4276000000000009)</label>
+                          <input id="sim-card-number" type="text" value="4276000000000009" data-inspect-selector=".card_number" data-inspect-tag="input.card_number">
+                        </div>
+                        <div class="sim-field">
+                          <label for="sim-card-cvv">CVV (подсказка: 125)</label>
+                          <input id="sim-card-cvv" type="text" placeholder="125" maxlength="3" data-inspect-selector=".card_csv" data-inspect-tag="input.card_csv">
+                        </div>
+                        <button id="sim-pay-submit" class="sim-btn-submit" type="button" data-inspect-selector=".payment_form_card_form .style_1_base_button_payment" data-inspect-tag="button.style_1_base_button_payment">Оплатить</button>
+                      </div>
+
+                      <div id="sim-shop-3ds-view" class="sim-form-card hidden">
+                        <h3>Подтверждение 3DS</h3>
+                        <div class="sim-field">
+                          <label for="sim-3ds-input">Код из SMS (подсказка: 56456)</label>
+                          <input id="sim-3ds-input" type="text" placeholder="56456" maxlength="5" data-inspect-selector=".threeds_number" data-inspect-tag="input.threeds_number">
+                        </div>
+                        <button id="sim-3ds-submit" class="sim-btn-submit" type="button" data-inspect-selector=".payment_form_card .style_1_base_button_payment" data-inspect-tag="button.style_1_base_button_payment">Подтвердить</button>
+                      </div>
+
+                      <div id="sim-shop-result-view" class="sim-form-card hidden">
+                        <h3 id="sim-shop-result-title" data-inspect-selector=".payment_status_top_title" data-inspect-tag="h3.payment_status_top_title">Покупка прошла успешно</h3>
+                        <p id="sim-shop-result-desc" class="preset-description"></p>
+                        <button id="sim-shop-done-btn" class="btn btn-secondary btn-sm" type="button">Вернуться в магазин</button>
+                      </div>
                     </div>
                   </div>
+                </div>
+
+                <!-- DevTools Selector Inspector Bar -->
+                <div id="sim-devtools-bar" class="sim-devtools-bar hidden">
+                  <div class="devtools-info">
+                    <span class="devtools-badge">Inspector</span>
+                    <code id="sim-devtools-tag">Наведите на элемент...</code>
+                    <code id="sim-devtools-selector" class="devtools-sel"></code>
+                  </div>
+                  <div class="devtools-actions">
+                    <button id="sim-copy-selector-btn" class="btn btn-ghost btn-sm" type="button" disabled>Копировать</button>
+                    <button id="sim-insert-selector-btn" class="btn btn-primary btn-sm" type="button" disabled>Вставить cy.get()</button>
+                  </div>
+                </div>
+
+                <!-- Network Log Drawer -->
+                <div id="sim-network-panel" class="sim-network-panel hidden">
+                  <div class="card-bar">
+                    <span>Network Log (виртуальные запросы)</span>
+                    <button id="sim-network-clear-btn" class="btn btn-ghost btn-sm" type="button">Очистить</button>
+                  </div>
+                  <ul id="sim-network-list" class="sim-network-list">
+                    <li class="net-empty">Запросов пока нет — выполните действие в браузере.</li>
+                  </ul>
                 </div>
               </div>
 
               <div id="sim-inspector" class="sim-inspector">
-                <strong>Инспектор шага:</strong> <span id="sim-inspector-text">Нажмите «Шаг вперёд» для начала симуляции.</span>
+                <strong>Инспектор шага:</strong> <span id="sim-inspector-text">Нажмите «Шаг вперёд» или «Открыть сайт вручную».</span>
+              </div>
+              <div class="sim-live-note">
+                Здесь используется офлайн-макет (браузер запрещает JS управлять чужим доменом в <code>iframe</code>). Реальные запросы и DOM смотрите через «Живой сайт ↗» или <code>npm run cy:open</code>.
               </div>
             </div>
           </div>
         </section>
 
         <!-- View 4: Final Exam & Certificate -->
-        <section id="view-exam" class="view-section hidden">
+        <section id="view-exam" class="view-section hidden" role="tabpanel" aria-labelledby="tab-exam">
           <div class="panel-header">
             <div>
               <span class="lesson-badge">Итоговый контроль</span>
               <h1>Итоговый экзамен по JavaScript и Cypress</h1>
-              <p class="lesson-subtitle">14 вопросов по всем модулям курса. Наберите от 75%, чтобы открыть именной сертификат и бейдж «Сертифицированный QA».</p>
+              <p id="exam-intro-subtitle" class="lesson-subtitle">18 вопросов по всем модулям курса. Наберите от 75%, чтобы открыть именной сертификат и бейдж «Сертифицированный QA».</p>
             </div>
           </div>
 
@@ -299,7 +432,7 @@
             <div class="exam-score-header">
               <div>
                 <span class="quiz-kicker">Результат экзамена</span>
-                <h2 id="exam-score-title">0 / 14 (0%)</h2>
+                <h2 id="exam-score-title">0 / 18 (0%)</h2>
                 <p id="exam-score-subtitle" class="lesson-subtitle"></p>
               </div>
               <button id="exam-retry-top-btn" class="btn btn-secondary btn-sm" type="button">Пройти заново</button>

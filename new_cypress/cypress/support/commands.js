@@ -1,4 +1,5 @@
 // Кастомные команды, которых нет в cypress
+// Команда logout оставлена намеренно как legacy-пример запроса к api.pokemonbattle.me (в текущих спеках не вызывается).
 
 Cypress.Commands.add('logout', () => {
     cy.request('GET', 'https://api.pokemonbattle.me/v2/pokemons?page=1').then((response) => {

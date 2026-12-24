@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 280" role="img" aria-label="Схема ограничений Cypress">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+  <rect width="880" height="280" rx="18" fill="url(#bg2)"/>
+  <text x="440" y="38" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">4 главных ограничения Cypress и способы их обхода</text>
+
+  <!-- Card 1 -->
+  <rect x="28" y="66" width="194" height="182" rx="14" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+  <circle cx="60" cy="100" r="18" fill="#78350f"/>
+  <text x="60" y="106" text-anchor="middle" fill="#fde68a" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">1</text>
+  <text x="88" y="105" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">Одна вкладка</text>
+  <text x="44" y="144" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">Нет переключения между</text>
+  <text x="44" y="162" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">новыми окнами и вкладками.</text>
+  <rect x="42" y="182" width="166" height="46" rx="8" fill="#0f172a"/>
+  <text x="52" y="201" fill="#5eead4" font-family="Consolas, monospace" font-size="11">invoke('removeAttr',</text>
+  <text x="52" y="218" fill="#fde68a" font-family="Consolas, monospace" font-size="11">       'target')</text>
+
+  <!-- Card 2 -->
+  <rect x="238" y="66" width="194" height="182" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+  <circle cx="270" cy="100" r="18" fill="#0c4a6e"/>
+  <text x="270" y="106" text-anchor="middle" fill="#bae6fd" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">2</text>
+  <text x="298" y="105" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">Cross-Origin</text>
+  <text x="254" y="144" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">Переход на другой домен</text>
+  <text x="254" y="162" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">требует явного контекста.</text>
+  <rect x="252" y="182" width="166" height="46" rx="8" fill="#0f172a"/>
+  <text x="262" y="201" fill="#5eead4" font-family="Consolas, monospace" font-size="11">cy.origin('https://...',</text>
+  <text x="262" y="218" fill="#e2e8f0" font-family="Consolas, monospace" font-size="11">  () =&gt; { ... })</text>
+
+  <!-- Card 3 -->
+  <rect x="448" y="66" width="194" height="182" rx="14" fill="#1e293b" stroke="#a78bfa" stroke-width="1.5"/>
+  <circle cx="480" cy="100" r="18" fill="#4c1d95"/>
+  <text x="480" y="106" text-anchor="middle" fill="#ddd6fe" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">3</text>
+  <text x="508" y="105" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">iframe и OS-окна</text>
+  <text x="464" y="144" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">Окна выбора файлов ОС</text>
+  <text x="464" y="162" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">и вложенные iframe.</text>
+  <rect x="462" y="182" width="166" height="46" rx="8" fill="#0f172a"/>
+  <text x="472" y="201" fill="#5eead4" font-family="Consolas, monospace" font-size="11">.selectFile(...)</text>
+  <text x="472" y="218" fill="#e2e8f0" font-family="Consolas, monospace" font-size="11">cy.wrap(body)</text>
+
+  <!-- Card 4 -->
+  <rect x="658" y="66" width="194" height="182" rx="14" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
+  <circle cx="690" cy="100" r="18" fill="#7f1d1d"/>
+  <text x="690" y="106" text-anchor="middle" fill="#fecaca" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">4</text>
+  <text x="718" y="105" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">Прокси / TLS</text>
+  <text x="674" y="144" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">Антивирус (Kaspersky)</text>
+  <text x="674" y="162" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">даёт HTTP 499 в Chrome.</text>
+  <rect x="672" y="182" width="166" height="46" rx="8" fill="#0f172a"/>
+  <text x="682" y="201" fill="#fca5a5" font-family="Consolas, monospace" font-size="11">HTTP 499 -> CSS fail</text>
+  <text x="682" y="218" fill="#4ade80" font-family="Consolas, monospace" font-size="11">Fix: Electron / CI</text>
+</svg>

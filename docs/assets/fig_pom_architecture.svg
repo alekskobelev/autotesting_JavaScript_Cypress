@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 260" role="img" aria-label="Архитектура Page Object Model">
+  <defs>
+    <linearGradient id="bg5" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#134e4a"/>
+    </linearGradient>
+    <marker id="arr5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#5eead4"/>
+    </marker>
+  </defs>
+  <rect width="880" height="260" rx="18" fill="url(#bg5)"/>
+  <text x="440" y="38" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">Архитектура Page Object Model + TypeScript</text>
+
+  <!-- Spec -->
+  <rect x="34" y="72" width="234" height="150" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="54" y="102" fill="#7dd3fc" font-family="Consolas, monospace" font-size="13" font-weight="700">*.cy.js / *.cy.ts</text>
+  <text x="54" y="132" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">Описывает бизнес-сценарий</text>
+  <rect x="50" y="148" width="202" height="56" rx="8" fill="#0f172a"/>
+  <text x="62" y="170" fill="#e2e8f0" font-family="Consolas, monospace" font-size="11.5">loginPage.visit()</text>
+  <text x="62" y="190" fill="#5eead4" font-family="Consolas, monospace" font-size="11.5">  .login(email, pass)</text>
+
+  <line x1="274" y1="147" x2="318" y2="147" stroke="#5eead4" stroke-width="2.5" marker-end="url(#arr5)"/>
+
+  <!-- Page Object -->
+  <rect x="324" y="72" width="234" height="150" rx="14" fill="#1e293b" stroke="#2dd4bf" stroke-width="1.5"/>
+  <text x="344" y="102" fill="#5eead4" font-family="Consolas, monospace" font-size="13" font-weight="700">pages/LoginPage.js</text>
+  <text x="344" y="132" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">Класс с методами действий</text>
+  <rect x="340" y="148" width="202" height="56" rx="8" fill="#0f172a"/>
+  <text x="352" y="170" fill="#fde68a" font-family="Consolas, monospace" font-size="11.5">fillEmail() / fillPassword()</text>
+  <text x="352" y="190" fill="#86efac" font-family="Consolas, monospace" font-size="11.5">submit() / checkResult()</text>
+
+  <line x1="564" y1="147" x2="608" y2="147" stroke="#5eead4" stroke-width="2.5" marker-end="url(#arr5)"/>
+
+  <!-- Locators -->
+  <rect x="614" y="72" width="232" height="150" rx="14" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+  <text x="634" y="102" fill="#86efac" font-family="Consolas, monospace" font-size="13" font-weight="700">locators/*.json</text>
+  <text x="634" y="132" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">Единый словарь селекторов</text>
+  <rect x="630" y="148" width="200" height="56" rx="8" fill="#0f172a"/>
+  <text x="642" y="170" fill="#5eead4" font-family="Consolas, monospace" font-size="11.5">"email": "#mail"</text>
+  <text x="642" y="190" fill="#5eead4" font-family="Consolas, monospace" font-size="11.5">"login_button": "#loginButton"</text>
+</svg>
