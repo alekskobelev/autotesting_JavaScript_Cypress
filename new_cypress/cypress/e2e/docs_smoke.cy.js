@@ -1,10 +1,11 @@
 describe('Smoke-проверка интерактивного учебника docs/index.html', function () {
-  it('Загружает все модули, ассеты, a11y, поиск, подсветку, симулятор, словарь, достижения и экзамен без JS-ошибок', function () {
+  it('Загружает все 12 модулей, JS-модули, ассеты, a11y, поиск, подсветку, 18 пресетов, 16 заданий, словарь, достижения и экзамен без JS-ошибок', function () {
     const pageErrors = [];
 
     cy.readFile('../docs/index.html').then((html) => {
-      // В index.html не должно быть inline onclick=
+      // В index.html не должно быть inline onclick= и ссылок на удалённый app.js
       expect(html).to.not.match(/\bonclick\s*=/i);
+      expect(html).to.not.include('src="app.js"');
 
       cy.readFile('../docs/styles.css').then((css) => {
         cy.readFile('../docs/data_part1.js').then((part1) => {
@@ -18,32 +19,49 @@ describe('Smoke-проверка интерактивного учебника d
                 imgSources.push(match[1]);
               }
             }
-            expect(imgSources.length).to.be.greaterThan(0);
+            expect(imgSources).to.have.length(13);
+            const screenshotSrcs = imgSources.filter((src) => src.startsWith('assets/screenshots/'));
+            expect(screenshotSrcs).to.have.length(6);
+            screenshotSrcs.forEach((src) => {
+              expect(src, `screenshot ${src}`).to.match(/\.jpg$/i);
+            });
             imgSources.forEach((src) => {
               expect(src, `img src ${src}`).to.not.include('..');
               expect(src, `img src ${src}`).to.not.match(/^(https?:|data:|\/)/i);
               cy.readFile(`../docs/${src}`, null).its('length').should('be.greaterThan', 0);
             });
 
-            cy.readFile('../docs/app.js').then((appJs) => {
-              cy.window().then((win) => {
-                win.addEventListener('error', (event) => {
-                  pageErrors.push(event.message || String(event.error));
+            cy.readFile('../docs/js/core.js').then((coreJs) => {
+              cy.readFile('../docs/js/reader.js').then((readerJs) => {
+                cy.readFile('../docs/js/sandbox.js').then((sandboxJs) => {
+                  cy.readFile('../docs/js/simulator.js').then((simulatorJs) => {
+                    cy.window().then((win) => {
+                      win.addEventListener('error', (event) => {
+                        pageErrors.push(event.message || String(event.error));
+                      });
+
+                      const strippedHtml = html
+                        .replace('<link rel="stylesheet" href="styles.css">', `<style>${css}</style>`)
+                        .replace('<script src="data_part1.js"></script>', '')
+                        .replace('<script src="data_part2.js"></script>', '')
+                        .replace('<script src="js/core.js"></script>', '')
+                        .replace('<script src="js/reader.js"></script>', '')
+                        .replace('<script src="js/sandbox.js"></script>', '')
+                        .replace('<script src="js/simulator.js"></script>', '');
+
+                      win.document.open();
+                      win.document.write(strippedHtml);
+                      win.document.close();
+
+                      new win.Function(part1)();
+                      new win.Function(part2)();
+                      new win.Function(coreJs)();
+                      new win.Function(readerJs)();
+                      new win.Function(sandboxJs)();
+                      new win.Function(simulatorJs)();
+                    });
+                  });
                 });
-
-                const strippedHtml = html
-                  .replace('<link rel="stylesheet" href="styles.css">', `<style>${css}</style>`)
-                  .replace('<script src="data_part1.js"></script>', '')
-                  .replace('<script src="data_part2.js"></script>', '')
-                  .replace('<script src="app.js"></script>', '');
-
-                win.document.open();
-                win.document.write(strippedHtml);
-                win.document.close();
-
-                new win.Function(part1)();
-                new win.Function(part2)();
-                new win.Function(appJs)();
               });
             });
           });
@@ -52,8 +70,12 @@ describe('Smoke-проверка интерактивного учебника d
     });
 
     // Базовые элементы курса и контролы экспорта/импорта прогресса
-    cy.get('#module-list button').should('have.length', 10);
-    cy.get('#progress-text').should('contain', '0 / 10');
+    cy.get('#module-list button').should('have.length', 12);
+    cy.get('#progress-text').should('contain', '0 / 12');
+    cy.get('.route-cards .route-card').should('have.length', 3);
+    cy.get('.route-card[data-route-module="06-practice"]').click();
+    cy.get('#lesson-number').should('contain', '06');
+    cy.get('#module-list .module-num').contains('00').closest('button').click();
     cy.get('#reading-progress-bar').should('exist');
     cy.get('#lesson-toc a').should('have.length.greaterThan', 0);
     cy.get('#export-progress-btn').should('exist');
@@ -75,10 +97,20 @@ describe('Smoke-проверка интерактивного учебника d
     cy.get('#search-results').should('have.class', 'hidden');
 
     // Подсветка синтаксиса YAML (модуль 07) и TypeScript (модуль 08)
-    cy.contains('#module-list button', '07').click();
+    cy.contains('#module-list .module-num', '07').closest('button').click();
     cy.get('#lesson-content pre code.language-yaml span[class^="tok-"]').should('have.length.greaterThan', 0);
-    cy.contains('#module-list button', '08').click();
+    cy.contains('#module-list .module-num', '08').closest('button').click();
     cy.get('#lesson-content pre code.language-ts span[class^="tok-"]').should('have.length.greaterThan', 0);
+
+    // Новые модули 10 (API / контракты / отчёты) и 11 (Playwright vs Cypress)
+    cy.contains('#module-list .module-num', '10').closest('button').click();
+    cy.get('#lesson-title').should('contain', 'API');
+    cy.get('#lesson-content pre code.language-yaml span[class^="tok-"]').should('have.length.greaterThan', 0);
+    cy.get('#quiz-questions .quiz-card').should('have.length.greaterThan', 0);
+    cy.contains('#module-list .module-num', '11').closest('button').click();
+    cy.get('#lesson-title').should('contain', 'Playwright');
+    cy.get('#lesson-content table').should('have.length.greaterThan', 0);
+    cy.get('#quiz-questions .quiz-card').should('have.length.greaterThan', 0);
 
     // JS-песочница и проверка aria-selected
     cy.get('#tab-sandbox').click().should('have.attr', 'aria-selected', 'true');
@@ -94,7 +126,10 @@ describe('Smoke-проверка интерактивного учебника d
     cy.get('#tab-simulator').click().should('have.attr', 'aria-selected', 'true');
     cy.get('#tab-sandbox').should('have.attr', 'aria-selected', 'false');
     cy.get('#sim-command-log').should('be.visible');
-    cy.get('#sim-challenges-progress').should('contain', '/ 10');
+    cy.get('#sim-challenges-progress').should('contain', '/ 16');
+    cy.get('#sim-challenge-select option').should('have.length', 16);
+    cy.get('#sim-challenge-select option[value="ch-forgot-valid"]').should('exist');
+    cy.get('#sim-challenge-select option[value="ch-shop-success"]').should('exist');
 
     // Ручное открытие login.qa.studio и отправка формы
     cy.get('#sim-open-live-link').should('have.attr', 'href', 'https://login.qa.studio/');
@@ -154,22 +189,26 @@ describe('Smoke-проверка интерактивного учебника d
     cy.get('#sim-inspector-toggle').click();
     cy.get('#sim-code-input').invoke('val').should('include', "cy.get('.payment_status_top_title')");
 
-    // Живой режим cy.*: сценарий #forgotForm
+    // Живой режим cy.*: проверка задания ch-forgot-valid через #sim-check-challenge-btn
     cy.get('#sim-mode-live').click();
     cy.get('#sim-live-panel').should('be.visible');
+    cy.get('#sim-challenge-select').select('ch-forgot-valid');
     cy.get('#sim-code-input')
       .invoke('val', [
         "cy.visit('/');",
         "cy.get('#forgotEmailButton').click();",
-        "cy.get('#forgotForm').should('be.visible');"
+        "cy.get('#mailForgot').type('german@dolnikov.ru');",
+        "cy.get('#restoreEmailButton').click();",
+        "cy.get('#messageHeader').should('contain', 'Успешно отправили пароль на e-mail');"
       ].join('\n'))
       .trigger('input');
-    cy.get('#sim-run-code-btn').click();
-    cy.get('#sim-phase-badge', { timeout: 6000 }).should('contain', 'Выполнено');
+    cy.get('#sim-check-challenge-btn').click();
+    cy.get('#sim-challenge-status', { timeout: 8000 }).should('be.visible').and('have.class', 'tip');
     cy.get('#sim-forgot-card').should('be.visible');
-    cy.get('#sim-modal').should('not.be.visible');
+    cy.get('#sim-modal').should('be.visible');
 
-    // Живой режим cy.*: сценарий pokemonbattle.ru/shop
+    // Живой режим cy.*: проверка задания ch-shop-success через #sim-check-challenge-btn
+    cy.get('#sim-challenge-select').select('ch-shop-success');
     cy.get('#sim-code-input')
       .invoke('val', [
         "cy.visit('https://pokemonbattle.ru/shop');",
@@ -178,16 +217,46 @@ describe('Smoke-проверка интерактивного учебника d
         "cy.get('.payment_form_card_form .style_1_base_button_payment').click();",
         "cy.get('.threeds_number').type('56456');",
         "cy.get('.payment_form_card .style_1_base_button_payment').click();",
-        "cy.get('.payment_status_top_title').should('contain', 'Покупка прошла успешно');"
+        "cy.get('.payment_status_top_title').should('contain', 'Покупка прошла успешно');",
+        "cy.contains('Покупка прошла успешно');"
       ].join('\n'))
       .trigger('input');
-    cy.get('#sim-run-code-btn').click();
-    cy.get('#sim-shop-result-title', { timeout: 10000 }).should('be.visible').and('contain', 'Покупка прошла успешно');
-    cy.get('#sim-phase-badge').should('contain', 'Выполнено');
+    cy.get('#sim-check-challenge-btn').click();
+    cy.get('#sim-challenge-status', { timeout: 10000 }).should('be.visible').and('have.class', 'tip');
+    cy.get('#sim-shop-result-title').should('be.visible').and('contain', 'Покупка прошла успешно');
+    cy.get('#sim-challenges-progress').should('contain', '2 / 16');
+
+    // Негативный челлендж магазина: ch-shop-bad-cvv
+    cy.get('#sim-challenge-select').select('ch-shop-bad-cvv');
+    cy.get('#sim-code-input')
+      .invoke('val', [
+        "cy.visit('https://pokemonbattle.ru/shop');",
+        "cy.get('.shop__item.available > .shop__button').click();",
+        "cy.get('.card_csv').type('123');",
+        "cy.get('.payment_form_card_form .style_1_base_button_payment').click();",
+        "cy.get('.payment_status_top_title').should('contain', 'Ошибка оплаты');",
+        "cy.contains('Ошибка оплаты');"
+      ].join('\n'))
+      .trigger('input');
+    cy.get('#sim-check-challenge-btn').click();
+    cy.get('#sim-challenge-status', { timeout: 10000 }).should('be.visible').and('have.class', 'tip');
+    cy.get('#sim-challenges-progress').should('contain', '3 / 16');
+
+    // Негативный тест импорта битого JSON: прогресс сохраняется
+    cy.get('#import-progress-input').selectFile(
+      {
+        contents: Cypress.Buffer.from('{invalid-json'),
+        fileName: 'broken.json',
+        mimeType: 'application/json'
+      },
+      { force: true }
+    );
+    cy.get('#toast-container .toast').should('be.visible');
+    cy.get('#sim-challenges-progress').should('contain', '3 / 16');
 
     // Словарь терминов и режим флэш-карточек
     cy.get('#glossary-btn').click();
-    cy.get('#glossary-list .glossary-card').should('have.length', 21);
+    cy.get('#glossary-list .glossary-card').should('have.length', 24);
     cy.get('#glossary-mode-cards').click();
     cy.get('#flashcard-card').should('be.visible');
     cy.get('#glossary-close').click();
@@ -200,13 +269,19 @@ describe('Smoke-проверка интерактивного учебника d
     // Итоговый экзамен: отправка и сброс
     cy.get('#tab-exam').click().should('have.attr', 'aria-selected', 'true');
     cy.get('#tab-simulator').should('have.attr', 'aria-selected', 'false');
-    cy.get('#exam-questions .exam-q-card').should('have.length', 18);
-    cy.get('#exam-score-title').should('contain', '0 / 18');
+    cy.get('#exam-questions .exam-q-card').should('have.length', 22);
+    cy.get('#exam-score-title').should('contain', '0 / 22');
     cy.get('#exam-submit-btn').click();
     cy.get('#exam-results-panel').should('be.visible');
     cy.get('#exam-reset-btn').click();
     cy.get('#exam-results-panel').should('have.class', 'hidden');
-    cy.get('#exam-score-title').should('contain', '0 / 18');
+    cy.get('#exam-score-title').should('contain', '0 / 22');
+
+    // Сброс прогресса возвращает счётчики к нулю
+    cy.get('#reset-progress-btn').click();
+    cy.get('#progress-text').should('contain', '0 / 12');
+    cy.get('#sim-challenges-progress').should('contain', '0 / 16');
+    cy.get('#exam-score-title').should('contain', '0 / 22');
 
     cy.wrap(pageErrors).should('have.length', 0);
   });

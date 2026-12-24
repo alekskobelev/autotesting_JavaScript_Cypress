@@ -47,7 +47,7 @@
         </div>
 
         <div class="progress-pill" title="Прогресс изучения курса">
-          <span id="progress-text">0 / 10 уроков</span>
+          <span id="progress-text">0 / 12 уроков</span>
           <div class="progress-track">
             <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
           </div>
@@ -217,7 +217,7 @@
                 <label for="sim-challenge-select" class="field-label">Интерактивное задание:</label>
                 <select id="sim-challenge-select" class="select-input"></select>
               </div>
-              <span id="sim-challenges-progress" class="lesson-badge">0 / 10 решено</span>
+              <span id="sim-challenges-progress" class="lesson-badge">0 / 16 решено</span>
             </div>
             <p id="sim-challenge-desc" class="preset-description"></p>
             <textarea id="sim-code-input" class="code-textarea sim-code-textarea" spellcheck="false" aria-label="Редактор команд cy.*"></textarea>
@@ -424,7 +424,7 @@
             <div>
               <span class="lesson-badge">Итоговый контроль</span>
               <h1>Итоговый экзамен по JavaScript и Cypress</h1>
-              <p id="exam-intro-subtitle" class="lesson-subtitle">18 вопросов по всем модулям курса. Наберите от 75%, чтобы открыть именной сертификат и бейдж «Сертифицированный QA».</p>
+              <p id="exam-intro-subtitle" class="lesson-subtitle">22 вопросов по всем модулям курса. Наберите от 75%, чтобы открыть именной сертификат и бейдж «Сертифицированный QA».</p>
             </div>
           </div>
 
@@ -432,7 +432,7 @@
             <div class="exam-score-header">
               <div>
                 <span class="quiz-kicker">Результат экзамена</span>
-                <h2 id="exam-score-title">0 / 18 (0%)</h2>
+                <h2 id="exam-score-title">0 / 22 (0%)</h2>
                 <p id="exam-score-subtitle" class="lesson-subtitle"></p>
               </div>
               <button id="exam-retry-top-btn" class="btn btn-secondary btn-sm" type="button">Пройти заново</button>
@@ -558,6 +558,9 @@
 
   <script src="data_part1.js"></script>
   <script src="data_part2.js"></script>
-  <script src="app.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/reader.js"></script>
+  <script src="js/sandbox.js"></script>
+  <script src="js/simulator.js"></script>
 </body>
 </html>

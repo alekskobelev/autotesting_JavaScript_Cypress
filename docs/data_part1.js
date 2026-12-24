@@ -16,19 +16,36 @@ window.COURSE_MODULES.push(
   <div class="hero-overlay">
     <div class="hero-kicker">Офлайн-портал · Cypress 16.5.0 · JS &amp; TypeScript</div>
     <h3>От первой переменной до CI/CD и Page Object</h3>
-    <p>10 наглядных модулей, живой мини-браузер с инспектором локаторов, 10 автопроверяемых заданий и именной сертификат.</p>
+    <p>12 наглядных модулей, живой мини-браузер с инспектором локаторов, 16 автопроверяемых заданий, 18 JS-примеров и именной сертификат.</p>
   </div>
 </div>
 <div class="stat-strip">
-  <div class="stat-tile"><strong>10</strong><span>модулей 00–09</span></div>
-  <div class="stat-tile"><strong>10</strong><span>cy.*-заданий</span></div>
-  <div class="stat-tile"><strong>18</strong><span>вопросов экзамена</span></div>
-  <div class="stat-tile"><strong>21</strong><span>термин в словаре</span></div>
+  <div class="stat-tile"><strong>12</strong><span>модулей 00–11</span></div>
+  <div class="stat-tile"><strong>16</strong><span>cy.*-заданий</span></div>
+  <div class="stat-tile"><strong>22</strong><span>вопроса экзамена</span></div>
+  <div class="stat-tile"><strong>24</strong><span>термина в словаре</span></div>
 </div>
-<p>Этот интерактивный учебник построен на реальных файлах этого репозитория. Вы пройдёте путь от базовых конструкций JavaScript и устройства веб-страницы до разбора рабочих тестов для <code>https://login.qa.studio</code> и <code>https://pokemonbattle.ru</code>, Page Object, TypeScript, CI/CD и Best Practices, выполните 8 практических заданий в проекте и 10 интерактивных <code>cy.*</code>-заданий в симуляторе.</p>
+<div class="route-cards" aria-label="Выбор маршрута обучения">
+  <button type="button" class="route-card" data-route-module="01-js">
+    <span class="route-kicker">С нуля · 2 мин</span>
+    <strong>Я новичок</strong>
+    <span>База JS, теория тестирования и первые команды Cypress.</span>
+  </button>
+  <button type="button" class="route-card" data-route-module="06-practice">
+    <span class="route-kicker">Junior · Практика</span>
+    <strong>Нужна практика</strong>
+    <span>Сразу к 8 задачам, <code>cy.session()</code>, стабам и симулятору.</span>
+  </button>
+  <button type="button" class="route-card" data-route-module="10-api-reports">
+    <span class="route-kicker">Middle · Собес</span>
+    <strong>Готовлюсь к интервью</strong>
+    <span>API, JSON Schema, <code>cy.task()</code>, отчёты и Playwright vs Cypress.</span>
+  </button>
+</div>
+<p>Этот интерактивный учебник построен на реальных файлах этого репозитория. Вы пройдёте путь от базовых конструкций JavaScript и устройства веб-страницы до разбора рабочих тестов для <code>https://login.qa.studio</code> и <code>https://pokemonbattle.ru</code>, Page Object, TypeScript, CI/CD, Best Practices, API-контрактов/отчётов и сравнения Playwright vs Cypress, выполните 8 практических заданий в проекте, 18 JS-примеров и 16 интерактивных <code>cy.*</code>-заданий в симуляторе.</p>
 
 <div class="callout tip">
-  <strong>Как пользоваться учебником:</strong> читайте модули по порядку <strong>00 → 09</strong>, запускайте примеры JavaScript прямо во встроенной песочнице (вкладка <strong>JS Песочница</strong> или кнопка <strong>«В песочницу»</strong>), проверяйте себя в <strong>симуляторе очереди Cypress</strong> (10 автопроверяемых <code>cy.*</code>-заданий), учите термины в <strong>Словаре</strong> (список и 3D-флэш-карточки), проходите квизы и итоговый экзамен.
+  <strong>Как пользоваться учебником:</strong> читайте модули по порядку <strong>00 → 11</strong>, запускайте 18 примеров JavaScript прямо во встроенной песочнице (вкладка <strong>JS Песочница</strong> или кнопка <strong>«В песочницу»</strong>), проверяйте себя в <strong>симуляторе очереди Cypress</strong> (16 автопроверяемых <code>cy.*</code>-заданий), учите 24 термина в <strong>Словаре</strong> (список и 3D-флэш-карточки), проходите квизы и итоговый экзамен на 22 вопроса.
 </div>
 
 <h2>Рекомендуемый маршрут обучения</h2>
@@ -42,6 +59,8 @@ window.COURSE_MODULES.push(
   <li><strong>07. От новичка к Pro QA: сессии, моки, анти-флаки и CI/CD</strong> — <code>cy.session()</code>, JWT/Token-авторизация, стабы <code>cy.intercept</code>, работа с файлами (<code>.selectFile()</code>, <code>cy.readFile()</code>), идемпотентность и GitHub Actions (<code>.github/workflows/cypress.yml</code>).</li>
   <li><strong>08. Углублённый JS и TypeScript для QA</strong> — ES6-классы и Page Object (<code>LoginPage.js</code>), <code>Promise</code>/<code>async-await</code> vs Command Queue, <code>tsconfig.json</code>, <code>commands.d.ts</code> (<code>Cypress.Chainable</code>) и автотест <code>ts_example.cy.ts</code>.</li>
   <li><strong>09. Лучшие практики автоматизации тестирования (Best Practices)</strong> — что автоматизировать, изоляция тестов и AAA, стратегия локаторов <code>data-qa</code>, отказ от жёстких <code>cy.wait</code>, безопасность секретов и работа с флаками.</li>
+  <li><strong>10. API-тестирование, контракты JSON Schema, <code>cy.task()</code> и отчёты</strong> — цепочки <code>cy.request()</code>, валидация контрактов JSON Schema, задачи Node.js через <code>cy.task()</code> и публикация отчётов Allure / Mochawesome в CI.</li>
+  <li><strong>11. Playwright vs Cypress: осознанный выбор инструмента</strong> — честное сравнение архитектуры, работы с вкладками/iframe, автоожиданий, сети и матрица решений (когда Cypress, Playwright или оба).</li>
 </ol>
 
 <h2>Быстрый старт в Windows PowerShell</h2>

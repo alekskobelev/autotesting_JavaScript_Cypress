@@ -112,7 +112,7 @@ module.exports = defineConfig({
   },
 });</code></pre>
 
-<img src="assets/screenshots/baseUrl.png" alt="Настройка baseUrl в cypress.config.js" class="guide-img">
+<img src="assets/screenshots/baseUrl.jpg" alt="Настройка baseUrl в cypress.config.js" class="guide-img">
 
 <ul>
   <li><code>baseUrl</code> — базовый URL сайта. Позволяет писать короткий вызов <code>cy.visit('/')</code> и переключать стенды в одном месте.</li>
@@ -153,7 +153,7 @@ screenshotsFolder: "cypress/screenshots" // Папка для скриншото
   <li><strong>Экран Specs:</strong> кликните на <code>tutorial_basics.cy.js</code> или <code>lesson_locators.cy.js</code>.</li>
 </ol>
 
-<img src="assets/screenshots/Cypress_UI.png" alt="Интерфейс Cypress UI Test Runner" class="guide-img">
+<img src="assets/screenshots/Cypress_UI.jpg" alt="Интерфейс Cypress UI Test Runner" class="guide-img">
 
 <ul>
   <li><strong>Command Log (слева):</strong> дерево <code>describe</code> → <code>it</code> → шаги (<code>VISIT</code>, <code>GET</code>, <code>TYPE</code>, <code>CLICK</code>, <code>ASSERT</code>) и перехваченные запросы.</li>
@@ -164,7 +164,7 @@ screenshotsFolder: "cypress/screenshots" // Папка для скриншото
 </ul>
 
 <p>Для отчётности и CI/CD используется консольный прогон <code>cypress run</code>:</p>
-<img src="assets/screenshots/Cypress_cli.png" alt="Вывод Cypress в терминале при запуске cypress run" class="guide-img">
+<img src="assets/screenshots/Cypress_cli.jpg" alt="Вывод Cypress в терминале при запуске cypress run" class="guide-img">
 `
     },
     {
@@ -247,9 +247,9 @@ Cypress.Commands.add("logout", () =&gt; {
   <li><strong><code>lesson_data.cy.js</code>:</strong> все тестовые логины и пароли вынесены в <code>cypress/helpers/default_data.json</code>.</li>
 </ol>
 
-<img src="assets/screenshots/hooks.png" alt="Хуки beforeEach и afterEach в lesson_locators.cy.js" class="guide-img">
-<img src="assets/screenshots/locators.png" alt="Локаторы в JSON-файлах" class="guide-img">
-<img src="assets/screenshots/user_data.png" alt="Тестовые данные в default_data.json" class="guide-img">
+<img src="assets/screenshots/hooks.jpg" alt="Хуки beforeEach и afterEach в lesson_locators.cy.js" class="guide-img">
+<img src="assets/screenshots/locators.jpg" alt="Локаторы в JSON-файлах" class="guide-img">
+<img src="assets/screenshots/user_data.jpg" alt="Тестовые данные в default_data.json" class="guide-img">
 
 <h3>Почему 6-й кейс (GerMan@Dolnikov.ru) падает?</h3>
 <p>По стандарту email не чувствителен к регистру: сайт должен приводить <code>GerMan@Dolnikov.ru</code> к строчным буквам и пускать пользователя. На учебном стенде <code>login.qa.studio</code> в этом месте намеренно оставлен баг — сервер отвечает <em>«Такого логина или пароля нет»</em>, поэтому 6-й тест падает и подтверждает, что автотест ловит реальную ошибку.</p>
@@ -1729,6 +1729,89 @@ cy.get('#pass').type('iLoveqastudio1');
             expectedModalText: "Такого логина или пароля нет",
             minSteps: 5
         }
+    },
+    {
+        id: "ch-forgot-open",
+        title: "11. Открытие формы восстановления пароля (#forgotForm)",
+        description: "Откройте '/', нажмите #forgotEmailButton и проверьте, что форма #forgotForm стала видимой (be.visible).",
+        starterCode: `cy.visit('/');
+// TODO: нажмите #forgotEmailButton и проверьте #forgotForm`,
+        rules: {
+            requirePass: true,
+            minSteps: 3,
+            expectedForgotVisible: true
+        }
+    },
+    {
+        id: "ch-forgot-valid",
+        title: "12. Восстановление пароля: валидный email",
+        description: "Откройте '/', нажмите #forgotEmailButton, введите валидный email 'german@dolnikov.ru' в #mailForgot, нажмите #restoreEmailButton и проверьте сообщение 'Успешно отправили пароль на e-mail'.",
+        starterCode: `cy.visit('/');
+cy.get('#forgotEmailButton').click();
+// TODO: введите email в #mailForgot, нажмите #restoreEmailButton и проверьте #messageHeader`,
+        rules: {
+            requirePass: true,
+            minSteps: 5,
+            expectedModalVisible: true,
+            expectedModalText: "Успешно отправили пароль на e-mail"
+        }
+    },
+    {
+        id: "ch-forgot-invalid",
+        title: "13. Восстановление пароля: email без @",
+        description: "Откройте '/', нажмите #forgotEmailButton, введите некорректный email 'germandolnikov.ru' в #mailForgot, нажмите #restoreEmailButton и проверьте 'Нужно исправить проблему валидации'.",
+        starterCode: `cy.visit('/');
+cy.get('#forgotEmailButton').click();
+// TODO: введите 'germandolnikov.ru' в #mailForgot, нажмите #restoreEmailButton и проверьте #messageHeader`,
+        rules: {
+            requirePass: true,
+            minSteps: 5,
+            expectedModalVisible: true,
+            expectedModalText: "Нужно исправить проблему валидации"
+        }
+    },
+    {
+        id: "ch-shop-open",
+        title: "14. Магазин pokemonbattle.ru: переход к оплате",
+        description: "Откройте 'https://pokemonbattle.ru/shop' и кликните по первой доступной кнопке покупки '.shop__item.available > .shop__button'.",
+        starterCode: `cy.visit('https://pokemonbattle.ru/shop');
+// TODO: нажмите на .shop__item.available > .shop__button`,
+        rules: {
+            requirePass: true,
+            minSteps: 3,
+            expectedSite: "shop",
+            expectedShopView: "pay"
+        }
+    },
+    {
+        id: "ch-shop-bad-cvv",
+        title: "15. Оплата в магазине: неверный CVV (ошибка)",
+        description: "Откройте 'https://pokemonbattle.ru/shop', нажмите '.shop__item.available > .shop__button', введите номер карты в .card_number и неверный CVV '123' в .card_csv, нажмите '.payment_form_card_form .style_1_base_button_payment' и проверьте '.payment_status_top_title' на 'Ошибка оплаты'.",
+        starterCode: `cy.visit('https://pokemonbattle.ru/shop');
+cy.get('.shop__item.available > .shop__button').click();
+// TODO: введите .card_number, .card_csv ('123'), нажмите кнопку оплаты и проверьте .payment_status_top_title`,
+        rules: {
+            requirePass: true,
+            minSteps: 6,
+            expectedSite: "shop",
+            expectedShopView: "result",
+            expectedStatusText: "Ошибка оплаты"
+        }
+    },
+    {
+        id: "ch-shop-success",
+        title: "16. Полный E2E-сценарий покупки аватара (3DS)",
+        description: "Откройте 'https://pokemonbattle.ru/shop', выберите доступный аватар ('.shop__item.available > .shop__button'), введите .card_number, .card_csv '125', нажмите '.payment_form_card_form .style_1_base_button_payment', введите 3DS-код '56456' в .threeds_number, нажмите '.payment_form_card .style_1_base_button_payment' и проверьте 'Покупка прошла успешно' в '.payment_status_top_title'.",
+        starterCode: `cy.visit('https://pokemonbattle.ru/shop');
+cy.get('.shop__item.available > .shop__button').click();
+// TODO: заполните карту (CVV '125'), пройдите 3DS ('56456') и проверьте .payment_status_top_title`,
+        rules: {
+            requirePass: true,
+            minSteps: 8,
+            expectedSite: "shop",
+            expectedShopView: "result",
+            expectedStatusText: "Покупка прошла успешно"
+        }
     }
 ];
 
@@ -2254,5 +2337,389 @@ console.log("Сводка прогона:", summary);
 console.log(\`Выполнено: \${executed} (пропущено: \${summary.skipped})\`);
 console.log(\`Pass rate: \${passRate}%\`);
 console.log(\`Общее время: \${totalSec} с\`);`
+    }
+);
+
+// === Модуль 10: API-тестирование, контракты JSON Schema, cy.task() и отчёты ===
+window.COURSE_MODULES.push({
+    id: "10-api-reports",
+    number: "10",
+    title: "API-тестирование, контракты JSON Schema, cy.task() и отчёты",
+    subtitle: "Цепочки cy.request(), контрактная валидация, задачи Node.js (cy.task) и публикация Allure / Mochawesome в CI",
+    readingTime: "15 мин",
+    html: `
+<h2>1. API-тестирование и цепочки <code>cy.request()</code></h2>
+<p>Cypress отлично подходит не только для кликов по UI, но и для быстрых API-проверок. Команда <code>cy.request()</code> выполняет HTTP-запросы напрямую из среды Node.js (минуя CORS-ограничения браузера), поэтому её удобно использовать для <strong>подготовки данных</strong>, проверки контрактов и быстрой очистки после теста.</p>
+<pre><code class="language-js">// Цепочка API-запросов: создаём сущность → проверяем её → удаляем за собой
+cy.request("GET", "https://api.pokemonbattle.me/v2/pokemons?page=1")
+  .then((listRes) =&gt; {
+    expect(listRes.status).to.eq(200);
+    expect(listRes.body.data).to.be.an("array").and.not.be.empty;
+
+    const firstId = listRes.body.data[0].id;
+    // Возвращаем следующий запрос прямо в цепочку Cypress
+    return cy.request("GET", \`https://api.pokemonbattle.me/v2/pokemons/\${firstId}\`);
+  })
+  .then((detailRes) =&gt; {
+    expect(detailRes.status).to.eq(200);
+    expect(detailRes.body).to.include.keys("id", "name");
+  });</code></pre>
+
+<div class="callout tip">
+  <strong>Совет по скорости:</strong> если в UI-тесте нужно проверить только страницу заказа, не кликайте регистрацию и наполнение корзины руками — подготовьте состояние через <code>cy.request()</code> в <code>beforeEach</code> или внутри <code>cy.session()</code>.
+</div>
+
+<h2>2. Контрактные проверки и JSON Schema</h2>
+<p>Одной проверки <code>status === 200</code> недостаточно: бэкенд может неожиданно переименовать поле <code>email</code> в <code>userEmail</code> или вернуть число строкой <code>"42"</code>. <strong>JSON Schema</strong> формально описывает структуру, обязательные поля (<code>required</code>) и типы данных ответа API.</p>
+<pre><code class="language-js">// Описание контракта ответа /api/v2/profile
+const profileSchema = {
+  type: "object",
+  required: ["id", "email", "isActive"],
+  properties: {
+    id: { type: "number" },
+    email: { type: "string", format: "email" },
+    isActive: { type: "boolean" }
+  },
+  additionalProperties: false
+};
+
+// Компактная проверка схемы внутри теста (в проектах подключают Ajv: npm i -D ajv)
+function assertMatchesSchema(payload, schema) {
+  schema.required.forEach((field) =&gt; {
+    expect(payload, \`Поле "\${field}" должно присутствовать\`).to.have.property(field);
+  });
+  Object.entries(schema.properties).forEach(([field, rule]) =&gt; {
+    expect(typeof payload[field], \`Тип поля "\${field}"\`).to.eq(rule.type);
+  });
+}
+
+cy.request("/api/v2/profile").then(({ status, body }) =&gt; {
+  expect(status).to.eq(200);
+  assertMatchesSchema(body, profileSchema);
+});</code></pre>
+
+<h2>3. Мост в Node.js: <code>cy.task()</code> в <code>cypress.config.js</code></h2>
+<p>Браузерный код теста не имеет доступа к базе данных, файловой системе за пределами <code>cy.readFile()</code> или сторонним SDK. Для таких операций регистрируют обработчик в <code>setupNodeEvents(on, config)</code> и вызывают его из теста через <code>cy.task('имяЗадачи', аргумент)</code>:</p>
+<pre><code class="language-js">// new_cypress/cypress.config.js
+const { defineConfig } = require("cypress");
+const fs = require("fs");
+
+module.exports = defineConfig({
+  e2e: {
+    setupNodeEvents(on, config) {
+      on("task", {
+        logMessage(text) {
+          console.log("[CY TASK]", text);
+          return null; // задача обязана вернуть сериализуемое значение или null
+        },
+        readJsonIfExists(filePath) {
+          return fs.existsSync(filePath) ? JSON.parse(fs.readFileSync(filePath, "utf8")) : null;
+        },
+      });
+      return config;
+    },
+  },
+});
+
+// Вызов из теста (*.cy.js):
+cy.task("logMessage", "Подготовили тестовые данные в Node.js");</code></pre>
+
+<div class="callout warn">
+  <strong>Правило <code>cy.task()</code>:</strong> задача всегда должна возвращать значение (хотя бы <code>null</code>), иначе Cypress завершает тест с ошибкой. Именно внутри <code>setupNodeEvents</code> безопасно использовать обычный <code>async / await</code> и запросы к тестовой БД.
+</div>
+
+<h2>4. Отчёты о прогонах: Mochawesome и Allure в GitHub Actions</h2>
+<p>Консольного вывода достаточно локально, но команде и менеджменту нужны наглядные HTML-отчёты с графиками, длительностью шагов и скриншотами упавших тестов. Два самых популярных варианта:</p>
+<table>
+  <thead>
+    <tr><th>Инструмент</th><th>Сильные стороны</th><th>Когда выбирать</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Mochawesome</strong> (<code>cypress-mochawesome-reporter</code>)</td><td>Лёгкая настройка за 5 минут, один автономный HTML-файл со встроенными скриншотами.</td><td>Небольшие и средние команды, быстрый артефакт в CI.</td></tr>
+    <tr><td><strong>Allure Report</strong> (<code>@shelex/cypress-allure-plugin</code> / <code>allure-cypress</code>)</td><td>История прогонов, категории падений, теги/эпики, шаги, вложения видео/скриншотов.</td><td>Крупные проекты с регрессом и отслеживанием динамики флаков.</td></tr>
+  </tbody>
+</table>
+
+<pre><code class="language-yaml"># Фрагмент GitHub Actions для генерации и сохранения HTML-отчёта
+- name: Run Cypress tests with Mochawesome reporter
+  working-directory: new_cypress
+  run: npx cypress run --reporter cypress-mochawesome-reporter --spec "cypress/e2e/tutorial_basics.cy.js"
+
+- name: Upload HTML test report
+  if: always()
+  uses: actions/upload-artifact@v4
+  with:
+    name: cypress-html-report
+    path: new_cypress/cypress/reports/html</code></pre>
+
+<p>Обратите внимание на условие <code>if: always()</code>: отчёт нужно загружать в артефакты CI <strong>всегда</strong>, включая прогоны с упавшими тестами — именно тогда он нужнее всего.</p>
+`
+});
+
+window.COURSE_QUIZZES["10-api-reports"] = [
+    {
+        question: "Зачем использовать cy.task() в связке с setupNodeEvents в cypress.config.js?",
+        options: [
+            "Чтобы ускорить CSS-анимации в браузере",
+            "Чтобы выполнять код в Node.js (работа с БД, файловой системой, async/await утилитами) и передавать результат в тест",
+            "Чтобы обходить baseUrl при каждом cy.visit()",
+            "Чтобы заменить assertions .should()"
+        ],
+        correctIndex: 1,
+        explanation: "Тест выполняется в браузере, а cy.task() служит безопасным мостом в процесс Node.js для работы с БД, файлами и секретами."
+    },
+    {
+        question: "Что произойдёт, если обработчик в on('task', { myTask() {} }) ничего не вернёт (вернёт undefined)?",
+        options: [
+            "Cypress проигнорирует возвращаемое значение и продолжит тест",
+            "Cypress выдаст ошибку: задача обязана вернуть сериализуемое значение или null",
+            "Тест автоматически перезапустится в Chrome",
+            "Создастся файл cypress.env.json"
+        ],
+        correctIndex: 1,
+        explanation: "Контракт cy.task() требует явного возврата значения (даже null) или Promise, разрешающегося в не-undefined значение."
+    },
+    {
+        question: "Какую проблему решает проверка ответа API по JSON Schema (сверх проверки status === 200)?",
+        options: [
+            "Ускоряет рендер HTML-страницы",
+            "Ловит скрытые поломки контракта: переименованные, пропавшие или сменившие тип поля ответа",
+            "Отключает CORS в браузере",
+            "Автоматически генерирует локаторы data-qa"
+        ],
+        correctIndex: 1,
+        explanation: "Сервер может вернуть 200 OK с битой структурой или неверным типом поля; JSON Schema проверяет обязательные ключи и типы данных."
+    },
+    {
+        question: "Почему шаг upload-artifact для HTML-отчёта (Mochawesome / Allure) в CI обычно помечают условием if: always()?",
+        options: [
+            "Чтобы отчёт создавался только когда все тесты зелёные",
+            "Чтобы отчёт загружался и при успешных, и при упавших прогонах для разбора причин падения",
+            "Чтобы пропустить установку зависимостей npm ci",
+            "Чтобы удалить скриншоты после сборки"
+        ],
+        correctIndex: 1,
+        explanation: "if: always() гарантирует публикацию артефакта отчёта независимо от того, завершился ли шаг запуска тестов с кодом 0 или ошибкой."
+    }
+];
+
+window.COURSE_EXAM.push(
+    {
+        moduleId: "10-api-reports",
+        moduleLabel: "10. API, контракты и отчёты",
+        question: "Какое обязательное правило нужно соблюдать при написании обработчика cy.task() в setupNodeEvents?",
+        options: [
+            "Он обязан запускать второй браузер Chrome",
+            "Он обязан возвращать сериализуемое значение или null (не undefined)",
+            "Его можно вызывать только внутри afterEach()",
+            "Внутри него запрещено использовать async/await"
+        ],
+        correctIndex: 1,
+        explanation: "Cypress отклоняет задачу с ошибкой, если она возвращает undefined; для side-effect задач возвращают null."
+    },
+    {
+        moduleId: "10-api-reports",
+        moduleLabel: "10. API, контракты и отчёты",
+        question: "В чём ключевое отличие Allure Report от простого HTML-отчёта Mochawesome?",
+        options: [
+            "Allure умеет работать только без CI/CD",
+            "Allure даёт историю прогонов, категоризацию ошибок, шаги/теги и аналитику флаков в динамике",
+            "Mochawesome нельзя открывать в браузере",
+            "Allure заменяет собой команду cy.intercept()"
+        ],
+        correctIndex: 1,
+        explanation: "Mochawesome прост для одного автономного HTML-отчёта, а Allure ориентирован на историю запусков, тренды качества и разбор флаков."
+    }
+);
+
+window.COURSE_GLOSSARY.push(
+    {
+        term: "cy.task()",
+        category: "Pro QA",
+        definition: "Команда Cypress для вызова Node.js-функции, зарегистрированной в setupNodeEvents (cypress.config.js): доступ к БД, файловой системе, генерации тестовых данных.",
+        example: "cy.task('logMessage', 'seed done');"
+    },
+    {
+        term: "JSON Schema",
+        category: "API и контракты",
+        definition: "Формальный стандарт описания структуры JSON-ответа API: обязательные поля (required), допустимые типы данных и ограничения значений.",
+        example: "{ type: 'object', required: ['id', 'email'], properties: { id: { type: 'number' } } }"
+    }
+);
+
+// === Модуль 11: Playwright vs Cypress ===
+window.COURSE_MODULES.push({
+    id: "11-playwright-vs-cypress",
+    number: "11",
+    title: "Playwright vs Cypress: осознанный выбор инструмента",
+    subtitle: "Сравнение архитектуры, вкладок, iframe, сети, скорости и матрица принятия решений в реальных командах",
+    readingTime: "10 мин",
+    html: `
+<h2>1. Два лидера современного E2E-тестирования</h2>
+<p>И <strong>Cypress</strong>, и <strong>Playwright</strong> — отличные инструменты нового поколения, которые вытеснили классический Selenium во многих веб-проектах. Главное различие — в <strong>архитектуре</strong>: Cypress запускается внутри самого браузера рядом с приложением, а Playwright управляет браузерами снаружи по протоколу Chrome DevTools Protocol (CDP) / WebSocket.</p>
+
+<h2>2. Сравнение по ключевым критериям</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Критерий</th>
+      <th>Cypress</th>
+      <th>Playwright</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Архитектура</strong></td>
+      <td>Внутри браузера (в одном цикле событий с сайтом)</td>
+      <td>Внешний процесс поверх CDP / WebSocket (Node, Python, Java, .NET)</td>
+    </tr>
+    <tr>
+      <td><strong>Несколько вкладок и окон</strong></td>
+      <td>Только 1 вкладка (нужен <code>removeAttr('target')</code>)</td>
+      <td>Нативная поддержка нескольких вкладок, контекстов и popup-окон</td>
+    </tr>
+    <tr>
+      <td><strong><code>&lt;iframe&gt;</code> и Shadow DOM</strong></td>
+      <td>Shadow DOM поддерживается; для <code>&lt;iframe&gt;</code> нужны обходные хэлперы</td>
+      <td>Удобный встроенный API <code>frameLocator()</code> и прозрачный Shadow DOM</td>
+    </tr>
+    <tr>
+      <td><strong>Автоожидания (Auto-wait)</strong></td>
+      <td>Command Queue + Retry-ability на запросах и <code>.should()</code></td>
+      <td>Web-first assertions и auto-wait на каждом действии с обычным <code>async / await</code></td>
+    </tr>
+    <tr>
+      <td><strong>Перехват сети (Stubbing)</strong></td>
+      <td>Очень удобный <code>cy.intercept()</code> + <code>cy.wait('@alias')</code></td>
+      <td>Гибкий <code>page.route()</code> с полным контролем запросов и ответов</td>
+    </tr>
+    <tr>
+      <td><strong>Браузеры и параллелизм</strong></td>
+      <td>Chrome, Edge, Firefox, Electron; параллелизм нативно через Cloud или плагины</td>
+      <td>Chromium, Firefox, WebKit (Safari); бесплатный локальный шардинг и workers</td>
+    </tr>
+    <tr>
+      <td><strong>Порог входа и DX</strong></td>
+      <td>Очень дружелюбный Test Runner с Time Travel «из коробки»</td>
+      <td>Естественный <code>async / await</code>, мощный Trace Viewer и codegen</td>
+    </tr>
+    <tr>
+      <td><strong>Языки разработки</strong></td>
+      <td>Только JavaScript / TypeScript</td>
+      <td>TypeScript / JS, Python, Java, C#</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>3. Матрица решений: что выбрать для вашего проекта?</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Сценарий</th>
+      <th>Рекомендация</th>
+      <th>Почему</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>SPA на React/Vue/Angular, фронтенд-команда на JS/TS, нужен наглядный UI для отладки</td>
+      <td><strong>Cypress</strong></td>
+      <td>Минимальный порог входа, Time Travel, прямой доступ к состоянию приложения и <code>cy.intercept()</code>.</td>
+    </tr>
+    <tr>
+      <td>Сложные сценарии с несколькими вкладками, OAuth-попапами, payment <code>&lt;iframe&gt;</code> и WebKit/Safari</td>
+      <td><strong>Playwright</strong></td>
+      <td>Нет архитектурных ограничений одной вкладки и встроенная поддержка WebKit и <code>frameLocator()</code>.</td>
+    </tr>
+    <tr>
+      <td>Большой регресс на сотни E2E-тестов с бесплатным параллельным CI</td>
+      <td><strong>Playwright</strong></td>
+      <td>Встроенный runner с <code>workers</code> и <code>--shard</code> ускоряет CI без платных облачных сервисов.</td>
+    </tr>
+    <tr>
+      <td>Обучение с нуля или перенос существующего набора Cypress</td>
+      <td><strong>Оба подхода</strong></td>
+      <td>Базовые навыки (AAA, устойчивые локаторы <code>data-qa</code>, стабы, CI/CD) на 80% переносятся между инструментами!</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout tip">
+  <strong>Главный вывод курса:</strong> не выбирайте инструмент «по моде». В QA ценится не знание одного фреймворка, а понимание <em>принципов</em>: изоляция тестов, надёжные локаторы <code>data-qa</code>, синхронизация по событиям сети вместо <code>wait(5000)</code>, безопасность секретов и чистый CI/CD. Освоив это в Cypress, перейти на Playwright при необходимости вы сможете за несколько дней.
+</div>
+`
+});
+
+window.COURSE_QUIZZES["11-playwright-vs-cypress"] = [
+    {
+        question: "В чём ключевое архитектурное отличие Playwright от Cypress?",
+        options: [
+            "Playwright работает только в Internet Explorer",
+            "Cypress работает внутри цикла событий браузера, а Playwright управляет браузерами снаружи по протоколу CDP/WebSocket",
+            "Playwright не умеет перехватывать сетевые запросы",
+            "Cypress поддерживает Python и Java"
+        ],
+        correctIndex: 1,
+        explanation: "Внешний протокол управления позволяет Playwright нативно работать с несколькими вкладками, браузерными контекстами, WebKit и несколькими языками программирования."
+    },
+    {
+        question: "В каком сценарии Playwright имеет явное архитектурное преимущество над Cypress?",
+        options: [
+            "Простая форма авторизации на одном домене",
+            "Тестирование нескольких вкладок/popup-окон, вложенных payment-iframe и Safari (WebKit) с бесплатным параллелизмом в CI",
+            "Проверка JSON-файла в node_modules",
+            "Написание unit-теста чистой математической функции"
+        ],
+        correctIndex: 1,
+        explanation: "Мультивкладочность, frameLocator(), WebKit и встроенный шардинг/воркеры — сильные стороны Playwright."
+    },
+    {
+        question: "Что из перечисленного почти полностью переносится между Cypress и Playwright?",
+        options: [
+            "Точный синтаксис вызова cy.origin()",
+            "Инженерные принципы: паттерн AAA, изоляция тестов, локаторы data-qa, стабы сети и безопасная работа с секретами в CI",
+            "Файл cypress.config.js без изменений",
+            "Метод removeAttr('target') для всех вкладок"
+        ],
+        correctIndex: 1,
+        explanation: "Фундаментальные практики автоматизации одинаковы для обоих инструментов; различается в основном синтаксис API (Command Queue vs async/await)."
+    }
+];
+
+window.COURSE_EXAM.push(
+    {
+        moduleId: "11-playwright-vs-cypress",
+        moduleLabel: "11. Playwright vs Cypress",
+        question: "Почему Playwright, в отличие от Cypress, нативно поддерживает работу сразу с несколькими вкладками и popup-окнами?",
+        options: [
+            "Потому что Playwright отключает JavaScript на странице",
+            "Потому что Playwright управляет браузером из внешнего процесса через CDP/WebSocket, а не выполняется внутри одной вкладки",
+            "Потому что Playwright автоматически удаляет все атрибуты target='_blank'",
+            "Потому что Playwright работает только в Electron"
+        ],
+        correctIndex: 1,
+        explanation: "Управление браузером снаружи даёт полный контроль над контекстами, вкладками и всплывающими окнами."
+    },
+    {
+        moduleId: "11-playwright-vs-cypress",
+        moduleLabel: "11. Playwright vs Cypress",
+        question: "Какой синтаксис асинхронности используется в тестах Playwright вместо Command Queue и .then() из Cypress?",
+        options: [
+            "Только синхронные циклы while",
+            "Стандартный JavaScript async / await",
+            "Специальные комментарии // @wait",
+            "Только callbacks внутри window.onload"
+        ],
+        correctIndex: 1,
+        explanation: "Команды Playwright возвращают обычные Promise, поэтому в тестах естественно используется стандартный async / await."
+    }
+);
+
+window.COURSE_GLOSSARY.push(
+    {
+        term: "Allure Report",
+        category: "Отчёты и CI",
+        definition: "Популярный фреймворк визуальных отчётов об автотестах с историей запусков, шагами, тегами, вложениями скриншотов/видео и анализом нестабильных тестов.",
+        example: "Публикуется в CI с условием if: always() после прогона Cypress или Playwright."
     }
 );
