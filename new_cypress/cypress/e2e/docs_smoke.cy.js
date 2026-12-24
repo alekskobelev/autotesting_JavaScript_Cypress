@@ -268,12 +268,22 @@ describe('Smoke-проверка интерактивного учебника d
     cy.get('#toast-container .toast').should('be.visible');
     cy.get('#sim-challenges-progress').should('contain', '3 / 16');
 
-    // Словарь терминов и режим флэш-карточек
+    // Словарь терминов: блокировка прокрутки фона, собственный скролл списка, вёрстка на узком экране и 60 терминов
     cy.get('#glossary-btn').click();
-    cy.get('#glossary-list .glossary-card').should('have.length', 24);
+    cy.get('body').should('have.class', 'modal-open');
+    cy.get('#glossary-list .glossary-card').should('have.length', 60);
+    cy.get('#glossary-list').should('have.css', 'overflow-y', 'auto').then(($list) => {
+      expect($list[0].scrollHeight).to.be.greaterThan($list[0].clientHeight);
+      $list[0].scrollTop = 250;
+      expect($list[0].scrollTop).to.be.greaterThan(0);
+    });
+    cy.viewport(900, 700);
+    cy.get('.glossary-tabs').should('not.have.css', 'order', '3');
+    cy.viewport(1280, 720);
     cy.get('#glossary-mode-cards').click();
     cy.get('#flashcard-card').should('be.visible');
     cy.get('#glossary-close').click();
+    cy.get('body').should('not.have.class', 'modal-open');
 
     // Модальное окно достижений
     cy.get('#achievements-btn').click();
@@ -291,6 +301,17 @@ describe('Smoke-проверка интерактивного учебника d
     cy.get('#exam-results-panel').should('have.class', 'hidden');
     cy.get('#exam-score-title').should('contain', '0 / 22');
     cy.get('#cert-track-badge').should('contain', 'Трек: Теория + симулятор');
+
+    // Кнопка подъёма вверх (#scroll-top-btn)
+    cy.get('#scroll-top-btn').should('exist').and('not.have.class', 'visible');
+    cy.scrollTo(0, 600);
+    cy.get('#scroll-top-btn').should('have.class', 'visible').click();
+    cy.window().its('scrollY').should('equal', 0);
+
+    // Логотип возвращает на главную страницу (режим «Учебник», модуль 00)
+    cy.get('#brand-home-link').should('have.attr', 'href', '#00-overview').click();
+    cy.get('#tab-reader').should('have.attr', 'aria-selected', 'true');
+    cy.get('#lesson-number').should('contain', '00');
 
     // Сброс прогресса возвращает счётчики к нулю
     cy.get('#reset-progress-btn').click();

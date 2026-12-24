@@ -2760,5 +2760,221 @@ window.COURSE_GLOSSARY.push(
         category: "Отчёты и CI",
         definition: "Популярный фреймворк визуальных отчётов об автотестах с историей запусков, шагами, тегами, вложениями скриншотов/видео и анализом нестабильных тестов.",
         example: "Публикуется в CI с условием if: always() после прогона Cypress или Playwright."
+    },
+    {
+        term: "Mochawesome",
+        category: "Отчёты и CI",
+        definition: "Репортер для Mocha/Cypress, который генерирует автономный HTML- и JSON-отчёт по прогону с графиками и встроенными скриншотами упавших тестов.",
+        example: "npx cypress run --reporter cypress-mochawesome-reporter"
+    },
+    {
+        term: "E2E (End-to-End)",
+        category: "Тестирование",
+        definition: "Сквозное тестирование, проверяющее полный путь пользователя через интерфейс, сеть и бэкенд (например, вход -> выбор аватара -> оплата -> 3DS).",
+        example: "poke.cy.js проходит весь путь покупки нового аватара тренера."
+    },
+    {
+        term: "Smoke-тест",
+        category: "Тестирование",
+        definition: "Короткий набор критических проверок, подтверждающих, что приложение или портал вообще запускается и базовые функции работают без критических сбоев.",
+        example: "docs_smoke.cy.js проверяет загрузку модулей, симулятор и 0 JS-ошибок."
+    },
+    {
+        term: "Регрессионное тестирование",
+        category: "Тестирование",
+        definition: "Повторный прогон автотестов после правок кода, чтобы убедиться, что новые изменения не сломали ранее работавший функционал.",
+        example: "Запускается автоматически в GitHub Actions на каждый push и PR."
+    },
+    {
+        term: "Пирамида тестирования",
+        category: "Тестирование",
+        definition: "Принцип баланса: много быстрых unit-тестов в основании, меньше интеграционных/API-тестов в середине и минимум дорогих UI E2E-тестов на вершине.",
+        example: "Базовую валидацию проверяем через API/unit, а главные сценарии — через E2E."
+    },
+    {
+        term: "Граничные значения (BVA)",
+        category: "Тестирование",
+        definition: "Техника тест-дизайна, при которой проверяют значения на границах допустимого диапазона (min-1, min, max, max+1), где чаще всего возникают ошибки.",
+        example: "Для CVV длиной 3 символа проверяем 2, 3 и 4 цифры."
+    },
+    {
+        term: "Негативный тест",
+        category: "Тестирование",
+        definition: "Проверка реакции системы на некорректные данные или ошибочные действия: неверный пароль, email без '@', неверный CVV или ответ сервера 500.",
+        example: "cy.get('#messageHeader').should('contain', 'Нужно исправить проблему валидации')"
+    },
+    {
+        term: "Идемпотентность",
+        category: "Best Practices",
+        definition: "Свойство теста или запроса давать одинаковый результат при многократном запуске без накопления побочных эффектов и зависимости от прошлых прогонов.",
+        example: "Чистый тест сам готовит свои данные и закрывает модалку или сбрасывает состояние."
+    },
+    {
+        term: "Изоляция тестов",
+        category: "Best Practices",
+        definition: "Принцип, по которому каждый it(...) проходит независимо от других и не ломается при запуске в одиночку или в другом порядке.",
+        example: "Cypress автоматически очищает cookies/localStorage между тестами."
+    },
+    {
+        term: "baseUrl",
+        category: "Конфигурация",
+        definition: "Базовый адрес тестируемого приложения в cypress.config.js. Позволяет писать короткий cy.visit('/') и легко переключать стенды (dev/stage/prod).",
+        example: "e2e: { baseUrl: 'https://login.qa.studio' }"
+    },
+    {
+        term: "cy.env()",
+        category: "Конфигурация",
+        definition: "Асинхронный способ чтения переменных окружения и секретов в Cypress 16.5+ (заменил удалённый синхронный Cypress.env()).",
+        example: "cy.env(['USER_LOGIN', 'USER_PASSWORD']).then(({ USER_LOGIN }) => ...)"
+    },
+    {
+        term: "cypress.env.json",
+        category: "Безопасность",
+        definition: "Локальный файл с личными учётными данными и ключами для тестов, который обязательно добавляется в .gitignore и не попадает в репозиторий.",
+        example: "{ \"USER_LOGIN\": \"...\", \"USER_PASSWORD\": \"...\" }"
+    },
+    {
+        term: "cy.intercept()",
+        category: "Сеть",
+        definition: "Команда перехвата HTTP-запросов браузера: позволяет ждать реальный ответ сервера через алиас (@alias) или подменять его моком/стабом (например, 500).",
+        example: "cy.intercept('POST', '**/luhn_check').as('luhn')"
+    },
+    {
+        term: "cy.wait('@alias')",
+        category: "Сеть",
+        definition: "Умное ожидание конкретного перехваченного HTTP-запроса вместо нестабильной жёсткой паузы cy.wait(5000).",
+        example: "cy.wait('@luhn').its('response.statusCode').should('eq', 200)"
+    },
+    {
+        term: "cy.request()",
+        category: "API и контракты",
+        definition: "Выполняет прямой HTTP-запрос из Node.js/Cypress без участия UI — используется для API-тестов, проверки доступности стенда и подготовки данных.",
+        example: "cy.request('GET', '/api/health').its('status').should('eq', 200)"
+    },
+    {
+        term: "cy.origin()",
+        category: "Архитектура Cypress",
+        definition: "Команда для выполнения шагов на другом домене (Cross-Origin) внутри одного теста с учётом политики безопасности браузера.",
+        example: "cy.origin('https://auth.example.com', () => { cy.get('#btn').click(); })"
+    },
+    {
+        term: "cy.viewport()",
+        category: "Команды Cypress",
+        definition: "Меняет размер виртуального окна браузера во время теста для проверки адаптивной вёрстки на десктопе, планшете и телефоне.",
+        example: "cy.viewport(375, 812) // мобильный экран"
+    },
+    {
+        term: "cy.wrap()",
+        category: "Команды Cypress",
+        definition: "Оборачивает обычный JS-объект, массив или элемент в цепочку Cypress, чтобы применять к нему .should(), .its(), .invoke() и .then().",
+        example: "cy.wrap({ status: 200 }).its('status').should('eq', 200)"
+    },
+    {
+        term: "cy.its() / cy.invoke()",
+        category: "Команды Cypress",
+        definition: "its() обращается к свойству объекта/ответа с автоожиданием, а invoke() вызывает метод (например, .text() или .attr()) на субъекте цепочки.",
+        example: "cy.get('#messageHeader').invoke('text').should('include', 'успешно')"
+    },
+    {
+        term: "Custom Command",
+        category: "Структура теста",
+        definition: "Собственная переиспользуемая команда, добавленная через Cypress.Commands.add(...), чтобы не дублировать повторяющиеся шаги в тестах.",
+        example: "Cypress.Commands.add('login', (email, pass) => { ... })"
+    },
+    {
+        term: "Selector Playground",
+        category: "Cypress UI",
+        definition: "Встроенный инструмент Cypress UI (иконка прицела), который подсвечивает элементы на странице и предлагает готовый локатор cy.get('...').",
+        example: "Помогает быстро снять селектор перед переносом в JSON-файл локаторов."
+    },
+    {
+        term: "Actionability Checks",
+        category: "Архитектура Cypress",
+        definition: "Автоматические проверки Cypress перед .click() и .type(): элемент видим, не перекрыт другим слоем, не disabled и не анимируется.",
+        example: "Защищает от кликов по невидимым или заблокированным кнопкам."
+    },
+    {
+        term: "CORS / Same-Origin Policy",
+        category: "Веб-платформа",
+        definition: "Политика безопасности браузера, запрещающая скриптам одного сайта читать DOM и сетевые ответы другого домена (включая чужие iframe).",
+        example: "Именно поэтому в офлайн-портале используется макет, а не живой iframe."
+    },
+    {
+        term: "HTTP-статусы (2xx/4xx/5xx)",
+        category: "API и контракты",
+        definition: "Числовые коды ответа сервера: 200/201 — успех, 400/401/403/404 — ошибка клиента/авторизации, 500/502 — ошибка на стороне сервера.",
+        example: "CVV '123' на pokemonbattle возвращает 400 Bad Request."
+    },
+    {
+        term: "REST API",
+        category: "API и контракты",
+        definition: "Архитектурный стиль взаимодействия клиента и сервера по HTTP-методам GET, POST, PUT, PATCH, DELETE с передачей данных обычно в JSON.",
+        example: "POST /v2/payments — создание платежа за аватар."
+    },
+    {
+        term: "JSON",
+        category: "Тестовые данные",
+        definition: "Текстовый формат обмена данными (пары «ключ: значение», массивы, строки, числа). Используется в API, фикстурах и файлах локаторов.",
+        example: "{ \"email\": \"#mail\", \"loginButton\": \"#loginButton\" }"
+    },
+    {
+        term: "Mock (Мок)",
+        category: "Сеть",
+        definition: "Искусственная замена реальной зависимости или ответа сервера, которая также позволяет проверить, был ли вызван запрос и с какими параметрами.",
+        example: "cy.intercept('POST', '/login', { statusCode: 200, body: { ok: true } })"
+    },
+    {
+        term: "Strict equality (===)",
+        category: "JavaScript",
+        definition: "Строгое сравнение без неявного приведения типов ('1' === 1 -> false). Рекомендуется всегда использовать вместо нестрогого ==.",
+        example: "expect(res.status === 200).to.be.true"
+    },
+    {
+        term: "Optional chaining (?.)",
+        category: "JavaScript",
+        definition: "Безопасное обращение к вложенным свойствам объекта: если промежуточный узел null или undefined, возвращает undefined вместо TypeError.",
+        example: "const msg = response?.body?.message || 'Нет ответа'"
+    },
+    {
+        term: "Деструктуризация",
+        category: "JavaScript",
+        definition: "Короткий синтаксис извлечения нужных полей объекта или элементов массива сразу в переменные.",
+        example: "const { status, body } = response;"
+    },
+    {
+        term: "Замыкание (Closure)",
+        category: "JavaScript",
+        definition: "Функция, которая запоминает переменные внешней области видимости даже после того, как внешняя функция завершилась.",
+        example: "Счётчик попыток или фабрика уникальных тестовых email."
+    },
+    {
+        term: "RegExp (Регулярное выражение)",
+        category: "JavaScript",
+        definition: "Шаблон для поиска, проверки формата и извлечения подстрок (например, числа цены из '6 000 ₽' или проверки ID заказа).",
+        example: "/^ORD-\\d{4}$/.test('ORD-1042') // true"
+    },
+    {
+        term: "Cypress.Chainable",
+        category: "Язык и типизация",
+        definition: "TypeScript-интерфейс в cypress/support/commands.d.ts, описывающий типы цепочек и пользовательских команд Cypress.",
+        example: "interface Chainable { logout(): Chainable<void>; }"
+    },
+    {
+        term: "Artifact (Артефакт CI)",
+        category: "DevOps / QA",
+        definition: "Файлы, сохраняемые GitHub Actions после прогона тестов: скриншоты падений, видео, HTML-отчёты или сборка docs/ для GitHub Pages.",
+        example: "actions/upload-artifact@v4 загружает cypress/screenshots при падении."
+    },
+    {
+        term: "Accessibility (a11y)",
+        category: "Качество тестов",
+        definition: "Доступность интерфейса для пользователей с клавиатуры и скринридеров: :focus-visible, ARIA-роли, контраст, prefers-reduced-motion и focus-trap.",
+        example: "role='tablist', aria-selected='true', focus-trap в модалках."
+    },
+    {
+        term: "GitHub Pages",
+        category: "DevOps / QA",
+        definition: "Бесплатный хостинг статических сайтов прямо из репозитория GitHub. Наш портал docs/ полностью автономен и готов к публикации через workflow pages.yml.",
+        example: "Settings -> Pages -> Source: GitHub Actions"
     }
 );

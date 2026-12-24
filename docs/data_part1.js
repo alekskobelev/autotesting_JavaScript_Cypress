@@ -23,7 +23,7 @@ window.COURSE_MODULES.push(
   <div class="stat-tile"><strong>12</strong><span>модулей 00–11</span></div>
   <div class="stat-tile"><strong>16</strong><span>cy.*-заданий</span></div>
   <div class="stat-tile"><strong>22</strong><span>вопроса экзамена</span></div>
-  <div class="stat-tile"><strong>24</strong><span>термина в словаре</span></div>
+  <div class="stat-tile"><strong>60</strong><span>терминов в словаре</span></div>
 </div>
 <div class="route-cards" aria-label="Выбор маршрута обучения">
   <button type="button" class="route-card" data-route-module="01-js">
@@ -48,7 +48,7 @@ window.COURSE_MODULES.push(
 <p>Этот интерактивный учебник построен на реальных файлах этого репозитория. Вы пройдёте путь от базовых конструкций JavaScript и устройства веб-страницы до разбора рабочих тестов для <code>https://login.qa.studio</code> и <code>https://pokemonbattle.ru</code>, Page Object, TypeScript, CI/CD, Best Practices, API-контрактов/отчётов и сравнения Playwright vs Cypress, выполните 8 практических заданий в проекте, 18 JS-примеров и 16 интерактивных <code>cy.*</code>-заданий в симуляторе.</p>
 
 <div class="callout tip">
-  <strong>Как пользоваться учебником:</strong> читайте модули по порядку <strong>00 → 11</strong>, запускайте 18 примеров JavaScript прямо во встроенной песочнице (вкладка <strong>JS Песочница</strong> или кнопка <strong>«В песочницу»</strong>), проверяйте себя в <strong>симуляторе очереди Cypress</strong> (16 автопроверяемых <code>cy.*</code>-заданий), учите 24 термина в <strong>Словаре</strong> (список и 3D-флэш-карточки), проходите квизы и итоговый экзамен на 22 вопроса.
+  <strong>Как пользоваться учебником:</strong> читайте модули по порядку <strong>00 → 11</strong>, запускайте 18 примеров JavaScript прямо во встроенной песочнице (вкладка <strong>JS Песочница</strong> или кнопка <strong>«В песочницу»</strong>), проверяйте себя в <strong>симуляторе очереди Cypress</strong> (16 автопроверяемых <code>cy.*</code>-заданий), учите 60 терминов в <strong>Словаре</strong> (список и 3D-флэш-карточки), проходите квизы и итоговый экзамен на 22 вопроса.
 </div>
 
 <h2>Рекомендуемый маршрут обучения</h2>

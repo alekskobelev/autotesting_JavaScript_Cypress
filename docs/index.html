@@ -19,13 +19,13 @@
             <line x1="3" y1="18" x2="21" y2="18"></line>
           </svg>
         </button>
-        <div class="brand">
+        <a id="brand-home-link" class="brand" href="#00-overview" aria-label="На главную страницу курса" title="На главную страницу курса">
           <span class="brand-badge">cy</span>
           <div class="brand-text">
             <span class="brand-title">Cypress QA Kit</span>
             <span class="brand-sub">Учебник с нуля · v16.5.0</span>
           </div>
-        </div>
+        </a>
       </div>
 
       <nav class="mode-tabs" role="tablist" aria-label="Разделы учебника">
@@ -557,6 +557,13 @@
       <div id="achievements-list" class="achievements-grid"></div>
     </div>
   </div>
+
+  <!-- Scroll to Top Button -->
+  <button id="scroll-top-btn" class="scroll-top-btn no-print" type="button" aria-label="Наверх" title="Наверх">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+  </button>
 
   <!-- Toast Container -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
