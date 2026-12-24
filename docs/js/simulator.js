@@ -1517,6 +1517,7 @@
     app.initSandbox();
     initSimulator();
     app.initExam();
+    if (app.initReadiness) app.initReadiness();
 
     if (!modules.length) {
       $('reader-empty').classList.remove('hidden');

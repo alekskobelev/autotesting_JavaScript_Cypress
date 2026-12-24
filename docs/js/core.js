@@ -11,12 +11,45 @@
   var STORAGE_FLASHCARDS = 'cypress_qa_kit_flashcards';
   var STORAGE_CHALLENGES = 'cypress_qa_kit_challenges';
   var STORAGE_ENV_CHECKLIST = 'cypress_qa_kit_env_checklist';
+  var STORAGE_READINESS = 'cypress_qa_kit_readiness';
 
   var modules = (window.COURSE_MODULES || []).slice().sort(function (a, b) {
     return String(a.number).localeCompare(String(b.number));
   });
   var quizzes = window.COURSE_QUIZZES || {};
   var presets = window.JS_PRESETS || [];
+
+  function loadReadiness() {
+    try {
+      var raw = safeStorageGet(STORAGE_READINESS, '{}');
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        return { answers: {}, submitted: false, score: 0, track: '', startModule: '01-js' };
+      }
+      var cleanAns = {};
+      if (parsed.answers && typeof parsed.answers === 'object' && !Array.isArray(parsed.answers)) {
+        Object.keys(parsed.answers).forEach(function (k) {
+          if (k === '__proto__' || k === 'constructor' || k === 'prototype') return;
+          if (typeof parsed.answers[k] === 'number' && isFinite(parsed.answers[k])) {
+            cleanAns[k] = parsed.answers[k];
+          }
+        });
+      }
+      return {
+        answers: cleanAns,
+        submitted: Boolean(parsed.submitted),
+        score: typeof parsed.score === 'number' && isFinite(parsed.score) ? parsed.score : 0,
+        track: typeof parsed.track === 'string' ? parsed.track : '',
+        startModule: typeof parsed.startModule === 'string' ? parsed.startModule : '01-js'
+      };
+    } catch (_) {
+      return { answers: {}, submitted: false, score: 0, track: '', startModule: '01-js' };
+    }
+  }
+
+  function saveReadiness() {
+    safeStorageSet(STORAGE_READINESS, JSON.stringify(state.readiness));
+  }
 
   var state = {
     activeModuleId: modules.length ? modules[0].id : null,
@@ -27,6 +60,7 @@
     flashcards: loadArrayStorage(STORAGE_FLASHCARDS),
     challenges: loadArrayStorage(STORAGE_CHALLENGES),
     envChecklist: loadArrayStorage(STORAGE_ENV_CHECKLIST),
+    readiness: loadReadiness(),
     examAnswers: {},
     examSubmitted: false,
     searchQuery: ''
@@ -154,7 +188,7 @@
   }
 
   function syncBodyScrollLock() {
-    var modalIds = ['glossary-modal', 'achievements-modal', 'lightbox-modal'];
+    var modalIds = ['glossary-modal', 'achievements-modal', 'lightbox-modal', 'readiness-modal'];
     var anyModalOpen = modalIds.some(function (id) {
       var el = $(id);
       return el && !el.classList.contains('hidden');
@@ -251,10 +285,12 @@
       state.flashcards = [];
       state.challenges = [];
       state.envChecklist = [];
+      state.readiness = { answers: {}, submitted: false, score: 0, track: '', startModule: '01-js' };
       state.examAnswers = {};
       state.examSubmitted = false;
       saveCompleted();
       saveQuizAnswers();
+      saveReadiness();
       safeStorageSet(STORAGE_ACHIEVEMENTS, '[]');
       safeStorageSet(STORAGE_FLASHCARDS, '[]');
       safeStorageSet(STORAGE_CHALLENGES, '[]');
@@ -262,6 +298,7 @@
       renderSidebar();
       updateCompleteButton();
       if (app.syncEnvChecklistUI) app.syncEnvChecklistUI();
+      if (app.syncReadinessUI) app.syncReadinessUI();
       app.renderQuiz(state.activeModuleId);
       updateAchievementsUI();
       app.updateChallengesProgressUI();
@@ -310,7 +347,8 @@
           achievements: state.achievements.slice(),
           flashcards: state.flashcards.slice(),
           challenges: state.challenges.slice(),
-          envChecklist: state.envChecklist.slice()
+          envChecklist: state.envChecklist.slice(),
+          readiness: state.readiness
         };
         var json = JSON.stringify(payload, null, 2);
         var blob = new Blob([json], { type: 'application/json' });
@@ -384,6 +422,25 @@
             state.envChecklist = sanitizeStringArray(data.envChecklist);
             hasValidField = true;
           }
+          if (data.readiness && typeof data.readiness === 'object' && !Array.isArray(data.readiness)) {
+            var rAns = {};
+            if (data.readiness.answers && typeof data.readiness.answers === 'object' && !Array.isArray(data.readiness.answers)) {
+              Object.keys(data.readiness.answers).forEach(function (k) {
+                if (k === '__proto__' || k === 'constructor' || k === 'prototype') return;
+                if (typeof data.readiness.answers[k] === 'number' && isFinite(data.readiness.answers[k])) {
+                  rAns[k] = data.readiness.answers[k];
+                }
+              });
+            }
+            state.readiness = {
+              answers: rAns,
+              submitted: Boolean(data.readiness.submitted),
+              score: typeof data.readiness.score === 'number' && isFinite(data.readiness.score) ? data.readiness.score : 0,
+              track: typeof data.readiness.track === 'string' ? data.readiness.track : '',
+              startModule: typeof data.readiness.startModule === 'string' ? data.readiness.startModule : '01-js'
+            };
+            hasValidField = true;
+          }
 
           if (!hasValidField) {
             showToast('Ошибка: в файле не найдены поля прогресса.');
@@ -396,10 +453,12 @@
           safeStorageSet(STORAGE_FLASHCARDS, JSON.stringify(state.flashcards));
           safeStorageSet(STORAGE_CHALLENGES, JSON.stringify(state.challenges));
           safeStorageSet(STORAGE_ENV_CHECKLIST, JSON.stringify(state.envChecklist));
+          saveReadiness();
 
           renderSidebar();
           updateCompleteButton();
           if (app.syncEnvChecklistUI) app.syncEnvChecklistUI();
+          if (app.syncReadinessUI) app.syncReadinessUI();
           app.renderQuiz(state.activeModuleId);
           updateAchievementsUI();
           app.updateChallengesProgressUI();
@@ -889,16 +948,58 @@
     var listPane = $('glossary-list-pane');
     var cardsPane = $('glossary-cards-pane');
     var cardEl = $('flashcard-card');
+    var filtersEl = $('glossary-filters');
     var cardIdx = 0;
+    var activeGroup = 'all';
+
+    var FILTER_GROUPS = [
+      { id: 'all', label: 'Все', match: null },
+      { id: 'qa', label: 'Основы QA', match: ['Тестирование', 'Best Practices', 'Качество тестов', 'Тестовые данные', 'Структура теста'] },
+      { id: 'web', label: 'Веб и локаторы', match: ['Веб-платформа', 'Локаторы'] },
+      { id: 'cypress', label: 'Cypress', match: ['Архитектура Cypress', 'Команды Cypress', 'Cypress UI', 'Pro QA', 'Запуск тестов', 'Конфигурация', 'Безопасность'] },
+      { id: 'js-ts', label: 'JS / TypeScript', match: ['JavaScript', 'Язык и типизация', 'Архитектура тестов'] },
+      { id: 'api-ci', label: 'API / Сеть / CI', match: ['API и контракты', 'Архитектура и API', 'Сеть', 'DevOps / QA', 'Отчёты и CI'] }
+    ];
 
     function getTerms() {
       return window.COURSE_GLOSSARY || [];
     }
 
+    function matchesGroup(item, groupId) {
+      if (groupId === 'all') return true;
+      var group = FILTER_GROUPS.find(function (g) { return g.id === groupId; });
+      if (!group || !group.match) return true;
+      return group.match.indexOf(item.category || '') !== -1;
+    }
+
+    function renderFilterChips() {
+      if (!filtersEl) return;
+      var terms = getTerms();
+      filtersEl.innerHTML = '';
+      FILTER_GROUPS.forEach(function (g) {
+        var count = terms.filter(function (item) { return matchesGroup(item, g.id); }).length;
+        var chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'glossary-filter-chip' + (activeGroup === g.id ? ' active' : '');
+        chip.setAttribute('data-group', g.id);
+        chip.setAttribute('aria-pressed', activeGroup === g.id ? 'true' : 'false');
+        chip.textContent = g.label + ' (' + count + ')';
+        chip.addEventListener('click', function () {
+          activeGroup = g.id;
+          renderFilterChips();
+          renderGlossary(searchInput.value);
+          listEl.scrollTop = 0;
+        });
+        filtersEl.appendChild(chip);
+      });
+    }
+
     function renderGlossary(filter) {
+      renderFilterChips();
       var terms = getTerms();
       var q = (filter || '').trim().toLowerCase();
       var filtered = terms.filter(function (item) {
+        if (!matchesGroup(item, activeGroup)) return false;
         if (!q) return true;
         return (
           (item.term || '').toLowerCase().indexOf(q) !== -1 ||
@@ -1130,6 +1231,8 @@
   app.STORAGE_FLASHCARDS = STORAGE_FLASHCARDS;
   app.STORAGE_CHALLENGES = STORAGE_CHALLENGES;
   app.STORAGE_ENV_CHECKLIST = STORAGE_ENV_CHECKLIST;
+  app.STORAGE_READINESS = STORAGE_READINESS;
+  app.saveReadiness = saveReadiness;
   app.modules = modules;
   app.quizzes = quizzes;
   app.presets = presets;

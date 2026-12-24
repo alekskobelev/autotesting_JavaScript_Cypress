@@ -503,6 +503,7 @@
       <div id="glossary-list-pane">
         <div class="glossary-search-wrap">
           <input id="glossary-search" class="glossary-search-input" type="search" placeholder="Найти термин (например, DOM, Retry-ability, cy.session)..." autocomplete="off" aria-label="Поиск по словарю">
+          <div id="glossary-filters" class="glossary-filters" role="group" aria-label="Фильтр по категориям"></div>
         </div>
         <div id="glossary-list" class="glossary-list"></div>
       </div>
@@ -555,6 +556,46 @@
         </div>
       </div>
       <div id="achievements-list" class="achievements-grid"></div>
+    </div>
+  </div>
+
+  <!-- Readiness Diagnostic Modal -->
+  <div id="readiness-modal" class="lightbox hidden" role="dialog" aria-modal="true" aria-labelledby="readiness-modal-title">
+    <div class="glossary-dialog readiness-dialog">
+      <div class="glossary-header">
+        <div>
+          <span class="quiz-kicker">Входная диагностика</span>
+          <h2 id="readiness-modal-title">Тест готовности к автотестированию</h2>
+        </div>
+        <div class="glossary-header-actions">
+          <span id="readiness-progress" class="lesson-badge">0 / 12 отвечено</span>
+          <button id="readiness-close" class="icon-btn" type="button" aria-label="Закрыть диагностику">&times;</button>
+        </div>
+      </div>
+
+      <div id="readiness-body" class="readiness-body">
+        <div id="readiness-quiz-pane">
+          <p class="readiness-lead">Ответьте на 12 коротких вопросов по тестированию, DOM/локаторам, JavaScript и окружению. Результат подскажет, с какого модуля выгоднее стартовать.</p>
+          <div id="readiness-questions" class="readiness-questions"></div>
+        </div>
+
+        <div id="readiness-result-pane" class="hidden">
+          <div class="readiness-summary-card">
+            <span class="quiz-kicker">Ваш результат</span>
+            <h3 id="readiness-score-title">0 / 12 (0%)</h3>
+            <div id="readiness-track-label" class="lesson-badge">Старт с нуля</div>
+            <p id="readiness-track-desc" class="readiness-track-desc"></p>
+          </div>
+          <div id="readiness-breakdown" class="readiness-breakdown"></div>
+          <div id="readiness-review" class="readiness-review"></div>
+        </div>
+      </div>
+
+      <div class="readiness-footer">
+        <button id="readiness-submit-btn" class="btn btn-primary btn-sm" type="button">Показать результат</button>
+        <button id="readiness-start-btn" class="btn btn-primary btn-sm hidden" type="button">Начать рекомендованный маршрут</button>
+        <button id="readiness-retry-btn" class="btn btn-ghost btn-sm hidden" type="button">Пройти заново</button>
+      </div>
     </div>
   </div>
 

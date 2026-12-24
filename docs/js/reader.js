@@ -20,6 +20,9 @@
   var highlightCode = app.highlightCode;
   var copyToClipboard = app.copyToClipboard;
   var openAccessibleModal = app.openAccessibleModal;
+  var closeAccessibleModal = app.closeAccessibleModal;
+  var attachModalFocusTrap = app.attachModalFocusTrap;
+  var saveReadiness = app.saveReadiness;
   var unlockAchievement = app.unlockAchievement;
 
   function renderLessonToc(contentEl) {
@@ -85,6 +88,7 @@
     enhanceImages(contentEl);
     enhanceRouteCards(contentEl);
     enhanceEnvChecklist(contentEl);
+    enhanceReadinessCTA(contentEl);
     renderLessonToc(contentEl);
 
     if (highlightTerm) {
@@ -580,6 +584,270 @@
     });
   }
 
+  // ---------- Readiness Diagnostic Test ----------
+  function getReadinessQuestions() {
+    return window.COURSE_READINESS || [];
+  }
+
+  function computeReadinessRecommendation(score, total) {
+    var pct = total > 0 ? Math.round((score / total) * 100) : 0;
+    if (pct >= 75) {
+      return {
+        label: 'Middle Track · Готов к продвинутой практике',
+        desc: 'У вас уверенная база! Можно быстро пробежаться по слабым темам ниже и сразу идти в модули 07 (Pro QA), 08 (TypeScript), 10 (API/отчёты) и 11 (Playwright vs Cypress).',
+        startModule: '07-pro-qa'
+      };
+    }
+    if (pct >= 41) {
+      return {
+        label: 'Junior Start · Базовый уровень',
+        desc: 'Фундамент уже есть — закройте отмеченные темы ниже и переходите к командам Cypress (04), практике (06) и симулятору.',
+        startModule: '04-commands'
+      };
+    }
+    return {
+      label: 'Старт с нуля',
+      desc: 'Начните спокойно по порядку: 01 (Основы JS) → 02 (Теория и DOM) → 03 (Окружение и чек-лист). Всё разложено с нуля.',
+      startModule: '01-js'
+    };
+  }
+
+  function syncReadinessUI() {
+    var questions = getReadinessQuestions();
+    var r = state.readiness || { answers: {}, submitted: false, score: 0, track: '', startModule: '01-js' };
+    var ctaBadge = $('readiness-cta-badge');
+    if (ctaBadge) {
+      ctaBadge.textContent = r.submitted
+        ? 'Пройдено: ' + r.score + ' / ' + questions.length + (r.track ? ' · ' + r.track.split('·')[0].trim() : '')
+        : 'Не пройден';
+    }
+    renderReadiness();
+  }
+
+  function renderReadiness() {
+    var questions = getReadinessQuestions();
+    var progressEl = $('readiness-progress');
+    var quizPane = $('readiness-quiz-pane');
+    var resultPane = $('readiness-result-pane');
+    var qContainer = $('readiness-questions');
+    var submitBtn = $('readiness-submit-btn');
+    var startBtn = $('readiness-start-btn');
+    var retryBtn = $('readiness-retry-btn');
+    if (!qContainer || !quizPane || !resultPane) return;
+
+    var r = state.readiness || { answers: {}, submitted: false, score: 0, track: '', startModule: '01-js' };
+    var answeredCount = Object.keys(r.answers || {}).filter(function (k) {
+      return typeof r.answers[k] === 'number';
+    }).length;
+    if (progressEl) {
+      progressEl.textContent = r.submitted
+        ? 'Готово: ' + r.score + ' / ' + questions.length
+        : answeredCount + ' / ' + questions.length + ' отвечено';
+    }
+
+    if (!r.submitted) {
+      quizPane.classList.remove('hidden');
+      resultPane.classList.add('hidden');
+      submitBtn.classList.remove('hidden');
+      startBtn.classList.add('hidden');
+      retryBtn.classList.add('hidden');
+      qContainer.innerHTML = '';
+
+      questions.forEach(function (q, qIdx) {
+        var card = document.createElement('div');
+        card.className = 'readiness-q-card';
+
+        var meta = document.createElement('div');
+        meta.className = 'readiness-q-meta';
+        meta.innerHTML = '<span class="lesson-badge">' + escapeHtml(q.pillarLabel || q.pillar) + '</span>';
+        card.appendChild(meta);
+
+        var title = document.createElement('div');
+        title.className = 'quiz-q';
+        title.textContent = (qIdx + 1) + '. ' + q.question;
+        card.appendChild(title);
+
+        var opts = document.createElement('div');
+        opts.className = 'quiz-options';
+        var chosen = r.answers[qIdx];
+
+        q.options.forEach(function (optText, optIdx) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'quiz-option exam-option' + (chosen === optIdx ? ' selected' : '');
+          btn.textContent = optText;
+          btn.addEventListener('click', function () {
+            r.answers[qIdx] = optIdx;
+            saveReadiness();
+            renderReadiness();
+          });
+          opts.appendChild(btn);
+        });
+        card.appendChild(opts);
+        qContainer.appendChild(card);
+      });
+      return;
+    }
+
+    quizPane.classList.add('hidden');
+    resultPane.classList.remove('hidden');
+    submitBtn.classList.add('hidden');
+    startBtn.classList.remove('hidden');
+    retryBtn.classList.remove('hidden');
+
+    var total = questions.length;
+    var score = 0;
+    var byPillar = {};
+    var pillarOrder = [];
+    var wrongItems = [];
+
+    questions.forEach(function (q, qIdx) {
+      if (!byPillar[q.pillar]) {
+        byPillar[q.pillar] = {
+          label: q.pillarLabel || q.pillar,
+          module: q.recommendedModule || '01-js',
+          correct: 0,
+          total: 0
+        };
+        pillarOrder.push(q.pillar);
+      }
+      byPillar[q.pillar].total += 1;
+      if (r.answers[qIdx] === q.correctIndex) {
+        score += 1;
+        byPillar[q.pillar].correct += 1;
+      } else {
+        wrongItems.push({ num: qIdx + 1, q: q });
+      }
+    });
+
+    var pct = total > 0 ? Math.round((score / total) * 100) : 0;
+    var rec = computeReadinessRecommendation(score, total);
+    r.score = score;
+    r.track = rec.label;
+    r.startModule = rec.startModule;
+
+    $('readiness-score-title').textContent = score + ' / ' + total + ' (' + pct + '%)';
+    $('readiness-track-label').textContent = rec.label;
+    $('readiness-track-desc').textContent = rec.desc;
+
+    var breakdownEl = $('readiness-breakdown');
+    breakdownEl.innerHTML = '';
+    var modal = $('readiness-modal');
+
+    pillarOrder.forEach(function (key) {
+      var item = byPillar[key];
+      var isWeak = item.correct < item.total;
+      var fillPct = item.total > 0 ? Math.round((item.correct / item.total) * 100) : 0;
+
+      var row = document.createElement('div');
+      row.className = 'readiness-pillar-row ' + (isWeak ? 'weak' : 'strong');
+
+      var top = document.createElement('div');
+      top.className = 'readiness-pillar-top';
+
+      var labelSpan = document.createElement('span');
+      labelSpan.innerHTML = '<strong>' + escapeHtml(item.label) + '</strong> · ' + item.correct + ' / ' + item.total;
+      top.appendChild(labelSpan);
+
+      if (isWeak) {
+        var jump = document.createElement('button');
+        jump.type = 'button';
+        jump.className = 'setup-jump-link';
+        jump.textContent = 'Открыть модуль ' + item.module.slice(0, 2) + ' →';
+        jump.addEventListener('click', function () {
+          closeAccessibleModal(modal);
+          switchMode('reader');
+          selectModule(item.module);
+        });
+        top.appendChild(jump);
+      }
+      row.appendChild(top);
+
+      var track = document.createElement('div');
+      track.className = 'readiness-bar-track';
+      var fill = document.createElement('div');
+      fill.className = 'readiness-bar-fill';
+      fill.style.width = fillPct + '%';
+      track.appendChild(fill);
+      row.appendChild(track);
+      breakdownEl.appendChild(row);
+    });
+
+    var reviewEl = $('readiness-review');
+    reviewEl.innerHTML = '';
+    wrongItems.forEach(function (entry) {
+      var exp = document.createElement('div');
+      exp.className = 'quiz-explanation';
+      exp.textContent = 'Вопрос ' + entry.num + ': ' + (entry.q.explanation || '');
+      reviewEl.appendChild(exp);
+    });
+  }
+
+  function enhanceReadinessCTA(container) {
+    var openBtn = container.querySelector('#open-readiness-btn');
+    var modal = $('readiness-modal');
+    if (openBtn && modal) {
+      openBtn.addEventListener('click', function () {
+        renderReadiness();
+        openAccessibleModal(modal, $('readiness-close'));
+      });
+    }
+    syncReadinessUI();
+  }
+
+  function initReadiness() {
+    var modal = $('readiness-modal');
+    if (!modal) return;
+    attachModalFocusTrap(modal);
+
+    $('readiness-close').addEventListener('click', function () {
+      closeAccessibleModal(modal);
+    });
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal) closeAccessibleModal(modal);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+        closeAccessibleModal(modal);
+      }
+    });
+
+    $('readiness-submit-btn').addEventListener('click', function () {
+      var questions = getReadinessQuestions();
+      var r = state.readiness;
+      var score = 0;
+      questions.forEach(function (q, idx) {
+        if (r.answers[idx] === q.correctIndex) score += 1;
+      });
+      var rec = computeReadinessRecommendation(score, questions.length);
+      r.submitted = true;
+      r.score = score;
+      r.track = rec.label;
+      r.startModule = rec.startModule;
+      saveReadiness();
+      syncReadinessUI();
+      var bodyEl = $('readiness-body');
+      if (bodyEl) bodyEl.scrollTop = 0;
+    });
+
+    $('readiness-retry-btn').addEventListener('click', function () {
+      state.readiness = { answers: {}, submitted: false, score: 0, track: '', startModule: '01-js' };
+      saveReadiness();
+      syncReadinessUI();
+      var bodyEl = $('readiness-body');
+      if (bodyEl) bodyEl.scrollTop = 0;
+    });
+
+    $('readiness-start-btn').addEventListener('click', function () {
+      var target = (state.readiness && state.readiness.startModule) || '01-js';
+      closeAccessibleModal(modal);
+      switchMode('reader');
+      selectModule(target);
+    });
+
+    syncReadinessUI();
+  }
+
 
   app.renderLessonToc = renderLessonToc;
   app.selectModule = selectModule;
@@ -590,5 +858,7 @@
   app.updateQuizScore = updateQuizScore;
   app.renderExam = renderExam;
   app.initExam = initExam;
+  app.initReadiness = initReadiness;
+  app.syncReadinessUI = syncReadinessUI;
   app.syncEnvChecklistUI = syncEnvChecklistUI;
 })();

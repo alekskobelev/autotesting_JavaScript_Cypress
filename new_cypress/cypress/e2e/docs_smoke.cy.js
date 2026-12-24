@@ -69,6 +69,27 @@ describe('Smoke-проверка интерактивного учебника d
       });
     });
 
+    // Входной тест готовности: открытие, блокировка скролла, 12 вопросов, собственный скролл и результат
+    cy.get('#readiness-cta-badge').should('contain', 'Не пройден');
+    cy.get('#open-readiness-btn').click();
+    cy.get('body').should('have.class', 'modal-open');
+    cy.get('#readiness-questions .readiness-q-card').should('have.length', 12);
+    cy.get('#readiness-body').should('have.css', 'overflow-y', 'auto').then(($b) => {
+      expect($b[0].scrollHeight).to.be.greaterThan($b[0].clientHeight);
+      $b[0].scrollTop = 200;
+      expect($b[0].scrollTop).to.be.greaterThan(0);
+    });
+    for (let i = 0; i < 12; i++) {
+      cy.get('#readiness-questions .readiness-q-card').eq(i).find('.quiz-option').eq(1).click();
+    }
+    cy.get('#readiness-progress').should('contain', '12 / 12 отвечено');
+    cy.get('#readiness-submit-btn').click();
+    cy.get('#readiness-result-pane').should('be.visible');
+    cy.get('#readiness-breakdown .readiness-pillar-row').should('have.length', 4);
+    cy.get('#readiness-close').click();
+    cy.get('body').should('not.have.class', 'modal-open');
+    cy.get('#readiness-cta-badge').should('contain', 'Пройдено:');
+
     // Базовые элементы курса и контролы экспорта/импорта прогресса
     cy.get('#module-list button').should('have.length', 12);
     cy.get('#progress-text').should('contain', '0 / 12');
@@ -268,10 +289,15 @@ describe('Smoke-проверка интерактивного учебника d
     cy.get('#toast-container .toast').should('be.visible');
     cy.get('#sim-challenges-progress').should('contain', '3 / 16');
 
-    // Словарь терминов: блокировка прокрутки фона, собственный скролл списка, вёрстка на узком экране и 60 терминов
+    // Словарь терминов: блокировка прокрутки фона, собственный скролл списка, вёрстка на узком экране, фильтр и 68 терминов
     cy.get('#glossary-btn').click();
     cy.get('body').should('have.class', 'modal-open');
-    cy.get('#glossary-list .glossary-card').should('have.length', 60);
+    cy.get('#glossary-list .glossary-card').should('have.length', 68);
+    cy.get('#glossary-filters .glossary-filter-chip').should('have.length', 6);
+    cy.get('#glossary-filters .glossary-filter-chip[data-group="js-ts"]').click();
+    cy.get('#glossary-list .glossary-card').should('have.length.greaterThan', 0).and('have.length.lessThan', 68);
+    cy.get('#glossary-filters .glossary-filter-chip[data-group="all"]').click();
+    cy.get('#glossary-list .glossary-card').should('have.length', 68);
     cy.get('#glossary-list').should('have.css', 'overflow-y', 'auto').then(($list) => {
       expect($list[0].scrollHeight).to.be.greaterThan($list[0].clientHeight);
       $list[0].scrollTop = 250;
@@ -320,6 +346,8 @@ describe('Smoke-проверка интерактивного учебника d
     cy.get('#exam-score-title').should('contain', '0 / 22');
     cy.get('#module-list .module-num').contains('03').closest('button').click();
     cy.get('#env-checklist-progress').should('contain', '0 / 10');
+    cy.get('#brand-home-link').click();
+    cy.get('#readiness-cta-badge').should('contain', 'Не пройден');
 
     cy.wrap(pageErrors).should('have.length', 0);
   });
