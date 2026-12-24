@@ -10,7 +10,9 @@
     "cy:run:practice": "cypress run --spec cypress/e2e/practice_real_world.cy.js",
     "cy:run:ts": "cypress run --spec cypress/e2e/ts_example.cy.ts",
     "cy:run:docs": "cypress run --spec cypress/e2e/docs_smoke.cy.js",
-    "lint:static": "node --check cypress.config.js && node --check ../docs/js/core.js && node --check ../docs/js/reader.js && node --check ../docs/js/sandbox.js && node --check ../docs/js/simulator.js && node --check ../docs/data_part1.js && node --check ../docs/data_part2.js",
+    "cy:run:examples": "cypress run --spec \"cypress/e2e/examples/*.cy.js\"",
+    "portal": "node scripts/portal-server.js",
+    "lint:static": "node --check cypress.config.js && node --check scripts/portal-server.js && node --check ../docs/js/core.js && node --check ../docs/js/reader.js && node --check ../docs/js/sandbox.js && node --check ../docs/js/simulator.js && node --check ../docs/data_part1.js && node --check ../docs/data_part2.js",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

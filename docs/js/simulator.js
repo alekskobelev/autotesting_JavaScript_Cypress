@@ -1504,6 +1504,114 @@
   app.initSimulator = initSimulator;
 
   // ---------- Bootstrap ----------
+  // ---------- Real Cypress Local Runner Bridge ----------
+  function initRealCypressRunner() {
+    var panel = $('real-cypress-panel');
+    var statusEl = $('real-cy-status');
+    var hintEl = $('real-cy-hint');
+    var specEl = $('real-cy-spec');
+    var runBtn = $('real-cy-run-btn');
+    var openBtn = $('real-cy-open-btn');
+    var outputEl = $('real-cy-output');
+    if (!panel || !statusEl || !runBtn || !openBtn || !specEl || !outputEl) return;
+
+    var isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+    if (!isHttp || typeof window.fetch !== 'function') {
+      return;
+    }
+
+    var isLocalHost = window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost';
+    if (!isLocalHost) {
+      return;
+    }
+
+    window.fetch('/api/health', { cache: 'no-store' })
+      .then(function (resp) {
+        if (!resp.ok) throw new Error('offline');
+        return resp.json();
+      })
+      .then(function (data) {
+        if (!data || !data.ok || data.mode !== 'local-runner') return;
+        statusEl.textContent = 'Подключён локальный Cypress';
+        statusEl.classList.add('connected');
+        if (hintEl) {
+          hintEl.textContent = 'Выберите реальный автотест и запустите его в локальном Cypress — вывод терминала появится ниже.';
+        }
+        runBtn.disabled = false;
+        openBtn.disabled = false;
+
+        openBtn.addEventListener('click', function () {
+          openBtn.disabled = true;
+          window.fetch('/api/open', { method: 'POST' })
+            .then(function (r) { return r.json(); })
+            .then(function (res) {
+              if (app.showToast) app.showToast(res.message || 'Открывается Cypress UI...');
+            })
+            .catch(function () {
+              if (app.showToast) app.showToast('Не удалось открыть Cypress UI.');
+            })
+            .finally(function () {
+              openBtn.disabled = false;
+            });
+        });
+
+        runBtn.addEventListener('click', function () {
+          var target = specEl.value;
+          runBtn.disabled = true;
+          outputEl.classList.remove('hidden');
+          outputEl.textContent = 'Запуск реального Cypress...\n';
+          statusEl.textContent = 'Выполняется...';
+
+          window.fetch('/api/run', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ target: target })
+          })
+            .then(function (resp) {
+              if (!resp.ok) {
+                return resp.json().then(function (e) {
+                  throw new Error(e.error || ('HTTP ' + resp.status));
+                });
+              }
+              if (!resp.body || !resp.body.getReader) {
+                return resp.text().then(function (txt) {
+                  outputEl.textContent = txt;
+                });
+              }
+              var reader = resp.body.getReader();
+              var decoder = new TextDecoder('utf-8');
+              var fullText = '';
+
+              function pump() {
+                return reader.read().then(function (chunk) {
+                  if (chunk.done) return fullText;
+                  fullText += decoder.decode(chunk.value, { stream: true });
+                  outputEl.textContent = fullText;
+                  outputEl.scrollTop = outputEl.scrollHeight;
+                  return pump();
+                });
+              }
+              return pump();
+            })
+            .then(function () {
+              statusEl.textContent = 'Подключён локальный Cypress';
+              statusEl.classList.add('connected');
+            })
+            .catch(function (err) {
+              outputEl.textContent += '\n[Ошибка] ' + err.message + '\n';
+              statusEl.textContent = 'Ошибка запуска';
+              statusEl.classList.remove('connected');
+            })
+            .finally(function () {
+              runBtn.disabled = false;
+            });
+        });
+      })
+      .catch(function () {
+        // Stay cleanly in offline mode when served without portal-server.js
+      });
+  }
+
   function init() {
     app.initTheme();
     app.initModeTabs();
@@ -1518,6 +1626,7 @@
     initSimulator();
     app.initExam();
     if (app.initReadiness) app.initReadiness();
+    initRealCypressRunner();
 
     if (!modules.length) {
       $('reader-empty').classList.remove('hidden');

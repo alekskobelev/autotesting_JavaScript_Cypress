@@ -2493,6 +2493,65 @@ body.modal-open .scroll-top-btn {
   border-radius: 4px;
 }
 
+/* Real Cypress Local Runner Panel */
+.real-cy-panel {
+  margin-top: 20px;
+  padding: 16px 18px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.real-cy-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.real-cy-header h2 {
+  margin: 2px 0 0;
+  font-size: 18px;
+}
+
+.real-cy-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.real-cy-select {
+  flex: 1;
+  min-width: 240px;
+}
+
+.real-cy-output {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  max-height: 300px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+#real-cy-status.connected {
+  background: var(--success-bg);
+  color: var(--success);
+  border: 1px solid var(--success);
+}
+
 .chip-count {
   display: inline-flex;
   align-items: center;

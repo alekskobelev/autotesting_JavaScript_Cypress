@@ -416,6 +416,33 @@
               </div>
             </div>
           </div>
+
+          <!-- Real Cypress Local Runner Bridge -->
+          <div id="real-cypress-panel" class="real-cy-panel">
+            <div class="real-cy-header">
+              <div>
+                <span class="quiz-kicker">Реальный запуск</span>
+                <h2>Настоящий Cypress (локальный мост)</h2>
+              </div>
+              <span id="real-cy-status" class="lesson-badge">Офлайн-режим</span>
+            </div>
+            <p id="real-cy-hint" class="preset-description">Чтобы запускать настоящий Cypress прямо из браузера, выполните <code>cd new_cypress &amp;&amp; npm run portal</code> и откройте <code>http://127.0.0.1:4173</code>.</p>
+            <div class="real-cy-controls">
+              <select id="real-cy-spec" class="select-input real-cy-select" aria-label="Выберите тест Cypress">
+                <option value="docs">Smoke-тест портала (docs_smoke.cy.js)</option>
+                <option value="examples">10 учебных примеров (examples/*.cy.js)</option>
+                <option value="tutorial">Учебный тест (tutorial_basics.cy.js)</option>
+                <option value="practice">Практика (practice_real_world.cy.js)</option>
+                <option value="ts">TypeScript (ts_example.cy.ts)</option>
+                <option value="login">Локаторы login.qa.studio (lesson_locators.cy.js)</option>
+                <option value="data">Данные login.qa.studio (lesson_data.cy.js)</option>
+                <option value="poke">E2E pokemonbattle.ru (poke.cy.js)</option>
+              </select>
+              <button id="real-cy-run-btn" class="btn btn-primary btn-sm" type="button" disabled>&#9654; Запустить настоящий Cypress</button>
+              <button id="real-cy-open-btn" class="btn btn-secondary btn-sm" type="button" disabled>Открыть Cypress UI</button>
+            </div>
+            <pre id="real-cy-output" class="real-cy-output hidden" aria-live="polite"></pre>
+          </div>
         </section>
 
         <!-- View 4: Final Exam & Certificate -->
