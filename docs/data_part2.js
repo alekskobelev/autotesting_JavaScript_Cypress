@@ -165,6 +165,45 @@ screenshotsFolder: "cypress/screenshots" // Папка для скриншото
 
 <p>Для отчётности и CI/CD используется консольный прогон <code>cypress run</code>:</p>
 <img src="assets/screenshots/Cypress_cli.jpg" alt="Вывод Cypress в терминале при запуске cypress run" class="guide-img">
+
+<h2>8. Чек-лист настройки локального окружения</h2>
+<p>Интерактивный симулятор учит основам, но настоящую специфику автоматизации (терминал, пути, переменные окружения, прокси и логи) можно освоить только на локально настроенном проекте. Отмечайте шаги по мере выполнения — прогресс сохраняется в браузере:</p>
+<div class="env-checklist-card" data-env-checklist>
+  <div class="env-check-header">
+    <strong>Мой локальный стенд</strong>
+    <div class="env-check-actions">
+      <span id="env-checklist-progress" class="lesson-badge">0 / 10 готово</span>
+      <button id="env-checklist-reset" class="btn btn-ghost btn-sm" type="button">Сбросить</button>
+    </div>
+  </div>
+  <div class="env-checklist-items">
+    <label class="env-check-item"><input type="checkbox" data-env-step="git-clone"><span>Установлен <strong>Git</strong> и репозиторий склонирован локально</span></label>
+    <label class="env-check-item"><input type="checkbox" data-env-step="vscode"><span>Установлена IDE (VS Code / аналог) и открыта папка <code>autotesting_JavaScript_Cypress</code></span></label>
+    <label class="env-check-item"><input type="checkbox" data-env-step="node-fnm"><span>Установлен Node.js <code>v24.23.0</code> (из <code>new_cypress/.node-version</code> через <code>fnm</code> или установщик)</span></label>
+    <label class="env-check-item"><input type="checkbox" data-env-step="cd-new-cypress"><span>В терминале выполнен переход <code>cd new_cypress</code> (там лежит <code>package.json</code>)</span></label>
+    <label class="env-check-item"><input type="checkbox" data-env-step="npm-ci"><span>Выполнен <code>npm ci</code> (или <code>npm install</code>) и <code>npx cypress verify</code></span></label>
+    <label class="env-check-item"><input type="checkbox" data-env-step="unset-electron"><span>На Windows сброшена переменная <code>Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue</code></span></label>
+    <label class="env-check-item"><input type="checkbox" data-env-step="env-json"><span>Создан локальный <code>new_cypress/cypress.env.json</code> (в <code>.gitignore</code>) с <code>USER_LOGIN</code> и <code>USER_PASSWORD</code></span></label>
+    <label class="env-check-item"><input type="checkbox" data-env-step="cy-open"><span>Запущен Cypress UI через <code>npm run cy:open</code> и открыт Time Travel + Selector Playground</span></label>
+    <label class="env-check-item"><input type="checkbox" data-env-step="green-runs"><span>Успешно пройдены локальные проверки: <code>lint:static</code>, <code>typecheck</code>, <code>cy:run:docs</code>, <code>cy:run:tutorial</code> и <code>cy:run:ts</code></span></label>
+    <label class="env-check-item"><input type="checkbox" data-env-step="ci-check"><span>Проверен запуск workflow <code>.github/workflows/cypress.yml</code> во вкладке Actions на GitHub</span></label>
+  </div>
+</div>
+
+<h2>9. Живые грабли установки (из опыта этого проекта)</h2>
+<table>
+  <thead>
+    <tr><th>Ошибка / симптом</th><th>Причина</th><th>Как исправить</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>ENOENT: Could not read package.json</code></td><td>Команда запущена из корня репозитория, а не из <code>new_cypress</code></td><td>Выполните <code>cd new_cypress</code> перед <code>npm run ...</code></td></tr>
+    <tr><td><code>bad option: --smoke-test</code> при запуске Cypress</td><td>Терминал Electron-IDE пробросил <code>ELECTRON_RUN_AS_NODE=1</code></td><td>Выполните <code>Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue</code></td></tr>
+    <tr><td>HTTP <code>499</code> на стилях/скриптах в Chrome</td><td>Локальный антивирус/прокси (например, Kaspersky HTTPS-инспекция) обрывает запросы Chrome</td><td>Запускайте локально в <strong>Electron</strong> (в CI на <code>ubuntu-latest</code> Chrome работает чисто)</td></tr>
+    <tr><td><code>No version of Cypress is installed</code></td><td>Бинарник Cypress не скачан в локальный кэш</td><td>Выполните <code>npx cypress install</code> и проверьте через <code>npx cypress verify</code></td></tr>
+    <tr><td><code>502 Bad Gateway</code> на <code>pokemonbattle.ru</code></td><td>Временная недоступность внешнего учебного сервера</td><td>Повторите прогон позже или отрабатывайте сценарии на <code>cy.intercept()</code> / мини-браузере</td></tr>
+    <tr><td>Логин/пароль попали в <code>default_data.json</code> или git</td><td>Хранение секретов в отслеживаемых файлах</td><td>Храните реальные учётные данные только в gitignored <code>cypress.env.json</code> и читайте через <code>cy.env([...])</code></td></tr>
+  </tbody>
+</table>
 `
     },
     {

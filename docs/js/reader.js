@@ -7,6 +7,7 @@
   var modules = app.modules;
   var quizzes = app.quizzes;
   var STORAGE_ACTIVE_MODULE = app.STORAGE_ACTIVE_MODULE;
+  var STORAGE_ENV_CHECKLIST = app.STORAGE_ENV_CHECKLIST;
   var safeStorageSet = app.safeStorageSet;
   var saveQuizAnswers = app.saveQuizAnswers;
   var escapeHtml = app.escapeHtml;
@@ -83,6 +84,7 @@
     enhanceCodeBlocks(contentEl);
     enhanceImages(contentEl);
     enhanceRouteCards(contentEl);
+    enhanceEnvChecklist(contentEl);
     renderLessonToc(contentEl);
 
     if (highlightTerm) {
@@ -112,12 +114,76 @@
 
 
   function enhanceRouteCards(container) {
-    container.querySelectorAll('.route-card[data-route-module]').forEach(function (card) {
+    container.querySelectorAll('[data-route-module]').forEach(function (card) {
       card.addEventListener('click', function () {
         var targetMod = card.getAttribute('data-route-module');
         if (targetMod) selectModule(targetMod);
       });
     });
+  }
+
+  function syncCertTrackBadge() {
+    var localCheck = $('cert-local-done');
+    var trackBadge = $('cert-track-badge');
+    if (!trackBadge) return;
+    var hasAllEnv = Array.isArray(state.envChecklist) && state.envChecklist.length >= 10;
+    var isLocalDone = (localCheck && localCheck.checked) || hasAllEnv;
+    if (localCheck && hasAllEnv) localCheck.checked = true;
+    trackBadge.textContent = isLocalDone
+      ? 'Трек: Теория + симулятор + локальная практика'
+      : 'Трек: Теория + симулятор';
+  }
+
+  function syncEnvChecklistUI() {
+    var card = document.querySelector('[data-env-checklist]');
+    if (!card) {
+      syncCertTrackBadge();
+      return;
+    }
+    var boxes = card.querySelectorAll('input[type="checkbox"][data-env-step]');
+    var done = 0;
+    var list = state.envChecklist || [];
+    boxes.forEach(function (box) {
+      var stepId = box.getAttribute('data-env-step');
+      var checked = list.indexOf(stepId) !== -1;
+      box.checked = checked;
+      if (checked) done += 1;
+      var item = box.closest('.env-check-item');
+      if (item) item.classList.toggle('checked', checked);
+    });
+    var progressEl = $('env-checklist-progress');
+    if (progressEl) {
+      progressEl.textContent = done + ' / ' + boxes.length + ' готово';
+    }
+    syncCertTrackBadge();
+  }
+
+  function enhanceEnvChecklist(container) {
+    var card = container.querySelector('[data-env-checklist]');
+    if (!card) return;
+    var boxes = card.querySelectorAll('input[type="checkbox"][data-env-step]');
+    boxes.forEach(function (box) {
+      box.addEventListener('change', function () {
+        var stepId = box.getAttribute('data-env-step');
+        if (!stepId) return;
+        var idx = state.envChecklist.indexOf(stepId);
+        if (box.checked && idx === -1) state.envChecklist.push(stepId);
+        else if (!box.checked && idx !== -1) state.envChecklist.splice(idx, 1);
+        safeStorageSet(STORAGE_ENV_CHECKLIST, JSON.stringify(state.envChecklist));
+        syncEnvChecklistUI();
+      });
+    });
+    var resetBtn = $('env-checklist-reset');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function () {
+        state.envChecklist = [];
+        safeStorageSet(STORAGE_ENV_CHECKLIST, '[]');
+        var localCheck = $('cert-local-done');
+        if (localCheck) localCheck.checked = false;
+        syncEnvChecklistUI();
+      });
+    }
+    syncEnvChecklistUI();
   }
 
   // ---------- Code Block Enhancement (Copy + Lightweight Highlighting) ----------
@@ -474,6 +540,7 @@
       certCard.classList.remove('hidden');
       $('cert-score').textContent = pct + '% (' + correctTotal + ' из ' + questions.length + ')';
       $('cert-date').textContent = new Date().toLocaleDateString('ru-RU');
+      syncCertTrackBadge();
     } else {
       certCard.classList.add('hidden');
     }
@@ -503,6 +570,11 @@
       $('cert-recipient-name').textContent = val || 'Студент QA';
     });
 
+    var certLocal = $('cert-local-done');
+    if (certLocal) {
+      certLocal.addEventListener('change', syncCertTrackBadge);
+    }
+
     $('cert-print-btn').addEventListener('click', function () {
       window.print();
     });
@@ -518,4 +590,5 @@
   app.updateQuizScore = updateQuizScore;
   app.renderExam = renderExam;
   app.initExam = initExam;
+  app.syncEnvChecklistUI = syncEnvChecklistUI;
 })();

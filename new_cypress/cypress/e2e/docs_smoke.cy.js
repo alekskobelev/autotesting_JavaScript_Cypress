@@ -76,6 +76,20 @@ describe('Smoke-проверка интерактивного учебника d
     cy.get('.route-card[data-route-module="06-practice"]').click();
     cy.get('#lesson-number').should('contain', '06');
     cy.get('#module-list .module-num').contains('00').closest('button').click();
+
+    // Переход к чек-листу локального окружения в модуле 03
+    cy.get('.setup-jump-link[data-route-module="03-setup-ui"]').click();
+    cy.get('#lesson-number').should('contain', '03');
+    cy.get('[data-env-checklist] input[type="checkbox"]').should('have.length', 10);
+    cy.get('#env-checklist-progress').should('contain', '0 / 10');
+    cy.get('[data-env-step="node-fnm"]').check({ force: true });
+    cy.get('#env-checklist-progress').should('contain', '1 / 10');
+    cy.get('#lesson-content').should('contain', 'Живые грабли установки');
+    cy.get('#module-list .module-num').contains('00').closest('button').click();
+    cy.get('#module-list .module-num').contains('03').closest('button').click();
+    cy.get('#env-checklist-progress').should('contain', '1 / 10');
+    cy.get('#module-list .module-num').contains('00').closest('button').click();
+
     cy.get('#reading-progress-bar').should('exist');
     cy.get('#lesson-toc a').should('have.length.greaterThan', 0);
     cy.get('#export-progress-btn').should('exist');
@@ -276,12 +290,15 @@ describe('Smoke-проверка интерактивного учебника d
     cy.get('#exam-reset-btn').click();
     cy.get('#exam-results-panel').should('have.class', 'hidden');
     cy.get('#exam-score-title').should('contain', '0 / 22');
+    cy.get('#cert-track-badge').should('contain', 'Трек: Теория + симулятор');
 
     // Сброс прогресса возвращает счётчики к нулю
     cy.get('#reset-progress-btn').click();
     cy.get('#progress-text').should('contain', '0 / 12');
     cy.get('#sim-challenges-progress').should('contain', '0 / 16');
     cy.get('#exam-score-title').should('contain', '0 / 22');
+    cy.get('#module-list .module-num').contains('03').closest('button').click();
+    cy.get('#env-checklist-progress').should('contain', '0 / 10');
 
     cy.wrap(pageErrors).should('have.length', 0);
   });

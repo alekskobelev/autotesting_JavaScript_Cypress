@@ -10,6 +10,7 @@
   var STORAGE_ACHIEVEMENTS = 'cypress_qa_kit_achievements';
   var STORAGE_FLASHCARDS = 'cypress_qa_kit_flashcards';
   var STORAGE_CHALLENGES = 'cypress_qa_kit_challenges';
+  var STORAGE_ENV_CHECKLIST = 'cypress_qa_kit_env_checklist';
 
   var modules = (window.COURSE_MODULES || []).slice().sort(function (a, b) {
     return String(a.number).localeCompare(String(b.number));
@@ -25,6 +26,7 @@
     achievements: loadArrayStorage(STORAGE_ACHIEVEMENTS),
     flashcards: loadArrayStorage(STORAGE_FLASHCARDS),
     challenges: loadArrayStorage(STORAGE_CHALLENGES),
+    envChecklist: loadArrayStorage(STORAGE_ENV_CHECKLIST),
     examAnswers: {},
     examSubmitted: false,
     searchQuery: ''
@@ -224,6 +226,7 @@
       state.achievements = [];
       state.flashcards = [];
       state.challenges = [];
+      state.envChecklist = [];
       state.examAnswers = {};
       state.examSubmitted = false;
       saveCompleted();
@@ -231,8 +234,10 @@
       safeStorageSet(STORAGE_ACHIEVEMENTS, '[]');
       safeStorageSet(STORAGE_FLASHCARDS, '[]');
       safeStorageSet(STORAGE_CHALLENGES, '[]');
+      safeStorageSet(STORAGE_ENV_CHECKLIST, '[]');
       renderSidebar();
       updateCompleteButton();
+      if (app.syncEnvChecklistUI) app.syncEnvChecklistUI();
       app.renderQuiz(state.activeModuleId);
       updateAchievementsUI();
       app.updateChallengesProgressUI();
@@ -280,7 +285,8 @@
           quizAnswers: state.quizAnswers,
           achievements: state.achievements.slice(),
           flashcards: state.flashcards.slice(),
-          challenges: state.challenges.slice()
+          challenges: state.challenges.slice(),
+          envChecklist: state.envChecklist.slice()
         };
         var json = JSON.stringify(payload, null, 2);
         var blob = new Blob([json], { type: 'application/json' });
@@ -350,6 +356,10 @@
             state.challenges = sanitizeStringArray(data.challenges);
             hasValidField = true;
           }
+          if (Array.isArray(data.envChecklist)) {
+            state.envChecklist = sanitizeStringArray(data.envChecklist);
+            hasValidField = true;
+          }
 
           if (!hasValidField) {
             showToast('Ошибка: в файле не найдены поля прогресса.');
@@ -361,9 +371,11 @@
           safeStorageSet(STORAGE_ACHIEVEMENTS, JSON.stringify(state.achievements));
           safeStorageSet(STORAGE_FLASHCARDS, JSON.stringify(state.flashcards));
           safeStorageSet(STORAGE_CHALLENGES, JSON.stringify(state.challenges));
+          safeStorageSet(STORAGE_ENV_CHECKLIST, JSON.stringify(state.envChecklist));
 
           renderSidebar();
           updateCompleteButton();
+          if (app.syncEnvChecklistUI) app.syncEnvChecklistUI();
           app.renderQuiz(state.activeModuleId);
           updateAchievementsUI();
           app.updateChallengesProgressUI();
@@ -1026,6 +1038,7 @@
   app.STORAGE_ACHIEVEMENTS = STORAGE_ACHIEVEMENTS;
   app.STORAGE_FLASHCARDS = STORAGE_FLASHCARDS;
   app.STORAGE_CHALLENGES = STORAGE_CHALLENGES;
+  app.STORAGE_ENV_CHECKLIST = STORAGE_ENV_CHECKLIST;
   app.modules = modules;
   app.quizzes = quizzes;
   app.presets = presets;

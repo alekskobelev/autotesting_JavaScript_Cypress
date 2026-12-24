@@ -42,6 +42,9 @@ window.COURSE_MODULES.push(
     <span>API, JSON Schema, <code>cy.task()</code>, отчёты и Playwright vs Cypress.</span>
   </button>
 </div>
+<div class="callout info">
+  <strong>Важно про практику:</strong> симулятор помогает понять механику, но специфику работы QA можно прочувствовать только на своём компьютере. Пройдите <button type="button" class="setup-jump-link" data-route-module="03-setup-ui">интерактивный чек-лист настройки локального окружения →</button> (модуль 03).
+</div>
 <p>Этот интерактивный учебник построен на реальных файлах этого репозитория. Вы пройдёте путь от базовых конструкций JavaScript и устройства веб-страницы до разбора рабочих тестов для <code>https://login.qa.studio</code> и <code>https://pokemonbattle.ru</code>, Page Object, TypeScript, CI/CD, Best Practices, API-контрактов/отчётов и сравнения Playwright vs Cypress, выполните 8 практических заданий в проекте, 18 JS-примеров и 16 интерактивных <code>cy.*</code>-заданий в симуляторе.</p>
 
 <div class="callout tip">

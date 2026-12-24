@@ -443,10 +443,15 @@
           <div id="certificate-card" class="certificate-card hidden">
             <div class="cert-controls no-print">
               <input id="cert-name-input" class="cert-name-input" type="text" placeholder="Ваше имя и фамилия" aria-label="Ваше имя и фамилия">
+              <label class="cert-local-label">
+                <input id="cert-local-done" type="checkbox">
+                <span>Окружение настроено и тесты запущены локально</span>
+              </label>
               <button id="cert-print-btn" class="btn btn-primary btn-sm" type="button">Распечатать / Сохранить PDF</button>
             </div>
             <div class="cert-frame">
               <div class="cert-badge">CYPRESS QA KIT · CERTIFICATE</div>
+              <div id="cert-track-badge" class="cert-track-badge">Трек: Теория + симулятор</div>
               <h2 class="cert-heading">Сертификат об окончании курса</h2>
               <p class="cert-lead">Настоящим подтверждается, что</p>
               <div id="cert-recipient-name" class="cert-recipient">Студент QA</div>
