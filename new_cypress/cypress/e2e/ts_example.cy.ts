@@ -14,10 +14,10 @@ function submitLogin(credentials: UserCredentials): void {
     cy.get(main_page.login_button).click();
 }
 
-describe("TypeScript: проверка авторизации на login.qa.studio", () => {
+describe("TypeScript: проверка авторизации на login.qa.skb", () => {
     const validUser: UserCredentials = {
-        email: "german@dolnikov.ru",
-        password: "iLoveqastudio1",
+        email: "student@qa.skb",
+        password: "SkbPass2026!",
     };
 
     beforeEach(() => {

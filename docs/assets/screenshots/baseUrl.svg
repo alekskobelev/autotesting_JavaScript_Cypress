@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 380" width="920" height="380" font-family="Consolas, ui-monospace, monospace">
+  <rect width="920" height="380" rx="14" fill="#0b1524"/>
+  <rect x="1" y="1" width="918" height="378" rx="13" fill="none" stroke="#1e3448" stroke-width="2"/>
+  <rect width="920" height="44" rx="14" fill="#101f33"/>
+  <rect y="30" width="920" height="14" fill="#101f33"/>
+  <circle cx="26" cy="22" r="6" fill="#ef4444"/><circle cx="46" cy="22" r="6" fill="#f59e0b"/><circle cx="66" cy="22" r="6" fill="#22c55e"/>
+  <text x="92" y="27" fill="#94a3b8" font-size="13">new_cypress/cypress.config.js — Настройка baseUrl</text>
+  <g font-size="15.5">
+    <text x="34" y="88" fill="#475569">01</text><text x="72" y="88" fill="#93c5fd">const</text><text x="128" y="88" fill="#e2e8f0">{ defineConfig } = </text><text x="320" y="88" fill="#5eead4">require</text><text x="388" y="88" fill="#86efac">("cypress")</text><text x="498" y="88" fill="#e2e8f0">;</text>
+    <text x="34" y="122" fill="#475569">02</text>
+    <text x="34" y="156" fill="#475569">03</text><text x="72" y="156" fill="#e2e8f0">module.exports = </text><text x="234" y="156" fill="#5eead4">defineConfig</text><text x="348" y="156" fill="#e2e8f0">({</text>
+    <text x="34" y="190" fill="#475569">04</text><text x="96" y="190" fill="#fde68a">e2e</text><text x="126" y="190" fill="#e2e8f0">: {</text>
+    <rect x="64" y="202" width="796" height="36" rx="8" fill="#0f766e" fill-opacity="0.28" stroke="#14b8a6" stroke-width="1.5"/>
+    <text x="34" y="226" fill="#5eead4" font-weight="bold">05</text><text x="120" y="226" fill="#fde68a">baseUrl</text><text x="188" y="226" fill="#e2e8f0">: </text><text x="206" y="226" fill="#86efac">"http://127.0.0.1:4173/stand/login"</text><text x="564" y="226" fill="#e2e8f0">,</text>
+    <text x="34" y="264" fill="#475569">06</text><text x="120" y="264" fill="#fde68a">viewportWidth</text><text x="242" y="264" fill="#e2e8f0">: </text><text x="260" y="264" fill="#fca5a5">1920</text><text x="298" y="264" fill="#e2e8f0">, </text><text x="316" y="264" fill="#fde68a">viewportHeight</text><text x="448" y="264" fill="#e2e8f0">: </text><text x="466" y="264" fill="#fca5a5">1080</text><text x="504" y="264" fill="#e2e8f0">,</text>
+    <text x="34" y="298" fill="#475569">07</text><text x="120" y="298" fill="#fde68a">excludeSpecPattern</text><text x="292" y="298" fill="#e2e8f0">: [</text><text x="318" y="298" fill="#86efac">"**/skelet.cy.js"</text><text x="478" y="298" fill="#e2e8f0">]</text>
+    <text x="34" y="332" fill="#475569">08</text><text x="96" y="332" fill="#e2e8f0">},</text>
+    <text x="34" y="360" fill="#475569">09</text><text x="72" y="360" fill="#e2e8f0">});</text>
+  </g>
+</svg>

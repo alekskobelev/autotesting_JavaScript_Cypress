@@ -1,8 +1,8 @@
 {
-  "login": "german@dolnikov.ru",
-  "password": "iLoveqastudio1",
-  "wrong_login": "man@dolnikov.ru",
-  "wrong_password": "iLoveqastudio2",
-  "invalid_email": "germandolnikov.ru",
-  "uppercase_login": "GerMan@Dolnikov.ru"
+  "login": "student@qa.skb",
+  "password": "SkbPass2026!",
+  "wrong_login": "other@qa.skb",
+  "wrong_password": "WrongPassword1!",
+  "invalid_email": "studentqa.skb",
+  "uppercase_login": "StUdEnT@qa.skb"
 }

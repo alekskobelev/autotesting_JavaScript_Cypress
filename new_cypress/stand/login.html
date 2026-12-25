@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>qa.skb — Авторизация</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(135deg, #062c2b 0%, #0f766e 55%, #14b8a6 100%);
+      color: #0f172a;
+      padding: 20px;
+    }
+    .card {
+      width: min(390px, 100%);
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 28px 26px 22px;
+      box-shadow: 0 20px 50px rgba(4, 47, 46, 0.35);
+      position: relative;
+    }
+    .brand {
+      text-align: center;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #0f766e;
+      margin-bottom: 6px;
+    }
+    .header {
+      margin: 0 0 18px;
+      text-align: center;
+      font-size: 22px;
+      color: #0f172a;
+    }
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 5px;
+    }
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #f8fafc;
+    }
+    input:focus {
+      outline: 2px solid #14b8a6;
+      border-color: #0f766e;
+      background: #ffffff;
+    }
+    .submit-btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 8px;
+      background: #0f766e;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .submit-btn:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+    .forgot.defaultButton {
+      display: block;
+      width: 100%;
+      margin-top: 12px;
+      background: none;
+      border: none;
+      color: rgb(0, 85, 152);
+      font-size: 13.5px;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .link {
+      display: block;
+      margin-top: 14px;
+      text-align: center;
+      font-size: 12.5px;
+      color: #64748b;
+    }
+    .close-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: 1px solid #e2e8f0;
+      border-radius: 50%;
+      background: #f8fafc;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .exitIcon {
+      width: 14px;
+      height: 14px;
+      display: block;
+    }
+    .hidden { display: none; }
+    #message {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    #message.hidden { display: none; }
+    #message .card { text-align: center; padding: 34px 26px 28px; }
+    #messageHeader { margin: 0; font-size: 20px; color: #0f172a; }
+  </style>
+</head>
+<body>
+  <form id="form" class="card" novalidate>
+    <div class="brand">qa.skb · учебный стенд</div>
+    <h2 class="header">Форма логина</h2>
+    <label for="mail">E-mail</label>
+    <input id="mail" type="text" placeholder="E-mail" autocomplete="off">
+    <label for="pass">Пароль</label>
+    <input id="pass" type="password" placeholder="Введите пароль" autocomplete="off">
+    <button id="loginButton" class="submit-btn" type="submit" disabled>Войти</button>
+    <button id="forgotEmailButton" class="forgot defaultButton" type="button">Забыли пароль?</button>
+    <a class="link" href="https://qa.skb/" target="_blank" rel="noopener noreferrer">qa.skb</a>
+  </form>
+
+  <form id="forgotForm" class="card hidden" novalidate>
+    <button id="exitRestoreButton" class="close-btn" type="button" aria-label="Закрыть восстановление">
+      <img class="exitIcon" alt="Закрыть" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.6' stroke-linecap='round'%3E%3Cline x1='18' y1='6' x2='6' y2='18'/%3E%3Cline x1='6' y1='6' x2='18' y2='18'/%3E%3C/svg%3E">
+    </button>
+    <div class="brand">qa.skb · восстановление</div>
+    <h2 class="header">Восстановите пароль</h2>
+    <label for="mailForgot">E-mail</label>
+    <input id="mailForgot" type="text" placeholder="student@qa.skb" autocomplete="off">
+    <button id="restoreEmailButton" class="submit-btn" type="submit">Отправить код</button>
+  </form>
+
+  <div id="message" class="hidden" role="dialog" aria-modal="true">
+    <div class="card">
+      <button id="exitMessageButton" class="close-btn" type="button" aria-label="Закрыть сообщение">
+        <img class="exitIcon" alt="Закрыть" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.6' stroke-linecap='round'%3E%3Cline x1='18' y1='6' x2='6' y2='18'/%3E%3Cline x1='6' y1='6' x2='18' y2='18'/%3E%3C/svg%3E">
+      </button>
+      <h2 id="messageHeader"></h2>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const form = document.getElementById('form');
+      const mail = document.getElementById('mail');
+      const pass = document.getElementById('pass');
+      const loginBtn = document.getElementById('loginButton');
+      const forgotBtn = document.getElementById('forgotEmailButton');
+      const forgotForm = document.getElementById('forgotForm');
+      const exitRestore = document.getElementById('exitRestoreButton');
+      const mailForgot = document.getElementById('mailForgot');
+      const msg = document.getElementById('message');
+      const msgHeader = document.getElementById('messageHeader');
+      const exitMsg = document.getElementById('exitMessageButton');
+
+      function syncBtn() {
+        loginBtn.disabled = !(mail.value.trim().length > 0 && pass.value.length > 0);
+      }
+
+      function showMessage(text) {
+        msgHeader.textContent = text;
+        msg.classList.remove('hidden');
+      }
+
+      mail.addEventListener('input', syncBtn);
+      pass.addEventListener('input', syncBtn);
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const email = mail.value.trim();
+        const password = pass.value;
+
+        fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (data) { showMessage(data.message || 'Ошибка'); })
+          .catch(function () {
+            if (!email.includes('@')) showMessage('Нужно исправить проблему валидации');
+            else if (email === 'student@qa.skb' && password === 'SkbPass2026!') showMessage('Авторизация прошла успешно');
+            else showMessage('Такого логина или пароля нет');
+          });
+      });
+
+      forgotBtn.addEventListener('click', function () {
+        form.classList.add('hidden');
+        forgotForm.classList.remove('hidden');
+      });
+
+      exitRestore.addEventListener('click', function () {
+        forgotForm.classList.add('hidden');
+        form.classList.remove('hidden');
+      });
+
+      forgotForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const email = mailForgot.value.trim();
+        if (!email.includes('@')) {
+          showMessage('Нужно исправить проблему валидации');
+          return;
+        }
+        showMessage('Успешно отправили пароль на e-mail');
+      });
+
+      exitMsg.addEventListener('click', function () {
+        msg.classList.add('hidden');
+        if (!forgotForm.classList.contains('hidden')) {
+          forgotForm.classList.add('hidden');
+          form.classList.remove('hidden');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

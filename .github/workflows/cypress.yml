@@ -30,26 +30,22 @@ jobs:
           npm run lint:static
           npm run typecheck
 
-      - name: Run docs smoke, examples, tutorial, practice, and TypeScript specs in Chrome
+      - name: Start local qa.skb & Dinabots stands and run Cypress specs in Chrome
         working-directory: new_cypress
         run: |
+          node scripts/portal-server.js &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:4173/api/health > /dev/null; then break; fi
+            sleep 0.5
+          done
           npm run cy:run:docs -- --browser chrome
           npm run cy:run:examples -- --browser chrome
           npm run cy:run:tutorial -- --browser chrome
           npm run cy:run:practice -- --browser chrome
           npm run cy:run:ts -- --browser chrome
-
-      - name: Run Pokemon Battle E2E in Chrome (when secrets are configured)
-        working-directory: new_cypress
-        env:
-          CYPRESS_USER_LOGIN: ${{ secrets.POKE_USER_LOGIN }}
-          CYPRESS_USER_PASSWORD: ${{ secrets.POKE_USER_PASSWORD }}
-        run: |
-          if [ -n "$CYPRESS_USER_LOGIN" ] && [ -n "$CYPRESS_USER_PASSWORD" ]; then
-            npm run cy:run:poke -- --browser chrome
-          else
-            echo "Skipping poke.cy.js: POKE_USER_LOGIN / POKE_USER_PASSWORD secrets are not set."
-          fi
+          npm run cy:run:dinabots -- --browser chrome
 
       - name: Upload screenshots and videos on failure
         if: failure()

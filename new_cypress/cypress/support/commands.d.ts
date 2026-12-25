@@ -3,7 +3,7 @@
 declare namespace Cypress {
     interface Chainable {
         /**
-         * Legacy-команда из раннего учебного примера для проверки доступности api.pokemonbattle.me.
+         * Legacy-команда из раннего учебного примера для проверки доступности api.dinabots.skb.
          */
         logout(): Chainable<void>;
     }

@@ -9,6 +9,7 @@ const PORT = Number(process.env.PORT) || 4173;
 const HOST = '127.0.0.1';
 const PROJECT_DIR = path.resolve(__dirname, '..');
 const DOCS_DIR = path.resolve(PROJECT_DIR, '..', 'docs');
+const STAND_DIR = path.join(PROJECT_DIR, 'stand');
 const SCREENSHOTS_DIR = path.join(PROJECT_DIR, 'cypress', 'screenshots');
 
 const ALLOWED_TARGETS = Object.freeze({
@@ -17,9 +18,9 @@ const ALLOWED_TARGETS = Object.freeze({
   tutorial: { script: 'cy:run:tutorial', label: 'Учебный тест (tutorial_basics.cy.js)' },
   practice: { script: 'cy:run:practice', label: 'Практика (practice_real_world.cy.js)' },
   ts: { script: 'cy:run:ts', label: 'TypeScript (ts_example.cy.ts)' },
-  login: { script: 'cy:run:login', label: 'Локаторы login.qa.studio (lesson_locators.cy.js)' },
-  data: { script: 'cy:run:data', label: 'Данные login.qa.studio (lesson_data.cy.js)' },
-  poke: { script: 'cy:run:poke', label: 'E2E pokemonbattle.ru (poke.cy.js)' }
+  login: { script: 'cy:run:login', label: 'Локаторы qa.skb (lesson_locators.cy.js)' },
+  data: { script: 'cy:run:data', label: 'Данные qa.skb (lesson_data.cy.js)' },
+  dinabots: { script: 'cy:run:dinabots', label: 'E2E Дина-боты (dinabots.cy.js)' }
 });
 
 const MIME = Object.freeze({
@@ -95,7 +96,8 @@ function isAllowedOrigin(req) {
   if (!origin) return true; // allow CLI / same-origin non-CORS requests without Origin
   const allowed = new Set([
     `http://127.0.0.1:${PORT}`,
-    `http://localhost:${PORT}`
+    `http://localhost:${PORT}`,
+    `http://[::1]:${PORT}`
   ]);
   return allowed.has(origin);
 }
@@ -162,7 +164,7 @@ function serveStatic(reqPath, res) {
   fs.createReadStream(resolved).pipe(res);
 }
 
-const server = http.createServer((req, res) => {
+function handleRequest(req, res) {
   const urlPath = (req.url || '/').split('?')[0];
 
   if (req.method === 'GET' && urlPath === '/api/health') {
@@ -176,6 +178,61 @@ const server = http.createServer((req, res) => {
       mode: 'local-runner',
       busy: isRunning,
       specs
+    });
+    return;
+  }
+
+  // Local training stands (qa.skb & Дина-боты)
+  if (req.method === 'GET' && (urlPath === '/stand/login' || urlPath === '/stand/login/')) {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
+    fs.createReadStream(path.join(STAND_DIR, 'login.html')).pipe(res);
+    return;
+  }
+
+  if (req.method === 'GET' && (urlPath === '/stand/dinabots' || urlPath === '/stand/dinabots/')) {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
+    fs.createReadStream(path.join(STAND_DIR, 'dinabots.html')).pipe(res);
+    return;
+  }
+
+  if (req.method === 'POST' && urlPath === '/api/auth/login') {
+    readJsonBody(req, (err, body) => {
+      if (err || !body) { sendJson(res, 400, { message: 'Нужно исправить проблему валидации' }); return; }
+      const email = String(body.email || '').trim();
+      const password = String(body.password || '');
+      if (!email.includes('@')) {
+        sendJson(res, 400, { message: 'Нужно исправить проблему валидации' });
+      } else if (email === 'student@qa.skb' && password === 'SkbPass2026!') {
+        sendJson(res, 200, { message: 'Авторизация прошла успешно' });
+      } else {
+        // Intentionally preserves lowercase bug demo (StUdEnT@qa.skb != student@qa.skb)
+        sendJson(res, 400, { message: 'Такого логина или пароля нет' });
+      }
+    });
+    return;
+  }
+
+  if (req.method === 'POST' && urlPath === '/api/v2/luhn_check') {
+    readJsonBody(req, (err, body) => {
+      const card = String((body && body.card_number) || '').replace(/\s+/g, '');
+      const cvv = String((body && body.cvv) || '').trim();
+      if (err || card.length < 16 || cvv !== '125') {
+        sendJson(res, 400, { ok: false, error: 'Invalid card or CVV' });
+      } else {
+        sendJson(res, 200, { ok: true, valid: true });
+      }
+    });
+    return;
+  }
+
+  if (req.method === 'POST' && urlPath === '/api/v2/payments') {
+    readJsonBody(req, (err, body) => {
+      const code = String((body && body.code) || '').trim();
+      if (err || code !== '56456') {
+        sendJson(res, 400, { ok: false, error: 'Invalid 3DS code' });
+      } else {
+        sendJson(res, 200, { ok: true, status: 'paid' });
+      }
     });
     return;
   }
@@ -196,6 +253,9 @@ const server = http.createServer((req, res) => {
       return;
     }
     const child = spawnNpm('cy:open', { detached: true, stdio: 'ignore' });
+    child.on('error', (spawnErr) => {
+      console.error('Failed to spawn cy:open:', spawnErr.message);
+    });
     child.unref();
     sendJson(res, 200, { ok: true, message: 'Запущено окно Cypress UI (npm run cy:open).' });
     return;
@@ -258,10 +318,35 @@ const server = http.createServer((req, res) => {
   }
 
   sendJson(res, 405, { error: 'Method not allowed' });
+}
+
+const ipv4Server = http.createServer(handleRequest);
+ipv4Server.on('error', (err) => {
+  if (err && err.code === 'EADDRINUSE') {
+    console.error(`Порт ${PORT} уже занят. Закройте предыдущее окно npm run portal или задайте другой порт (например, PORT=4174).`);
+  } else {
+    console.error('Ошибка запуска IPv4-сервера:', err.message);
+  }
+  process.exit(1);
 });
 
-server.listen(PORT, HOST, () => {
-  console.log(`Cypress QA Kit portal runner started: http://${HOST}:${PORT}`);
+ipv4Server.listen(PORT, HOST, () => {
+  console.log(`Cypress QA Kit portal runner started: http://${HOST}:${PORT} (and http://localhost:${PORT})`);
   console.log('Open this URL in your browser to run real Cypress directly from the portal.');
   console.log('Press Ctrl+C to stop.');
+});
+
+const ipv6Server = http.createServer(handleRequest);
+ipv6Server.on('error', (err) => {
+  if (err && (err.code === 'EAFNOSUPPORT' || err.code === 'EADDRNOTAVAIL')) {
+    return;
+  }
+  if (err && err.code === 'EADDRINUSE') {
+    console.warn(`IPv6 ::1:${PORT} уже занят — продолжаем работу на http://${HOST}:${PORT}.`);
+    return;
+  }
+  console.warn('Не удалось открыть IPv6 ::1:', err.message);
+});
+ipv6Server.listen({ port: PORT, host: '::1', ipv6Only: true }, () => {
+  console.log(`IPv6 listener active: http://[::1]:${PORT}`);
 });

@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Дина-боты — Магазин</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 24px;
+      background: #062c2b;
+      color: #ffffff;
+    }
+    .brand { font-weight: 800; letter-spacing: 0.02em; }
+    .brand span { color: #5eead4; }
+    .header_card_trainer {
+      border: 1px solid rgba(94, 234, 212, 0.45);
+      background: rgba(20, 184, 166, 0.2);
+      color: #ccfbf1;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .wrap { max-width: 820px; margin: 32px auto; padding: 0 20px; }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      max-width: 420px;
+      margin: 0 auto;
+    }
+    label { display: block; font-size: 12.5px; font-weight: 600; color: #475569; margin-bottom: 4px; }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .style_1_base_button_payment, .auth__button, .shop__button {
+      width: 100%;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      background: #0f766e;
+      color: #ffffff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .shop__button:disabled { background: #94a3b8; cursor: not-allowed; }
+    .shop__list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .shop__item {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 20px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+    }
+    .shop__item.owned { opacity: 0.65; }
+    .bot-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 18px;
+    }
+    .b1 { background: linear-gradient(135deg, #0f766e, #14b8a6); }
+    .b2 { background: linear-gradient(135deg, #475569, #64748b); }
+    .b3 { background: linear-gradient(135deg, #d97706, #f59e0b); }
+    .price { font-weight: 700; color: #0f766e; }
+    .hidden { display: none !important; }
+    .k_mobile_bottom_menu { margin-top: 20px; text-align: center; }
+    .back-link { background: none; border: none; color: #0f766e; cursor: pointer; font-weight: 600; margin-bottom: 10px; padding: 0; }
+    .status-title { margin: 0 0 8px; text-align: center; }
+    .status-sub { margin: 0 0 16px; text-align: center; color: #475569; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">ДИНА-<span>БОТЫ</span> · Магазин (qa.skb)</div>
+    <button id="trainer-btn" class="header_card_trainer hidden" type="button">Профиль инженера</button>
+  </header>
+
+  <main class="wrap">
+    <!-- Auth Screen -->
+    <section id="auth-view" class="card">
+      <h2 style="margin:0 0 14px;text-align:center;">Вход в Дина-боты</h2>
+      <label for="bot-mail">E-mail</label>
+      <input id="bot-mail" class="auth__input" type="email" placeholder="student@qa.skb">
+      <label for="bot-pass">Пароль</label>
+      <input id="bot-pass" class="auth__input" type="password" placeholder="Пароль">
+      <button id="bot-login-btn" class="auth__button" type="button">Войти</button>
+    </section>
+
+    <!-- Trainer Profile -->
+    <section id="profile-view" class="card hidden" style="text-align:center;">
+      <h2 style="margin:0 0 10px;">Профиль инженера</h2>
+      <p style="color:#475569;margin:0 0 16px;">Выберите нового дина-бота в магазине скинов.</p>
+      <button id="open-shop-btn" class="style_1_base_button_payment" type="button">Смена дина-бота</button>
+    </section>
+
+    <!-- Shop Screen -->
+    <section id="shop-view" class="hidden">
+      <h2 style="margin:0 0 16px;">Магазин Дина-ботов</h2>
+      <ul class="shop__list">
+        <li class="shop__item available">
+          <div class="bot-avatar b1">DB1</div>
+          <strong>Дина-бот «Тирекс»</strong>
+          <span class="price">6 000 ₽</span>
+          <button class="shop__button" type="button" data-bot="Дина-бот «Тирекс»">Купить</button>
+        </li>
+        <li class="shop__item owned">
+          <div class="bot-avatar b2">DB2</div>
+          <strong>Дина-бот «Раптор»</strong>
+          <span class="price">Куплен</span>
+          <button class="shop__button" type="button" disabled>Активен</button>
+        </li>
+        <li class="shop__item available">
+          <div class="bot-avatar b3">DB3</div>
+          <strong>Дина-бот «Стего»</strong>
+          <span class="price">1 400 ₽</span>
+          <button class="shop__button" type="button" data-bot="Дина-бот «Стего»">Купить</button>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Payment Card Screen -->
+    <section id="pay-view" class="card payment_form_card_form hidden">
+      <button id="back-to-shop" class="back-link" type="button">&larr; В магазин</button>
+      <h2 id="pay-title" style="margin:0 0 14px;">Оплата дина-бота</h2>
+      <label for="card-num">Номер карты</label>
+      <input id="card-num" class="card_number" type="text" placeholder="4276000000000009">
+      <label for="card-exp">Срок</label>
+      <input id="card-exp" class="card_date" type="text" placeholder="12/28">
+      <label for="card-cvv">CVV</label>
+      <input id="card-cvv" class="card_csv" type="text" maxlength="3" placeholder="125">
+      <label for="card-name">Владелец</label>
+      <input id="card-name" class="card_name" type="text" placeholder="SKB ENGINEER">
+      <button id="pay-submit-btn" class="style_1_base_button_payment" type="button">Оплатить</button>
+    </section>
+
+    <!-- 3DS Screen -->
+    <section id="threeds-view" class="card payment_form_card hidden">
+      <h2 style="margin:0 0 14px;text-align:center;">Подтверждение 3DS</h2>
+      <label for="threeds-code">Код из SMS (тест: 56456)</label>
+      <input id="threeds-code" class="threeds_number" type="text" maxlength="5" placeholder="56456">
+      <button id="threeds-submit-btn" class="style_1_base_button_payment" type="button">Подтвердить</button>
+    </section>
+
+    <!-- Result Screen -->
+    <section id="result-view" class="card hidden">
+      <h2 id="result-title" class="payment_status_top_title status-title"></h2>
+      <p id="result-desc" class="status-sub"></p>
+      <button id="result-done-btn" class="style_1_base_button_payment" type="button">Вернуться в магазин</button>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const views = ['auth-view', 'profile-view', 'shop-view', 'pay-view', 'threeds-view', 'result-view'];
+      const trainerBtn = document.getElementById('trainer-btn');
+      let selectedBot = 'Дина-бот';
+
+      function show(id) {
+        views.forEach((v) => document.getElementById(v).classList.toggle('hidden', v !== id));
+      }
+
+      document.getElementById('bot-login-btn').addEventListener('click', () => {
+        const email = document.getElementById('bot-mail').value.trim();
+        const pass = document.getElementById('bot-pass').value;
+        if (!email || !pass) return;
+        trainerBtn.classList.remove('hidden');
+        show('profile-view');
+      });
+
+      trainerBtn.addEventListener('click', () => show('profile-view'));
+      document.getElementById('open-shop-btn').addEventListener('click', () => show('shop-view'));
+      document.getElementById('back-to-shop').addEventListener('click', () => show('shop-view'));
+      document.getElementById('result-done-btn').addEventListener('click', () => show('shop-view'));
+
+      document.querySelectorAll('.shop__item.available > .shop__button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedBot = btn.getAttribute('data-bot') || 'Дина-бот';
+          document.getElementById('pay-title').textContent = 'Оплата: ' + selectedBot;
+          show('pay-view');
+        });
+      });
+
+      document.getElementById('pay-submit-btn').addEventListener('click', () => {
+        const cardNumber = document.getElementById('card-num').value.replace(/\s+/g, '');
+        const cvv = document.getElementById('card-cvv').value.trim();
+        fetch('/api/v2/luhn_check', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ card_number: cardNumber, cvv })
+        })
+          .then(async (r) => {
+            if (!r.ok) {
+              document.getElementById('result-title').textContent = 'Ошибка оплаты';
+              document.getElementById('result-desc').textContent = 'Проверка карты отклонена (подсказка: CVV 125).';
+              show('result-view');
+              return;
+            }
+            show('threeds-view');
+          });
+      });
+
+      document.getElementById('threeds-submit-btn').addEventListener('click', () => {
+        const code = document.getElementById('threeds-code').value.trim();
+        fetch('/api/v2/payments', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code, bot: selectedBot })
+        })
+          .then((r) => {
+            if (r.ok) {
+              document.getElementById('result-title').textContent = 'Покупка прошла успешно';
+              document.getElementById('result-desc').textContent = selectedBot + ' добавлен в ваш ангар!';
+            } else {
+              document.getElementById('result-title').textContent = 'Неверный код 3DS';
+              document.getElementById('result-desc').textContent = 'Тестовый код подтверждения: 56456.';
+            }
+            show('result-view');
+          });
+      });
+    })();
+  </script>
+</body>
+</html>

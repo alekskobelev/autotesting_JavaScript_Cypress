@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 340" width="920" height="340" font-family="Consolas, ui-monospace, monospace">
+  <rect width="920" height="340" rx="14" fill="#0b1524"/>
+  <rect width="920" height="42" rx="14" fill="#101f33"/><rect y="28" width="920" height="14" fill="#101f33"/>
+  <text x="26" y="26" fill="#94a3b8" font-size="13">new_cypress/cypress/locators/ — JSON-словари локаторов</text>
+  <rect x="26" y="64" width="420" height="248" rx="10" fill="#101f33" stroke="#233349"/>
+  <text x="46" y="96" fill="#5eead4" font-size="14" font-weight="bold">main_page.json (qa.skb)</text>
+  <g font-size="14">
+    <text x="46" y="132" fill="#e2e8f0">{</text>
+    <text x="66" y="162" fill="#fde68a">"email"</text><text x="130" y="162" fill="#e2e8f0">: </text><text x="148" y="162" fill="#86efac">"#mail"</text><text x="210" y="162" fill="#e2e8f0">,</text>
+    <text x="66" y="192" fill="#fde68a">"password"</text><text x="156" y="192" fill="#e2e8f0">: </text><text x="174" y="192" fill="#86efac">"#pass"</text><text x="236" y="192" fill="#e2e8f0">,</text>
+    <text x="66" y="222" fill="#fde68a">"login_button"</text><text x="192" y="222" fill="#e2e8f0">: </text><text x="210" y="222" fill="#86efac">"#loginButton"</text><text x="326" y="222" fill="#e2e8f0">,</text>
+    <text x="66" y="252" fill="#fde68a">"fogot_pass_btn"</text><text x="210" y="252" fill="#e2e8f0">: </text><text x="228" y="252" fill="#86efac">"#forgotEmailButton"</text>
+    <text x="46" y="284" fill="#e2e8f0">}</text>
+  </g>
+  <rect x="472" y="64" width="422" height="248" rx="10" fill="#101f33" stroke="#233349"/>
+  <text x="492" y="96" fill="#5eead4" font-size="14" font-weight="bold">dinabots_page.json (Дина-боты)</text>
+  <g font-size="13.5">
+    <text x="492" y="132" fill="#e2e8f0">{</text>
+    <text x="512" y="162" fill="#fde68a">"email"</text><text x="576" y="162" fill="#e2e8f0">: </text><text x="594" y="162" fill="#86efac">"#bot-mail"</text><text x="684" y="162" fill="#e2e8f0">,</text>
+    <text x="512" y="192" fill="#fde68a">"shop_button"</text><text x="630" y="192" fill="#e2e8f0">: </text><text x="648" y="192" fill="#86efac">"#open-shop-btn"</text><text x="782" y="192" fill="#e2e8f0">,</text>
+    <text x="512" y="222" fill="#fde68a">"card_csv"</text><text x="602" y="222" fill="#e2e8f0">: </text><text x="620" y="222" fill="#86efac">".card_csv"</text><text x="718" y="222" fill="#e2e8f0">,</text>
+    <text x="512" y="252" fill="#fde68a">"success_title"</text><text x="648" y="252" fill="#e2e8f0">: </text><text x="666" y="252" fill="#86efac">".payment_status_top_title"</text>
+    <text x="492" y="284" fill="#e2e8f0">}</text>
+  </g>
+</svg>

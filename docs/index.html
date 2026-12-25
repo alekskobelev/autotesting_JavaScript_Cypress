@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Автотесты на JavaScript + Cypress 16.5 — Интерактивный учебник с нуля</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -20,10 +21,10 @@
           </svg>
         </button>
         <a id="brand-home-link" class="brand" href="#00-overview" aria-label="На главную страницу курса" title="На главную страницу курса">
-          <span class="brand-badge">cy</span>
+          <img class="brand-logo" src="assets/logo.svg" alt="" width="38" height="38">
           <div class="brand-text">
-            <span class="brand-title">Cypress QA Kit</span>
-            <span class="brand-sub">Учебник с нуля · v16.5.0</span>
+            <span class="brand-title">Cypress <span class="brand-accent">QA Kit</span></span>
+            <span class="brand-sub">v16.5 · JS &amp; TS</span>
           </div>
         </a>
       </div>
@@ -253,12 +254,12 @@
               </div>
             </div>
 
-            <!-- Right: Interactive Mini-Browser (login.qa.studio & pokemonbattle.ru) -->
+            <!-- Right: Interactive Mini-Browser (login.qa.skb & dinabots.skb) -->
             <div class="sim-right-col">
               <div id="sim-browser" class="sim-browser">
                 <div class="sim-browser-tabs">
-                  <button id="sim-site-login" class="sim-site-tab active" type="button" data-site="login">login.qa.studio</button>
-                  <button id="sim-site-shop" class="sim-site-tab" type="button" data-site="shop">pokemonbattle.ru/shop</button>
+                  <button id="sim-site-login" class="sim-site-tab active" type="button" data-site="login">login.qa.skb</button>
+                  <button id="sim-site-shop" class="sim-site-tab" type="button" data-site="shop">dinabots.skb/shop</button>
                   <div class="sim-browser-tools">
                     <button id="sim-inspector-toggle" class="tool-chip" type="button" title="Включить инспектор локаторов (DevTools)">
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="7"></circle><line x1="12" y1="2" x2="12" y2="6"></line><line x1="12" y1="18" x2="12" y2="22"></line><line x1="2" y1="12" x2="6" y2="12"></line><line x1="18" y1="12" x2="22" y2="12"></line></svg>
@@ -266,7 +267,7 @@
                     </button>
                     <button id="sim-viewport-toggle" class="tool-chip" type="button" title="Переключить Desktop / Mobile (375px)">Desktop</button>
                     <button id="sim-network-toggle" class="tool-chip" type="button" title="Показать журнал Network-запросов">Network <span id="sim-network-count" class="chip-count">0</span></button>
-                    <a id="sim-open-live-link" class="tool-chip tool-chip-link" href="https://login.qa.studio/" target="_blank" rel="noopener noreferrer" title="Открыть живой сайт в новой вкладке">Живой сайт &#8599;</a>
+                    <a id="sim-open-live-link" class="tool-chip tool-chip-link" href="https://login.qa.skb/" target="_blank" rel="noopener noreferrer" title="Открыть живой сайт в новой вкладке">Живой сайт &#8599;</a>
                   </div>
                 </div>
 
@@ -287,21 +288,21 @@
                       </div>
                     </div>
 
-                    <!-- Site 1: login.qa.studio -->
+                    <!-- Site 1: login.qa.skb -->
                     <div id="sim-login-page" class="sim-login-page hidden">
                       <div id="sim-login-form-card" class="sim-form-card" data-inspect-selector="#form" data-inspect-tag="form#form">
                         <h3>Форма логина</h3>
                         <div class="sim-field">
                           <label for="sim-email-input">E-mail</label>
-                          <input id="sim-email-input" type="text" placeholder="Почта (german@dolnikov.ru)" data-inspect-selector="#mail" data-inspect-tag="input#mail">
+                          <input id="sim-email-input" type="text" placeholder="Почта (student@qa.skb)" data-inspect-selector="#mail" data-inspect-tag="input#mail">
                         </div>
                         <div class="sim-field">
                           <label for="sim-pass-input">Пароль</label>
-                          <input id="sim-pass-input" type="password" placeholder="Пароль (iLoveqastudio1)" data-inspect-selector="#pass" data-inspect-tag="input#pass">
+                          <input id="sim-pass-input" type="password" placeholder="Пароль (SkbPass2026!)" data-inspect-selector="#pass" data-inspect-tag="input#pass">
                         </div>
                         <button id="sim-login-btn" class="sim-btn-submit" type="button" data-inspect-selector="#loginButton" data-inspect-tag="button#loginButton">Войти</button>
                         <button id="sim-forgot-btn" class="sim-forgot-link" type="button" data-inspect-selector="#forgotEmailButton" data-inspect-tag="button#forgotEmailButton">Забыли пароль?</button>
-                        <a class="sim-footer-link" href="#qa-studio" data-inspect-selector="a.link" data-inspect-tag="a.link">qa.studio</a>
+                        <a class="sim-footer-link" href="#qa-skb" data-inspect-selector="a.link" data-inspect-tag="a.link">qa.skb</a>
                       </div>
 
                       <!-- Recovery Form (#forgotForm) -->
@@ -322,31 +323,31 @@
                       </div>
                     </div>
 
-                    <!-- Site 2: pokemonbattle.ru/shop mini-mock -->
+                    <!-- Site 2: dinabots.skb/shop mini-mock -->
                     <div id="sim-shop-page" class="sim-shop-page hidden">
                       <div id="sim-shop-list-view">
                         <div class="shop-mock-header">
-                          <h3>Магазин аватаров</h3>
+                          <h3>Магазин Дина-ботов</h3>
                           <span class="lesson-badge">Демо-макет</span>
                         </div>
                         <div class="shop-mock-grid">
                           <div class="shop-mock-card" data-inspect-selector=".shop__item.available" data-inspect-tag="li.shop__item.available">
                             <div class="avatar-badge av-1">A1</div>
-                            <div class="shop-mock-title">Аватар № 1</div>
+                            <div class="shop-mock-title">Дина-бот № 1</div>
                             <div class="shop-mock-price">6 000 ₽</div>
-                            <button class="shop-mock-buy btn btn-primary btn-sm" type="button" data-avatar="Аватар № 1" data-price="6 000 ₽" data-inspect-selector=".shop__item.available > .shop__button" data-inspect-tag="button.shop__button">Купить</button>
+                            <button class="shop-mock-buy btn btn-primary btn-sm" type="button" data-avatar="Дина-бот № 1" data-price="6 000 ₽" data-inspect-selector=".shop__item.available > .shop__button" data-inspect-tag="button.shop__button">Купить</button>
                           </div>
                           <div class="shop-mock-card owned" data-inspect-selector=".shop__item.owned" data-inspect-tag="li.shop__item">
                             <div class="avatar-badge av-2">A2</div>
-                            <div class="shop-mock-title">Аватар № 2</div>
+                            <div class="shop-mock-title">Дина-бот № 2</div>
                             <div class="shop-mock-price">Куплен</div>
                             <button class="btn btn-ghost btn-sm" type="button" disabled>Активен</button>
                           </div>
                           <div class="shop-mock-card" data-inspect-selector=".shop__item.available" data-inspect-tag="li.shop__item.available">
                             <div class="avatar-badge av-3">A3</div>
-                            <div class="shop-mock-title">Аватар № 3</div>
+                            <div class="shop-mock-title">Дина-бот № 3</div>
                             <div class="shop-mock-price">1 400 ₽</div>
-                            <button class="shop-mock-buy btn btn-primary btn-sm" type="button" data-avatar="Аватар № 3" data-price="1 400 ₽" data-inspect-selector=".shop__item.available > .shop__button" data-inspect-tag="button.shop__button">Купить</button>
+                            <button class="shop-mock-buy btn btn-primary btn-sm" type="button" data-avatar="Дина-бот № 3" data-price="1 400 ₽" data-inspect-selector=".shop__item.available > .shop__button" data-inspect-tag="button.shop__button">Купить</button>
                           </div>
                         </div>
                       </div>
@@ -434,9 +435,9 @@
                 <option value="tutorial">Учебный тест (tutorial_basics.cy.js)</option>
                 <option value="practice">Практика (practice_real_world.cy.js)</option>
                 <option value="ts">TypeScript (ts_example.cy.ts)</option>
-                <option value="login">Локаторы login.qa.studio (lesson_locators.cy.js)</option>
-                <option value="data">Данные login.qa.studio (lesson_data.cy.js)</option>
-                <option value="poke">E2E pokemonbattle.ru (poke.cy.js)</option>
+                <option value="login">Локаторы login.qa.skb (lesson_locators.cy.js)</option>
+                <option value="data">Данные login.qa.skb (lesson_data.cy.js)</option>
+                <option value="dinabots">E2E dinabots.skb (dinabots.cy.js)</option>
               </select>
               <button id="real-cy-run-btn" class="btn btn-primary btn-sm" type="button" disabled>&#9654; Запустить настоящий Cypress</button>
               <button id="real-cy-open-btn" class="btn btn-secondary btn-sm" type="button" disabled>Открыть Cypress UI</button>
@@ -478,6 +479,7 @@
               <button id="cert-print-btn" class="btn btn-primary btn-sm" type="button">Распечатать / Сохранить PDF</button>
             </div>
             <div class="cert-frame">
+              <img class="cert-logo" src="assets/logo.svg" alt="" width="52" height="52">
               <div class="cert-badge">CYPRESS QA KIT · CERTIFICATE</div>
               <div id="cert-track-badge" class="cert-track-badge">Трек: Теория + симулятор</div>
               <h2 class="cert-heading">Сертификат об окончании курса</h2>

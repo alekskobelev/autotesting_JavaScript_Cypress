@@ -7,9 +7,9 @@ describe('Пример 01: Базовые проверки Cypress', () => {
         <!doctype html><html lang="ru"><body>
           <h1 id="title" class="heading main" data-qa="page-title">Магазин аватаров</h1>
           <ul id="items">
-            <li class="item available">Аватар #1</li>
-            <li class="item available">Аватар #2</li>
-            <li class="item owned">Аватар #3</li>
+            <li class="item available">Дина-бот #1</li>
+            <li class="item available">Дина-бот #2</li>
+            <li class="item owned">Дина-бот #3</li>
           </ul>
           <button id="buy" disabled>Купить</button>
           <p id="secret" style="display:none">Скрытый текст</p>

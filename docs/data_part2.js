@@ -22,11 +22,11 @@ window.COURSE_MODULES.push(
 └── cypress/
     ├── e2e/                   # Файлы с тестами (*.cy.js)
     │   ├── lesson.cy.js ... lesson_data.cy.js
-    │   ├── poke.cy.js         # Сквозной E2E-тест покупки аватара
+    │   ├── dinabots.cy.js         # Сквозной E2E-тест покупки аватара
     │   ├── skelet.cy.js       # Пустой шаблон для нового теста
     │   └── tutorial_basics.cy.js  # Учебный зелёный тест с комментариями
     ├── fixtures/              # Статические фикстуры (example.json)
-    ├── helpers/               # Тестовые данные (default_data.json, pokemon_data.json)
+    ├── helpers/               # Тестовые данные (default_data.json, dinabots_data.json)
     ├── locators/              # CSS-селекторы страниц в JSON
     └── support/               # Общие настройки (e2e.js) и свои команды (commands.js)</code></pre>
 
@@ -61,7 +61,7 @@ npx cypress verify</code></pre>
     "cy:run": "cypress run --spec cypress/e2e/lesson_locators.cy.js",
     "cy:run:login": "cypress run --spec cypress/e2e/lesson_locators.cy.js",
     "cy:run:data": "cypress run --spec cypress/e2e/lesson_data.cy.js",
-    "cy:run:poke": "cypress run --spec cypress/e2e/poke.cy.js",
+    "cy:run:dinabots": "cypress run --spec cypress/e2e/dinabots.cy.js",
     "cy:run:lessons": "cypress run --spec \"cypress/e2e/lesson*.cy.js\"",
     "cy:run:tutorial": "cypress run --spec cypress/e2e/tutorial_basics.cy.js"
   },
@@ -78,16 +78,16 @@ npx cypress verify</code></pre>
     <tr><td><code>npm run cy:open</code></td><td>Графический интерфейс Cypress UI</td><td>При написании, отладке и пошаговом разборе тестов.</td></tr>
     <tr><td><code>npm run cy:run:tutorial</code></td><td><code>tutorial_basics.cy.js</code></td><td>Для обучения и самопроверки заданий 1–5 (все 4 теста зелёные).</td></tr>
     <tr><td><code>npm run cy:run:practice</code></td><td><code>practice_real_world.cy.js</code></td><td>Расширенная практика (6 готовых тестов + 3 шаблона <code>it.skip</code> для заданий 6–8).</td></tr>
-    <tr><td><code>npm run cy:run</code> / <code>cy:run:login</code></td><td><code>lesson_locators.cy.js</code></td><td>Основной набор для <code>login.qa.studio</code> (5 проходят, 6-й ловит баг сайта).</td></tr>
+    <tr><td><code>npm run cy:run</code> / <code>cy:run:login</code></td><td><code>lesson_locators.cy.js</code></td><td>Основной набор для <code>login.qa.skb</code> (5 проходят, 6-й ловит баг сайта).</td></tr>
     <tr><td><code>npm run cy:run:data</code></td><td><code>lesson_data.cy.js</code></td><td>Те же 6 кейсов с данными из <code>default_data.json</code>.</td></tr>
-    <tr><td><code>npm run cy:run:lessons</code></td><td>Все файлы <code>lesson*.cy.js</code></td><td>Массовый прогон уроков без <code>skelet.cy.js</code> и <code>poke.cy.js</code>.</td></tr>
-    <tr><td><code>npm run cy:run:poke</code></td><td><code>poke.cy.js</code></td><td>Сквозная покупка аватара на <code>pokemonbattle.ru</code> (нужны креды).</td></tr>
+    <tr><td><code>npm run cy:run:lessons</code></td><td>Все файлы <code>lesson*.cy.js</code></td><td>Массовый прогон уроков без <code>skelet.cy.js</code> и <code>dinabots.cy.js</code>.</td></tr>
+    <tr><td><code>npm run cy:run:dinabots</code></td><td><code>dinabots.cy.js</code></td><td>Сквозная покупка аватара на <code>dinabots.skb</code> (нужны креды).</td></tr>
   </tbody>
 </table>
 
 <div class="callout info">
   <strong>Зачем передавать <code>--spec</code> или использовать npm-скрипты?</strong><br>
-  Хотя шаблон <code>skelet.cy.js</code> уже исключён через <code>excludeSpecPattern</code> в <code>cypress.config.js</code>, без фильтра Cypress запустит сразу все наборы (и учебные, и <code>lesson_locators</code> с намеренно падающим кейсом №6, и <code>poke.cy.js</code>). Дополнительные флаги передаются через <code>--</code>, например: <code>npm run cy:run:login -- --headed</code>.
+  Хотя шаблон <code>skelet.cy.js</code> уже исключён через <code>excludeSpecPattern</code> в <code>cypress.config.js</code>, без фильтра Cypress запустит сразу все наборы (и учебные, и <code>lesson_locators</code> с намеренно падающим кейсом №6, и <code>dinabots.cy.js</code>). Дополнительные флаги передаются через <code>--</code>, например: <code>npm run cy:run:login -- --headed</code>.
 </div>
 
 <h2>4. Особенность терминала IDE на Windows (ELECTRON_RUN_AS_NODE)</h2>
@@ -107,12 +107,12 @@ module.exports = defineConfig({
     viewportHeight: 1080,
     viewportWidth: 1920,
     blockHosts: ["*mc.yandex.ru"],
-    baseUrl: "https://login.qa.studio",
+    baseUrl: "https://login.qa.skb/",
     excludeSpecPattern: ["**/skelet.cy.js"],
   },
 });</code></pre>
 
-<img src="assets/screenshots/baseUrl.jpg" alt="Настройка baseUrl в cypress.config.js" class="guide-img">
+<img src="assets/screenshots/baseUrl.svg" alt="Настройка baseUrl в cypress.config.js" class="guide-img">
 
 <ul>
   <li><code>baseUrl</code> — базовый URL сайта. Позволяет писать короткий вызов <code>cy.visit('/')</code> и переключать стенды в одном месте.</li>
@@ -128,7 +128,7 @@ video: true,                            // Запись видео при cypres
 screenshotsFolder: "cypress/screenshots" // Папка для скриншотов ошибок</code></pre>
 
 <h2>6. Секреты: cypress.env.json и cy.env()</h2>
-<p>Никогда не коммитьте реальные пароли в Git. В файле <code>cypress/helpers/pokemon_data.json</code> лежат только безопасные заглушки <code>"USER_LOGIN"</code> и <code>"USER_PASSWORD"</code>.</p>
+<p>Никогда не коммитьте реальные пароли в Git. В файле <code>cypress/helpers/dinabots_data.json</code> лежат только безопасные заглушки <code>"USER_LOGIN"</code> и <code>"USER_PASSWORD"</code>.</p>
 
 <div class="callout info">
   <strong>Изменение в Cypress 16.5.0:</strong> синхронный метод <code>Cypress.env('KEY')</code> удалён! Вместо него используется асинхронная команда <code>cy.env(['USER_LOGIN', 'USER_PASSWORD']).then(...)</code>.
@@ -142,8 +142,8 @@ screenshotsFolder: "cypress/screenshots" // Папка для скриншото
 
 <p>Передать реальные значения можно двумя способами:</p>
 <ol>
-  <li>Создать локальный файл <code>new_cypress/cypress.env.json</code> (он уже в <code>.gitignore</code>) с ключами <code>USER_LOGIN</code> и <code>USER_PASSWORD</code> и запускать <code>npm run cy:run:poke</code>.</li>
-  <li>Передать через CLI: <code>npm run cy:run:poke -- --env USER_LOGIN=mail@example.com,USER_PASSWORD=secret</code>.</li>
+  <li>Создать локальный файл <code>new_cypress/cypress.env.json</code> (он уже в <code>.gitignore</code>) с ключами <code>USER_LOGIN</code> и <code>USER_PASSWORD</code> и запускать <code>npm run cy:run:dinabots</code>.</li>
+  <li>Передать через CLI: <code>npm run cy:run:dinabots -- --env USER_LOGIN=mail@example.com,USER_PASSWORD=secret</code>.</li>
 </ol>
 
 <h2>7. Пошаговый гид по Cypress UI (npm run cy:open)</h2>
@@ -153,7 +153,7 @@ screenshotsFolder: "cypress/screenshots" // Папка для скриншото
   <li><strong>Экран Specs:</strong> кликните на <code>tutorial_basics.cy.js</code> или <code>lesson_locators.cy.js</code>.</li>
 </ol>
 
-<img src="assets/screenshots/Cypress_UI.jpg" alt="Интерфейс Cypress UI Test Runner" class="guide-img">
+<img src="assets/screenshots/Cypress_UI.svg" alt="Интерфейс Cypress UI Test Runner" class="guide-img">
 
 <ul>
   <li><strong>Command Log (слева):</strong> дерево <code>describe</code> → <code>it</code> → шаги (<code>VISIT</code>, <code>GET</code>, <code>TYPE</code>, <code>CLICK</code>, <code>ASSERT</code>) и перехваченные запросы.</li>
@@ -167,7 +167,7 @@ screenshotsFolder: "cypress/screenshots" // Папка для скриншото
   <strong>Запуск настоящего Cypress прямо из портала:</strong> выполните <code>npm run portal</code> в папке <code>new_cypress</code> и откройте <code>http://127.0.0.1:4173</code> — во вкладке <strong>«Симулятор Cypress»</strong> активируется панель реального запуска (с живым выводом, статусом прогона и просмотром скриншотов падений).
 </div>
 <p>Для отчётности и CI/CD используется консольный прогон <code>cypress run</code>:</p>
-<img src="assets/screenshots/Cypress_cli.jpg" alt="Вывод Cypress в терминале при запуске cypress run" class="guide-img">
+<img src="assets/screenshots/Cypress_cli.svg" alt="Вывод Cypress в терминале при запуске cypress run" class="guide-img">
 
 <h2>8. Чек-лист настройки локального окружения</h2>
 <p>Интерактивный симулятор учит основам, но настоящую специфику автоматизации (терминал, пути, переменные окружения, прокси и логи) можно освоить только на локально настроенном проекте. Отмечайте шаги по мере выполнения — прогресс сохраняется в браузере:</p>
@@ -203,7 +203,7 @@ screenshotsFolder: "cypress/screenshots" // Папка для скриншото
     <tr><td><code>bad option: --smoke-test</code> при запуске Cypress</td><td>Терминал Electron-IDE пробросил <code>ELECTRON_RUN_AS_NODE=1</code></td><td>Выполните <code>Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue</code></td></tr>
     <tr><td>HTTP <code>499</code> на стилях/скриптах в Chrome</td><td>Локальный антивирус/прокси (например, Kaspersky HTTPS-инспекция) обрывает запросы Chrome</td><td>Запускайте локально в <strong>Electron</strong> (в CI на <code>ubuntu-latest</code> Chrome работает чисто)</td></tr>
     <tr><td><code>No version of Cypress is installed</code></td><td>Бинарник Cypress не скачан в локальный кэш</td><td>Выполните <code>npx cypress install</code> и проверьте через <code>npx cypress verify</code></td></tr>
-    <tr><td><code>502 Bad Gateway</code> на <code>pokemonbattle.ru</code></td><td>Временная недоступность внешнего учебного сервера</td><td>Повторите прогон позже или отрабатывайте сценарии на <code>cy.intercept()</code> / мини-браузере</td></tr>
+    <tr><td><code>502 Bad Gateway</code> на <code>dinabots.skb</code></td><td>Временная недоступность внешнего учебного сервера</td><td>Повторите прогон позже или отрабатывайте сценарии на <code>cy.intercept()</code> / мини-браузере</td></tr>
     <tr><td>Логин/пароль попали в <code>default_data.json</code> или git</td><td>Хранение секретов в отслеживаемых файлах</td><td>Храните реальные учётные данные только в gitignored <code>cypress.env.json</code> и читайте через <code>cy.env([...])</code></td></tr>
   </tbody>
 </table>
@@ -213,7 +213,7 @@ screenshotsFolder: "cypress/screenshots" // Папка для скриншото
         id: "04-commands",
         number: "04",
         title: "Команды Cypress и разбор тестов проекта",
-        subtitle: "Справочник команд и проверок, кастомные команды, эволюция от lesson.cy.js к lesson_data.cy.js и разбор E2E-теста poke.cy.js",
+        subtitle: "Справочник команд и проверок, кастомные команды, эволюция от lesson.cy.js к lesson_data.cy.js и разбор E2E-теста dinabots.cy.js",
         readingTime: "15 мин",
         html: `
 <h2>1. Справочник основных команд Cypress</h2>
@@ -259,7 +259,7 @@ screenshotsFolder: "cypress/screenshots" // Папка для скриншото
 
 <div class="interactive-diagram" data-diagram-title="Поток перехвата сети cy.intercept()">
   <div class="diagram-nodes">
-    <button type="button" class="diagram-node active" data-title="1. Регистрация шпиона: cy.intercept()" data-desc="Перехватчик объявляется ДО действия, которое вызовет запрос. Cypress запоминает шаблон URL и вешает на него алиас через .as('payments')." data-code="cy.intercept('POST', 'https://lavka.pokemonbattle.ru/payments').as('payments');">1. Регистрация cy.intercept()</button>
+    <button type="button" class="diagram-node active" data-title="1. Регистрация шпиона: cy.intercept()" data-desc="Перехватчик объявляется ДО действия, которое вызовет запрос. Cypress запоминает шаблон URL и вешает на него алиас через .as('payments')." data-code="cy.intercept('POST', 'https://lavka.dinabots.skb/payments').as('payments');">1. Регистрация cy.intercept()</button>
     <button type="button" class="diagram-node" data-title="2. Действие пользователя: .click()" data-desc="Тест нажимает кнопку отправки формы или оплаты. В этот момент браузер формирует и отправляет сетевой запрос на сервер." data-code="cy.get(poke_page.threeds_submit)&#10;  .should('not.have.class', 'disable')&#10;  .click();">2. Действие .click()</button>
     <button type="button" class="diagram-node" data-title="3. Перехват XHR / Fetch в прокси Cypress" data-desc="Локальный прокси Cypress перехватывает подходящий запрос, может проверить тело req.body, подменить ответ (stub) или просто пропустить его к реальному серверу." data-code="cy.intercept('POST', '**/luhn_check', (req) =&gt; {&#10;  if (req.body?.card_number === poke_data.card_number) {&#10;    req.alias = 'luhnCheckValid';&#10;  }&#10;});">3. Перехват XHR/Fetch</button>
     <button type="button" class="diagram-node" data-title="4. Синхронизация и проверка: cy.wait('@alias')" data-desc="Вместо ненадёжной паузы cy.wait(5000) тест ждёт ровно завершения нужного запроса и проверяет HTTP-статус ответа сервера." data-code="cy.wait('@payments')&#10;  .its('response.statusCode')&#10;  .should('eq', 200);">4. Ожидание cy.wait('@alias')</button>
@@ -269,19 +269,19 @@ screenshotsFolder: "cypress/screenshots" // Папка для скриншото
 
 <pre><code class="language-js">// cypress/support/commands.js
 Cypress.Commands.add("logout", () =&gt; {
-  cy.request("GET", "https://api.pokemonbattle.me/v2/pokemons?page=1").then((response) =&gt; {
+  cy.request("GET", "https://api.dinabots.skb/v2/dinabots?page=1").then((response) =&gt; {
     expect(response.status).to.eq(200);
   });
 });</code></pre>
 
-<h2>2. Эволюция тестов login.qa.studio: от простого к поддерживаемому</h2>
+<h2>2. Эволюция тестов login.qa.skb: от простого к поддерживаемому</h2>
 <div class="callout tip">
   <strong>Путь рефакторинга в папке <code>cypress/e2e/</code>:</strong><br>
   <code>lesson.cy.js</code> (всё внутри <code>it</code>) → <code>lesson_baseUrl.cy.js</code> (домен вынесен в конфиг) → <code>lesson_before.cy.js</code> (старт в <code>beforeEach</code>) → <code>lesson_after.cy.js</code> (общий финал в <code>afterEach</code>) → <code>lesson_locators.cy.js</code> (локаторы в JSON + 6 кейсов) → <code>lesson_data.cy.js</code> (данные в JSON).
 </div>
 
 <ol>
-  <li><strong><code>lesson.cy.js</code>:</strong> 4 теста, в каждом повторяется полный URL <code>https://login.qa.studio</code>, проверка цвета кнопки и финал с крестиком.</li>
+  <li><strong><code>lesson.cy.js</code>:</strong> 4 теста, в каждом повторяется полный URL <code>https://login.qa.skb/</code>, проверка цвета кнопки и финал с крестиком.</li>
   <li><strong><code>lesson_baseUrl.cy.js</code>:</strong> адрес вынесен в <code>cypress.config.js</code>, везде используется <code>cy.visit('/')</code>.</li>
   <li><strong><code>lesson_before.cy.js</code>:</strong> открытие сайта и проверка цвета ссылки <code>#forgotEmailButton</code> вынесены в <code>beforeEach</code>.</li>
   <li><strong><code>lesson_after.cy.js</code>:</strong> проверка видимости кнопки закрытия вынесена в <code>afterEach</code>.</li>
@@ -289,28 +289,28 @@ Cypress.Commands.add("logout", () =&gt; {
   <li><strong><code>lesson_data.cy.js</code>:</strong> все тестовые логины и пароли вынесены в <code>cypress/helpers/default_data.json</code>.</li>
 </ol>
 
-<img src="assets/screenshots/hooks.jpg" alt="Хуки beforeEach и afterEach в lesson_locators.cy.js" class="guide-img">
-<img src="assets/screenshots/locators.jpg" alt="Локаторы в JSON-файлах" class="guide-img">
-<img src="assets/screenshots/user_data.jpg" alt="Тестовые данные в default_data.json" class="guide-img">
+<img src="assets/screenshots/hooks.svg" alt="Хуки beforeEach и afterEach в lesson_locators.cy.js" class="guide-img">
+<img src="assets/screenshots/locators.svg" alt="Локаторы в JSON-файлах" class="guide-img">
+<img src="assets/screenshots/user_data.svg" alt="Тестовые данные в default_data.json" class="guide-img">
 
-<h3>Почему 6-й кейс (GerMan@Dolnikov.ru) падает?</h3>
-<p>По стандарту email не чувствителен к регистру: сайт должен приводить <code>GerMan@Dolnikov.ru</code> к строчным буквам и пускать пользователя. На учебном стенде <code>login.qa.studio</code> в этом месте намеренно оставлен баг — сервер отвечает <em>«Такого логина или пароля нет»</em>, поэтому 6-й тест падает и подтверждает, что автотест ловит реальную ошибку.</p>
+<h3>Почему 6-й кейс (StUdEnT@qa.skb) падает?</h3>
+<p>По стандарту email не чувствителен к регистру: сайт должен приводить <code>StUdEnT@qa.skb</code> к строчным буквам и пускать пользователя. На учебном стенде <code>login.qa.skb</code> в этом месте намеренно оставлен баг — сервер отвечает <em>«Такого логина или пароля нет»</em>, поэтому 6-й тест падает и подтверждает, что автотест ловит реальную ошибку.</p>
 
-<h2>3. Разбор сквозного E2E-теста poke.cy.js</h2>
-<p>Файл <code>cypress/e2e/poke.cy.js</code> проверяет покупку аватара тренера на <code>https://pokemonbattle.ru</code>:</p>
+<h2>3. Разбор сквозного E2E-теста dinabots.cy.js</h2>
+<p>Файл <code>cypress/e2e/dinabots.cy.js</code> проверяет покупку дина-бота на <code>https://dinabots.skb/</code>:</p>
 <ol>
   <li><strong>Секреты через <code>cy.env</code>:</strong> читает <code>USER_LOGIN</code> и <code>USER_PASSWORD</code>, а если они не заданы — берёт заглушки через <code>||</code>. Пароль вводится с <code>{ log: false }</code>.</li>
   <li><strong>Выбор аватара:</strong> переход по <code>[data-qa="shop"]</code>, проверка URL <code>/shop</code> и клик по первой доступной кнопке <code>.first().click()</code>.</li>
   <li><strong>Защита от гонки запросов <code>/luhn_check</code>:</strong> при вводе номера карты фронтенд шлёт <code>POST /luhn_check</code> на каждую цифру. Ранние ответы <code>400</code> для неполного номера могут прийти позже ответа <code>200</code> для 16 цифр и снова заблокировать кнопку оплаты. Поэтому тест вводит номер с <code>{ delay: 60 }</code>, вешает условный алиас <code>req.alias = 'luhnCheckValid'</code> только на запрос с полным номером карты (проверка <code>body?.card_number === poke_data.card_number</code>), вызывает <code>.blur()</code> на имени держателя карты и дожидается ответа <code>200</code>.</li>
   <li><strong>3DS и финал <code>/payments</code>:</strong> ввод 3DS-кода <code>56456</code>, ожидание <code>cy.wait('@payments').its('response.statusCode').should('eq', 200)</code>, проверка URL <code>/payment_success</code> и текста <em>«Покупка прошла успешно»</em>.</li>
 </ol>
-<pre><code class="language-js">cy.intercept("POST", "https://lavka.pokemonbattle.ru/luhn_check", (req) =&gt; {
+<pre><code class="language-js">cy.intercept("POST", "https://lavka.dinabots.skb/luhn_check", (req) =&gt; {
   const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body;
   if (body?.card_number === poke_data.card_number) {
     req.alias = "luhnCheckValid";
   }
 });
-cy.intercept("POST", "https://lavka.pokemonbattle.ru/payments").as("payments");
+cy.intercept("POST", "https://lavka.dinabots.skb/payments").as("payments");
 
 cy.get(poke_page.card_number).type(poke_data.card_number, { delay: 60 });
 cy.wait("@luhnCheckValid").its("response.statusCode").should("eq", 200);
@@ -345,7 +345,7 @@ cy.url().should("include", "/terms");</code></pre>
   cy.get("#email").type("user@example.com");
   cy.get("#submit").click();
 });</code></pre>
-<p>В <code>poke.cy.js</code> интерфейс остаётся на <code>pokemonbattle.ru</code>, а запросы на <code>lavka.pokemonbattle.ru</code> идут в фоне, поэтому <code>cy.origin()</code> там не нужен.</p>
+<p>В <code>dinabots.cy.js</code> интерфейс остаётся на <code>dinabots.skb</code>, а запросы на <code>lavka.dinabots.skb</code> идут в фоне, поэтому <code>cy.origin()</code> там не нужен.</p>
 
 <h3>1.3. Встроенные фреймы (&lt;iframe&gt;) и CAPTCHA</h3>
 <ul>
@@ -363,7 +363,7 @@ cy.url().should("include", "/terms");</code></pre>
 <h3>1.5. Прокси Cypress и перехват HTTPS антивирусом (реальный случай проекта)</h3>
 <div class="callout warn">
   <strong>Кейс из этого репозитория (Chrome + Kaspersky на Windows):</strong><br>
-  При запуске <code>npm run cy:run:login -- --browser chrome</code> тесты падали ещё в <code>beforeEach</code> с ошибкой <code>expected rgb(0, 0, 0) to equal rgb(0, 85, 152)</code>. HTML-документ <code>login.qa.studio</code> приходил со статусом <code>200</code>, но CSS и JS (<code>src/styles.css</code>, <code>src/script.js</code>) через локальный прокси Cypress блокировались антивирусом с HTTP <strong>499</strong> («Обнаружена проблема при проверке сертификата»).<br>
+  При запуске <code>npm run cy:run:login -- --browser chrome</code> тесты падали ещё в <code>beforeEach</code> с ошибкой <code>expected rgb(0, 0, 0) to equal rgb(0, 85, 152)</code>. HTML-документ <code>login.qa.skb</code> приходил со статусом <code>200</code>, но CSS и JS (<code>src/styles.css</code>, <code>src/script.js</code>) через локальный прокси Cypress блокировались антивирусом с HTTP <strong>499</strong> («Обнаружена проблема при проверке сертификата»).<br>
   Флаг <code>chromeWebSecurity: false</code> здесь не помогает — используйте встроенный <strong>Electron</strong> по умолчанию или добавьте исключение для прокси Cypress.
 </div>
 
@@ -385,7 +385,7 @@ cy.get("#messageHeader").then(($el) =&gt; {
 cy.wait(5000);
 
 // ✅ Правильно: ждите событие DOM через .should() или сетевой запрос через cy.intercept()
-cy.intercept("POST", "https://lavka.pokemonbattle.ru/payments").as("payments");
+cy.intercept("POST", "https://lavka.dinabots.skb/payments").as("payments");
 cy.get(poke_page.threeds_submit).click();
 cy.wait("@payments").its("response.statusCode").should("eq", 200);</code></pre>
 
@@ -431,19 +431,19 @@ npm run cy:run:tutorial</code></pre>
 <h3>Задание 1. Добавить проверку и новый кейс в tutorial_basics.cy.js</h3>
 <p><strong>Файл:</strong> <code>new_cypress/cypress/e2e/tutorial_basics.cy.js</code></p>
 <ol>
-  <li>В тесте успешного входа (или в <code>beforeEach</code>) проверьте ссылку <code>a.link</code> внизу страницы: она должна быть видима (<code>be.visible</code>) и иметь атрибут <code>href</code> со значением <code>'https://qa.studio/'</code>.</li>
-  <li>В массив <code>negativeCases</code> добавьте ещё один кейс — неверный логин <code>wrong@dolnikov.ru</code> с верным паролем <code>credentials.validPasswords[0]</code> и ожидаемым текстом <code>'Такого логина или пароля нет'</code>.</li>
+  <li>В тесте успешного входа (или в <code>beforeEach</code>) проверьте ссылку <code>a.link</code> внизу страницы: она должна быть видима (<code>be.visible</code>) и иметь атрибут <code>href</code> со значением <code>'https://qa.skb/'</code>.</li>
+  <li>В массив <code>negativeCases</code> добавьте ещё один кейс — неверный логин <code>wrong@qa.skb</code> с верным паролем <code>credentials.validPasswords[0]</code> и ожидаемым текстом <code>'Такого логина или пароля нет'</code>.</li>
   <li>Запустите <code>npm run cy:run:tutorial</code> и убедитесь, что прошли уже 5 тестов.</li>
 </ol>
 <details>
   <summary>Подсказка и решение</summary>
   <pre><code class="language-js">// Проверка ссылки:
-cy.get("a.link").should("be.visible").and("have.attr", "href", "https://qa.studio/");
+cy.get("a.link").should("be.visible").and("have.attr", "href", "https://qa.skb/");
 
 // Новый объект в массиве negativeCases:
 {
   name: "неверный логин",
-  email: "wrong@dolnikov.ru",
+  email: "wrong@qa.skb",
   password: credentials.validPasswords[0],
   expectedText: "Такого логина или пароля нет",
 }</code></pre>
@@ -584,7 +584,7 @@ describe("Проверка восстановления пароля", () =&gt; 
   const badEmails = ["plainaddress", "user@", "@domain.ru"];
   badEmails.forEach((badEmail) =&gt; {
     cy.get(main_page.email).type(badEmail);
-    cy.get(main_page.password).type("iLoveqastudio1");
+    cy.get(main_page.password).type("SkbPass2026!");
     cy.get(main_page.login_button).click();
     cy.get(result_page.title).should("be.visible").and("contain.text", "Нужно исправить проблему валидации");
     cy.get(result_page.close).click();
@@ -671,7 +671,7 @@ window.COURSE_QUIZZES["03-setup-ui"] = [
 
 window.COURSE_QUIZZES["04-commands"] = [
     {
-        question: "Для чего в poke.cy.js при вводе пароля передают опцию { log: false }?",
+        question: "Для чего в dinabots.cy.js при вводе пароля передают опцию { log: false }?",
         options: [
             "Чтобы ускорить ввод символов",
             "Чтобы скрыть значение пароля в Command Log и на скриншотах",
@@ -682,7 +682,7 @@ window.COURSE_QUIZZES["04-commands"] = [
         explanation: "Опция { log: false } маскирует чувствительные данные в журнале команд Cypress и на скриншотах ошибок."
     },
     {
-        question: "Зачем в poke.cy.js при вводе номера карты используют { delay: 60 } и условный алиас luhnCheckValid?",
+        question: "Зачем в dinabots.cy.js при вводе номера карты используют { delay: 60 } и условный алиас luhnCheckValid?",
         options: [
             "Чтобы обойти CAPTCHA на странице оплаты",
             "Чтобы избежать гонки запросов /luhn_check на каждое нажатие клавиши и дождаться ответа 200 для полного номера",
@@ -697,11 +697,11 @@ window.COURSE_QUIZZES["04-commands"] = [
         options: [
             "В тесте перепутан селектор поля пароля",
             "Cypress не поддерживает заглавные буквы в .type()",
-            "На учебном сайте login.qa.studio есть баг: email не приводится к нижнему регистру, и тест честно его ловит",
+            "На учебном сайте login.qa.skb есть баг: email не приводится к нижнему регистру, и тест честно его ловит",
             "Не настроен baseUrl в cypress.config.js"
         ],
         correctIndex: 2,
-        explanation: "Тест ожидает успешный вход для GerMan@Dolnikov.ru, но сайт возвращает ошибку «Такого логина или пароля нет», что фиксирует реальный баг."
+        explanation: "Тест ожидает успешный вход для StUdEnT@qa.skb, но сайт возвращает ошибку «Такого логина или пароля нет», что фиксирует реальный баг."
     },
     {
         question: "Что делает команда cy.wait('@payments') после cy.intercept(...).as('payments')?",
@@ -841,10 +841,10 @@ Cypress.Commands.add("loginBySession", (email, password) =&gt; {
 </div>
 
 <h2>2. Моки и стабы сети (Stubbing) через cy.intercept()</h2>
-<p>Команду <code>cy.intercept()</code> можно использовать не только для прослушивания реального бэкенда (как в <code>poke.cy.js</code>), но и для <strong>подмены (stubbing)</strong> ответа сервера. Это незаменимо, когда нужно проверить редкую ошибку <code>500</code>, таймаут или готовый JSON из <code>cypress/fixtures/example.json</code> без падения реального сервера.</p>
+<p>Команду <code>cy.intercept()</code> можно использовать не только для прослушивания реального бэкенда (как в <code>dinabots.cy.js</code>), но и для <strong>подмены (stubbing)</strong> ответа сервера. Это незаменимо, когда нужно проверить редкую ошибку <code>500</code>, таймаут или готовый JSON из <code>cypress/fixtures/example.json</code> без падения реального сервера.</p>
 
 <pre><code class="language-js">// 1. Имитация ошибки сервера 500 при оплате
-cy.intercept("POST", "https://lavka.pokemonbattle.ru/payments", {
+cy.intercept("POST", "https://lavka.dinabots.skb/payments", {
   statusCode: 500,
   body: { status: "error", message: "Платёжный шлюз временно недоступен" },
 }).as("paymentsError");
@@ -864,7 +864,7 @@ cy.intercept("GET", "**/api/v2/profile", {
 
 <h2>3. Идемпотентность тестовых данных (почему важен чистый стейт)</h2>
 <p><strong>Идемпотентный тест</strong> можно запускать 100 раз подряд — и каждый раз он даст одинаковый результат, не ломая окружение для следующего запуска.</p>
-<p>Посмотрите на <code>new_cypress/cypress/e2e/poke.cy.js</code>: локатор <code>available_avatar_buy</code> выбирает доступный для покупки аватар (<code>.shop__item.available &gt; .shop__button</code>). Как только тест успешно покупает аватар, этот аватар перестаёт быть <code>.available</code> — состояние аккаунта мутировало! Если на тестовом аккаунте закончатся доступные аватары или баланс, следующий запуск упадёт не из-за бага, а из-за истощённых данных.</p>
+<p>Посмотрите на <code>new_cypress/cypress/e2e/dinabots.cy.js</code>: локатор <code>available_avatar_buy</code> выбирает доступный для покупки аватар (<code>.shop__item.available &gt; .shop__button</code>). Как только тест успешно покупает аватар, этот аватар перестаёт быть <code>.available</code> — состояние аккаунта мутировало! Если на тестовом аккаунте закончатся доступные аватары или баланс, следующий запуск упадёт не из-за бага, а из-за истощённых данных.</p>
 <ul>
   <li><strong>Создавайте и очищайте данные через API</strong> в <code>beforeEach</code> / <code>afterEach</code> (или через <code>cy.request</code>), чтобы каждый прогон начинался с предсказуемого состояния.</li>
   <li><strong>Выделяйте отдельных тестовых пользователей</strong> для параллельных или ночных CI-прогонов, чтобы тесты не конфликтовали за один аккаунт.</li>
@@ -909,16 +909,16 @@ jobs:
           npm run cy:run:tutorial -- --browser chrome
           npm run cy:run:practice -- --browser chrome
           npm run cy:run:ts -- --browser chrome
-      - name: Run Pokemon Battle E2E in Chrome (when secrets are configured)
+      - name: Run dinabots Battle E2E in Chrome (when secrets are configured)
         working-directory: new_cypress
         env:
-          CYPRESS_USER_LOGIN: \${{ secrets.POKE_USER_LOGIN }}
-          CYPRESS_USER_PASSWORD: \${{ secrets.POKE_USER_PASSWORD }}
+          CYPRESS_USER_LOGIN: \${{ secrets.DINABOTS_USER_LOGIN }}
+          CYPRESS_USER_PASSWORD: \${{ secrets.DINABOTS_USER_PASSWORD }}
         run: |
           if [ -n "$CYPRESS_USER_LOGIN" ] &amp;&amp; [ -n "$CYPRESS_USER_PASSWORD" ]; then
-            npm run cy:run:poke -- --browser chrome
+            npm run cy:run:dinabots -- --browser chrome
           else
-            echo "Skipping poke.cy.js: POKE_USER_LOGIN / POKE_USER_PASSWORD secrets are not set."
+            echo "Skipping dinabots.cy.js: DINABOTS_USER_LOGIN / DINABOTS_USER_PASSWORD secrets are not set."
           fi
       - name: Upload screenshots and videos on failure
         if: failure()
@@ -980,12 +980,12 @@ window.COURSE_QUIZZES["07-pro-qa"] = [
         explanation: "Передача объекта ответа { statusCode: 500, body: ... } превращает cy.intercept() в стаб и возвращает браузеру нужную ошибку без реального падения бэкенда."
     },
     {
-        question: "Почему тест poke.cy.js не является полностью идемпотентным при многократных запусках на одном аккаунте?",
+        question: "Почему тест dinabots.cy.js не является полностью идемпотентным при многократных запусках на одном аккаунте?",
         options: [
             "Потому что в нём используется cy.env()",
             "Потому что покупка аватара меняет состояние аккаунта — купленный аватар перестаёт быть .available",
             "Потому что в нём используется стрелочная функция",
-            "Потому что baseUrl не задан для pokemonbattle.ru"
+            "Потому что baseUrl не задан для dinabots.skb"
         ],
         correctIndex: 1,
         explanation: "Каждая успешная покупка мутирует стейт аккаунта; без очистки или пополнения данных доступные аватары рано или поздно закончатся."
@@ -993,7 +993,7 @@ window.COURSE_QUIZZES["07-pro-qa"] = [
     {
         question: "Как безопасно передать USER_LOGIN в GitHub Actions, чтобы cy.env(['USER_LOGIN']) увидел переменную?",
         options: [
-            "Записать пароль прямо в pokemon_data.json и закоммитить",
+            "Записать пароль прямо в dinabots_data.json и закоммитить",
             "Задать переменную окружения CYPRESS_USER_LOGIN из secrets репозитория",
             "Передать её в .gitignore",
             "Записать в package.json в блок allowScripts"
@@ -1032,7 +1032,7 @@ window.COURSE_GLOSSARY = [
         term: "Chainer",
         category: "Архитектура Cypress",
         definition: "Объект цепочки, который возвращают команды Cypress. Именно из-за него нельзя присвоить const x = cy.get('#id').text(), а нужно использовать .then().",
-        example: "cy.get('#mail').should('be.visible').type('german@dolnikov.ru')"
+        example: "cy.get('#mail').should('be.visible').type('student@qa.skb')"
     },
     {
         term: "Assertion",
@@ -1074,7 +1074,7 @@ window.COURSE_GLOSSARY = [
         term: "Flaky-тест",
         category: "Качество тестов",
         definition: "Нестабильный тест, который периодически падает и проходит на неизменном коде из-за гонок запросов, анимаций или жёстких пауз cy.wait(5000).",
-        example: "В poke.cy.js гонка /luhn_check решена через { delay: 60 } и условный алиас."
+        example: "В dinabots.cy.js гонка /luhn_check решена через { delay: 60 } и условный алиас."
     },
     {
         term: "cy.session()",
@@ -1095,7 +1095,7 @@ window.JS_PRESETS.push({
     title: "5. try/catch, JSON.parse и проверка API",
     description: "Безопасный разбор JSON-строки ответа сервера и обработка ошибок через try / catch",
     code: `// Имитируем сырую JSON-строку, которая могла прийти в теле HTTP-ответа
-const rawResponse = '{"status":"ok","user":{"email":"german@dolnikov.ru","role":"student"}}';
+const rawResponse = '{"status":"ok","user":{"email":"student@qa.skb","role":"student"}}';
 const brokenResponse = "{status: broken json";
 
 function parseApiResponse(rawText) {
@@ -1123,7 +1123,7 @@ window.COURSE_EXAM = [
             "Чтобы Cypress отказался запускаться без ключа --browser",
             "Чтобы пустой шаблон skelet.cy.js с адресом 'ДОМЕН' не запускался при общем прогоне без --spec",
             "Чтобы автоматически удалять файлы в cypress/helpers/",
-            "Эта настройка нужна только для работы poke.cy.js"
+            "Эта настройка нужна только для работы dinabots.cy.js"
         ],
         correctIndex: 1,
         explanation: "excludeSpecPattern оставляет шаблон skelet.cy.js в папке для самостоятельных заданий, но исключает его из случайного запуска при общем прогоне."
@@ -1213,7 +1213,7 @@ window.COURSE_EXAM = [
         options: [
             "Чтобы сохранить пароль в cookies",
             "Чтобы закрыть модальное окно результата и проверить его скрытие после каждого теста",
-            "Чтобы перезапустить сервер login.qa.studio",
+            "Чтобы перезапустить сервер login.qa.skb",
             "Чтобы очистить папку screenshots"
         ],
         correctIndex: 1,
@@ -1222,7 +1222,7 @@ window.COURSE_EXAM = [
     {
         moduleId: "04-commands",
         moduleLabel: "04. Команды и примеры",
-        question: "Какую проблему в poke.cy.js решает комбинация { delay: 60 } и условного алиаса req.alias = 'luhnCheckValid'?",
+        question: "Какую проблему в dinabots.cy.js решает комбинация { delay: 60 } и условного алиаса req.alias = 'luhnCheckValid'?",
         options: [
             "Обходит 3DS-подтверждение на сервере",
             "Устраняет гонку запросов /luhn_check при быстром вводе номера карты",
@@ -1248,7 +1248,7 @@ window.COURSE_EXAM = [
     {
         moduleId: "05-limitations",
         moduleLabel: "05. Ограничения и ошибки",
-        question: "Почему запуск --browser chrome против login.qa.studio может падать на Windows с цветом кнопки rgb(0, 0, 0)?",
+        question: "Почему запуск --browser chrome против login.qa.skb может падать на Windows с цветом кнопки rgb(0, 0, 0)?",
         options: [
             "На сайте отсутствует кнопка #forgotEmailButton",
             "Антивирус (например, Kaspersky) перехватывает HTTPS через прокси Cypress и блокирует CSS/JS со статусом 499",
@@ -1266,7 +1266,7 @@ window.COURSE_EXAM = [
             "tutorial_basics.cy.js не использует cy.visit('/')",
             "tutorial_basics.cy.js содержит только проходящие зелёные тесты (без падающего кейса с регистром) и подробные комментарии",
             "tutorial_basics.cy.js запускается только в Chrome",
-            "tutorial_basics.cy.js тестирует сайт pokemonbattle.ru"
+            "tutorial_basics.cy.js тестирует сайт dinabots.skb"
         ],
         correctIndex: 1,
         explanation: "Учебный файл tutorial_basics.cy.js специально сделан полностью зелёным (4 passing) для безопасной практики новичков."
@@ -1562,8 +1562,8 @@ window.JS_PRESETS.push(
   }
 }
 
-const loginPage = new LoginPage("https://login.qa.studio");
-loginPage.describeStep("german@dolnikov.ru");`
+const loginPage = new LoginPage("https://login.qa.skb/");
+loginPage.describeStep("student@qa.skb");`
     },
     {
         id: "promise-async-await",
@@ -1579,7 +1579,7 @@ loginPage.describeStep("german@dolnikov.ru");`
   });
 }
 
-fakeApiLogin("german@dolnikov.ru")
+fakeApiLogin("student@qa.skb")
   .then((res) => {
     console.log("Успех:", res.status, res.message);
     return fakeApiLogin("invalid-email");
@@ -1627,9 +1627,9 @@ window.CY_CHALLENGES = [
     {
         id: "ch-login-success",
         title: "1. Успешный вход",
-        description: "Откройте '/', введите логин 'german@dolnikov.ru' в #mail и пароль 'iLoveqastudio1' в #pass, нажмите #loginButton и проверьте, что #messageHeader видим и содержит 'Авторизация прошла успешно'.",
+        description: "Откройте '/', введите логин 'student@qa.skb' в #mail и пароль 'SkbPass2026!' в #pass, нажмите #loginButton и проверьте, что #messageHeader видим и содержит 'Авторизация прошла успешно'.",
         starterCode: `cy.visit('/');
-cy.get('#mail').type('german@dolnikov.ru');
+cy.get('#mail').type('student@qa.skb');
 // Допишите ввод пароля, клик по #loginButton и проверку #messageHeader`,
         rules: {
             requirePass: true,
@@ -1657,9 +1657,9 @@ cy.get('#loginButton').should('be.disabled');
     {
         id: "ch-wrong-pass",
         title: "3. Неверный пароль",
-        description: "Откройте '/', введите 'german@dolnikov.ru' и неверный пароль 'wrong123', нажмите #loginButton и проверьте текст 'Такого логина или пароля нет' в #messageHeader.",
+        description: "Откройте '/', введите 'student@qa.skb' и неверный пароль 'wrong123', нажмите #loginButton и проверьте текст 'Такого логина или пароля нет' в #messageHeader.",
         starterCode: `cy.visit('/');
-cy.get('#mail').type('german@dolnikov.ru');
+cy.get('#mail').type('student@qa.skb');
 cy.get('#pass').type('wrong123');
 // Нажмите #loginButton и проверьте сообщение об ошибке`,
         rules: {
@@ -1673,10 +1673,10 @@ cy.get('#pass').type('wrong123');
     {
         id: "ch-close-modal",
         title: "4. Закрытие окна результата",
-        description: "Выполните успешный вход ('german@dolnikov.ru' / 'iLoveqastudio1'), затем нажмите на крестик #exitMessageButton и проверьте, что #messageHeader скрылся (not.be.visible).",
+        description: "Выполните успешный вход ('student@qa.skb' / 'SkbPass2026!'), затем нажмите на крестик #exitMessageButton и проверьте, что #messageHeader скрылся (not.be.visible).",
         starterCode: `cy.visit('/');
-cy.get('#mail').type('german@dolnikov.ru');
-cy.get('#pass').type('iLoveqastudio1');
+cy.get('#mail').type('student@qa.skb');
+cy.get('#pass').type('SkbPass2026!');
 cy.get('#loginButton').click();
 cy.get('#messageHeader').should('be.visible');
 // Закройте окно через #exitMessageButton и проверьте not.be.visible`,
@@ -1690,10 +1690,10 @@ cy.get('#messageHeader').should('be.visible');
     {
         id: "ch-wrong-login",
         title: "5. Неверный логин и верный пароль",
-        description: "Откройте '/', введите неверный логин 'man@dolnikov.ru' и верный пароль 'iLoveqastudio1', нажмите #loginButton и проверьте, что #messageHeader содержит 'Такого логина или пароля нет'.",
+        description: "Откройте '/', введите неверный логин 'other@qa.skb' и верный пароль 'SkbPass2026!', нажмите #loginButton и проверьте, что #messageHeader содержит 'Такого логина или пароля нет'.",
         starterCode: `cy.visit('/');
-cy.get('#mail').type('man@dolnikov.ru');
-// TODO: введите верный пароль 'iLoveqastudio1', кликните #loginButton и проверьте #messageHeader`,
+cy.get('#mail').type('other@qa.skb');
+// TODO: введите верный пароль 'SkbPass2026!', кликните #loginButton и проверьте #messageHeader`,
         rules: {
             requirePass: true,
             expectedUrlIncludes: "/",
@@ -1705,10 +1705,10 @@ cy.get('#mail').type('man@dolnikov.ru');
     {
         id: "ch-no-at-validation",
         title: "6. Валидация email без символа @",
-        description: "Откройте '/', введите некорректный email 'germandolnikov.ru' (без @) и пароль 'iLoveqastudio1', нажмите #loginButton и проверьте сообщение 'Нужно исправить проблему валидации'.",
+        description: "Откройте '/', введите некорректный email 'studentqa.skb' (без @) и пароль 'SkbPass2026!', нажмите #loginButton и проверьте сообщение 'Нужно исправить проблему валидации'.",
         starterCode: `cy.visit('/');
-cy.get('#mail').type('germandolnikov.ru');
-// TODO: введите пароль 'iLoveqastudio1', нажмите #loginButton и проверьте #messageHeader`,
+cy.get('#mail').type('studentqa.skb');
+// TODO: введите пароль 'SkbPass2026!', нажмите #loginButton и проверьте #messageHeader`,
         rules: {
             requirePass: true,
             expectedUrlIncludes: "/",
@@ -1732,9 +1732,9 @@ cy.get('#mail').type('germandolnikov.ru');
     {
         id: "ch-button-enable",
         title: "8. Разблокировка кнопки после ввода обоих полей",
-        description: "Откройте '/', введите email 'german@dolnikov.ru', проверьте, что #loginButton пока be.disabled, затем введите пароль 'iLoveqastudio1' и проверьте, что кнопка стала not.be.disabled.",
+        description: "Откройте '/', введите email 'student@qa.skb', проверьте, что #loginButton пока be.disabled, затем введите пароль 'SkbPass2026!' и проверьте, что кнопка стала not.be.disabled.",
         starterCode: `cy.visit('/');
-cy.get('#mail').type('german@dolnikov.ru');
+cy.get('#mail').type('student@qa.skb');
 cy.get('#loginButton').should('be.disabled');
 // TODO: введите пароль в #pass и проверьте #loginButton с not.be.disabled`,
         rules: {
@@ -1747,9 +1747,9 @@ cy.get('#loginButton').should('be.disabled');
     {
         id: "ch-masked-password",
         title: "9. Безопасный ввод пароля с { log: false }",
-        description: "Откройте '/', введите 'german@dolnikov.ru', введите пароль 'iLoveqastudio1' с опцией { log: false }, нажмите #loginButton и проверьте 'Авторизация прошла успешно'.",
+        description: "Откройте '/', введите 'student@qa.skb', введите пароль 'SkbPass2026!' с опцией { log: false }, нажмите #loginButton и проверьте 'Авторизация прошла успешно'.",
         starterCode: `cy.visit('/');
-cy.get('#mail').type('german@dolnikov.ru');
+cy.get('#mail').type('student@qa.skb');
 // TODO: введите пароль с { log: false }, кликните #loginButton и проверьте #messageHeader`,
         rules: {
             requirePass: true,
@@ -1761,11 +1761,11 @@ cy.get('#mail').type('german@dolnikov.ru');
     },
     {
         id: "ch-lowercase-bug",
-        title: "10. Охота на баг с регистром (GerMan@Dolnikov.ru)",
-        description: "На стенде email не приводится к нижнему регистру. Откройте '/', введите 'GerMan@Dolnikov.ru' и 'iLoveqastudio1', нажмите #loginButton и зафиксируйте текущее сообщение 'Такого логина или пароля нет'.",
+        title: "10. Охота на баг с регистром (StUdEnT@qa.skb)",
+        description: "На стенде email не приводится к нижнему регистру. Откройте '/', введите 'StUdEnT@qa.skb' и 'SkbPass2026!', нажмите #loginButton и зафиксируйте текущее сообщение 'Такого логина или пароля нет'.",
         starterCode: `cy.visit('/');
-cy.get('#mail').type('GerMan@Dolnikov.ru');
-cy.get('#pass').type('iLoveqastudio1');
+cy.get('#mail').type('StUdEnT@qa.skb');
+cy.get('#pass').type('SkbPass2026!');
 // TODO: нажмите #loginButton и проверьте сообщение в #messageHeader`,
         rules: {
             requirePass: true,
@@ -1790,7 +1790,7 @@ cy.get('#pass').type('iLoveqastudio1');
     {
         id: "ch-forgot-valid",
         title: "12. Восстановление пароля: валидный email",
-        description: "Откройте '/', нажмите #forgotEmailButton, введите валидный email 'german@dolnikov.ru' в #mailForgot, нажмите #restoreEmailButton и проверьте сообщение 'Успешно отправили пароль на e-mail'.",
+        description: "Откройте '/', нажмите #forgotEmailButton, введите валидный email 'student@qa.skb' в #mailForgot, нажмите #restoreEmailButton и проверьте сообщение 'Успешно отправили пароль на e-mail'.",
         starterCode: `cy.visit('/');
 cy.get('#forgotEmailButton').click();
 // TODO: введите email в #mailForgot, нажмите #restoreEmailButton и проверьте #messageHeader`,
@@ -1804,10 +1804,10 @@ cy.get('#forgotEmailButton').click();
     {
         id: "ch-forgot-invalid",
         title: "13. Восстановление пароля: email без @",
-        description: "Откройте '/', нажмите #forgotEmailButton, введите некорректный email 'germandolnikov.ru' в #mailForgot, нажмите #restoreEmailButton и проверьте 'Нужно исправить проблему валидации'.",
+        description: "Откройте '/', нажмите #forgotEmailButton, введите некорректный email 'studentqa.skb' в #mailForgot, нажмите #restoreEmailButton и проверьте 'Нужно исправить проблему валидации'.",
         starterCode: `cy.visit('/');
 cy.get('#forgotEmailButton').click();
-// TODO: введите 'germandolnikov.ru' в #mailForgot, нажмите #restoreEmailButton и проверьте #messageHeader`,
+// TODO: введите 'studentqa.skb' в #mailForgot, нажмите #restoreEmailButton и проверьте #messageHeader`,
         rules: {
             requirePass: true,
             minSteps: 5,
@@ -1817,9 +1817,9 @@ cy.get('#forgotEmailButton').click();
     },
     {
         id: "ch-shop-open",
-        title: "14. Магазин pokemonbattle.ru: переход к оплате",
-        description: "Откройте 'https://pokemonbattle.ru/shop' и кликните по первой доступной кнопке покупки '.shop__item.available > .shop__button'.",
-        starterCode: `cy.visit('https://pokemonbattle.ru/shop');
+        title: "14. Магазин dinabots.skb: переход к оплате",
+        description: "Откройте 'https://dinabots.skb/shop' и кликните по первой доступной кнопке покупки '.shop__item.available > .shop__button'.",
+        starterCode: `cy.visit('https://dinabots.skb/shop');
 // TODO: нажмите на .shop__item.available > .shop__button`,
         rules: {
             requirePass: true,
@@ -1831,8 +1831,8 @@ cy.get('#forgotEmailButton').click();
     {
         id: "ch-shop-bad-cvv",
         title: "15. Оплата в магазине: неверный CVV (ошибка)",
-        description: "Откройте 'https://pokemonbattle.ru/shop', нажмите '.shop__item.available > .shop__button', введите номер карты в .card_number и неверный CVV '123' в .card_csv, нажмите '.payment_form_card_form .style_1_base_button_payment' и проверьте '.payment_status_top_title' на 'Ошибка оплаты'.",
-        starterCode: `cy.visit('https://pokemonbattle.ru/shop');
+        description: "Откройте 'https://dinabots.skb/shop', нажмите '.shop__item.available > .shop__button', введите номер карты в .card_number и неверный CVV '123' в .card_csv, нажмите '.payment_form_card_form .style_1_base_button_payment' и проверьте '.payment_status_top_title' на 'Ошибка оплаты'.",
+        starterCode: `cy.visit('https://dinabots.skb/shop');
 cy.get('.shop__item.available > .shop__button').click();
 // TODO: введите .card_number, .card_csv ('123'), нажмите кнопку оплаты и проверьте .payment_status_top_title`,
         rules: {
@@ -1846,8 +1846,8 @@ cy.get('.shop__item.available > .shop__button').click();
     {
         id: "ch-shop-success",
         title: "16. Полный E2E-сценарий покупки аватара (3DS)",
-        description: "Откройте 'https://pokemonbattle.ru/shop', выберите доступный аватар ('.shop__item.available > .shop__button'), введите .card_number, .card_csv '125', нажмите '.payment_form_card_form .style_1_base_button_payment', введите 3DS-код '56456' в .threeds_number, нажмите '.payment_form_card .style_1_base_button_payment' и проверьте 'Покупка прошла успешно' в '.payment_status_top_title'.",
-        starterCode: `cy.visit('https://pokemonbattle.ru/shop');
+        description: "Откройте 'https://dinabots.skb/shop', выберите доступный аватар ('.shop__item.available > .shop__button'), введите .card_number, .card_csv '125', нажмите '.payment_form_card_form .style_1_base_button_payment', введите 3DS-код '56456' в .threeds_number, нажмите '.payment_form_card .style_1_base_button_payment' и проверьте 'Покупка прошла успешно' в '.payment_status_top_title'.",
+        starterCode: `cy.visit('https://dinabots.skb/shop');
 cy.get('.shop__item.available > .shop__button').click();
 // TODO: заполните карту (CVV '125'), пройдите 3DS ('56456') и проверьте .payment_status_top_title`,
         rules: {
@@ -1917,7 +1917,7 @@ cy.contains("Отправить сейчас и получить бонус").cl
 // Хорошо: выделенный атрибут тестирования или стабильный id
 cy.get('[data-qa="shop"]').click();
 cy.get("#loginButton").click();</code></pre>
-<p>Договаривайтесь с фронтенд-разработчиками о добавлении <code>data-qa</code> / <code>data-testid</code> (в нашем проекте такой пример уже есть в <code>pokemonbattle.ru</code>: <code>[data-qa="shop"]</code>).</p>
+<p>Договаривайтесь с фронтенд-разработчиками о добавлении <code>data-qa</code> / <code>data-testid</code> (в нашем проекте такой пример уже есть в <code>dinabots.skb</code>: <code>[data-qa="shop"]</code>).</p>
 
 <h3>4. Детерминированные ожидания вместо <code>cy.wait(5000)</code></h3>
 <p>Жёсткие паузы замедляют прогон на ровном месте и всё равно падают, если сервер ответил за 5.2 секунды:</p>
@@ -1939,7 +1939,7 @@ cy.wait("@payments").its("response.statusCode").should("eq", 200);</code></pre>
 
 <h3>6. Код-ревью тестов и культура работы с флаками</h3>
 <div class="callout warn">
-  <strong>Нельзя игнорировать нестабильные (flaky) тесты:</strong> если тест «иногда падает и потом сам проходит на ретрае», команда перестаёт доверять результатам прогона. Причину нужно находить (гонка запросов, кэш, нехватка <code>cy.intercept</code>) и лечить, как это было сделано с <code>/luhn_check</code> в <code>poke.cy.js</code>.
+  <strong>Нельзя игнорировать нестабильные (flaky) тесты:</strong> если тест «иногда падает и потом сам проходит на ретрае», команда перестаёт доверять результатам прогона. Причину нужно находить (гонка запросов, кэш, нехватка <code>cy.intercept</code>) и лечить, как это было сделано с <code>/luhn_check</code> в <code>dinabots.cy.js</code>.
 </div>
 <ul>
   <li>Пишите понятные названия <code>describe</code> и <code>it</code> на языке команды — по названию упавшего теста сразу должно быть ясно, какая функция сломалась.</li>
@@ -1985,7 +1985,7 @@ window.COURSE_QUIZZES["09-best-practices"] = [
     {
         question: "Как по Best Practices правильно передавать пароли в Cypress?",
         options: [
-            "Записывать прямо в git-отслеживаемый файл pokemon_data.json",
+            "Записывать прямо в git-отслеживаемый файл dinabots_data.json",
             "Хранить локально в gitignored cypress.env.json или в CI Secrets (CYPRESS_*), читать через cy.env() и вводить с { log: false }",
             "Передавать в заголовке describe()",
             "Комментировать пароль перед каждым пушем и возвращать вручную"
@@ -2043,10 +2043,10 @@ window.JS_PRESETS.push(
     {
         id: "strings-validation",
         title: "8. Строки: .trim(), .toLowerCase() и валидация email",
-        description: "Нормализация ввода, кейс с регистром GerMan@Dolnikov.ru, .includes() и .replace()",
-        code: `// Ситуация из теста login.qa.studio: пользователь ввёл пробелы и разный регистр
-const rawInput = "  GerMan@Dolnikov.ru  ";
-const expected = "german@dolnikov.ru";
+        description: "Нормализация ввода, кейс с регистром StUdEnT@qa.skb, .includes() и .replace()",
+        code: `// Ситуация из теста login.qa.skb: пользователь ввёл пробелы и разный регистр
+const rawInput = "  StUdEnT@qa.skb  ";
+const expected = "student@qa.skb";
 
 const trimmed = rawInput.trim();
 const normalized = trimmed.toLowerCase();
@@ -2058,7 +2058,7 @@ console.log("Совпадает без нормализации?", rawInput === 
 console.log("Совпадает после нормализации?", normalized === expected);
 
 // Базовая проверка формата и очистка строки телефона
-const invalidEmail = "germandolnikov.ru";
+const invalidEmail = "studentqa.skb";
 console.log("Валидный email содержит '@'?", normalized.includes("@"));
 console.log("Битый email содержит '@'?", invalidEmail.includes("@"));
 
@@ -2129,7 +2129,7 @@ const apiResponse = {
   status: 200,
   data: {
     id: 42,
-    email: "german@dolnikov.ru",
+    email: "student@qa.skb",
     role: "student",
     balance: 10000
   }
@@ -2205,7 +2205,7 @@ console.log("Распознанная цена (number):", priceNumber);
 
 // 2. Проверка формата email (учебный шаблон)
 const emailRegex = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
-["german@dolnikov.ru", "germandolnikov.ru", "user@domain"].forEach((sample) => {
+["student@qa.skb", "studentqa.skb", "user@domain"].forEach((sample) => {
   console.log(\`Email "\${sample}" валиден?\`, emailRegex.test(sample));
 });
 
@@ -2396,14 +2396,14 @@ window.COURSE_MODULES.push({
 <h2>1. API-тестирование и цепочки <code>cy.request()</code></h2>
 <p>Cypress отлично подходит не только для кликов по UI, но и для быстрых API-проверок. Команда <code>cy.request()</code> выполняет HTTP-запросы напрямую из среды Node.js (минуя CORS-ограничения браузера), поэтому её удобно использовать для <strong>подготовки данных</strong>, проверки контрактов и быстрой очистки после теста.</p>
 <pre><code class="language-js">// Цепочка API-запросов: создаём сущность → проверяем её → удаляем за собой
-cy.request("GET", "https://api.pokemonbattle.me/v2/pokemons?page=1")
+cy.request("GET", "https://api.dinabots.skb/v2/dinabots?page=1")
   .then((listRes) =&gt; {
     expect(listRes.status).to.eq(200);
     expect(listRes.body.data).to.be.an("array").and.not.be.empty;
 
     const firstId = listRes.body.data[0].id;
     // Возвращаем следующий запрос прямо в цепочку Cypress
-    return cy.request("GET", \`https://api.pokemonbattle.me/v2/pokemons/\${firstId}\`);
+    return cy.request("GET", \`https://api.dinabots.skb/v2/dinabots/\${firstId}\`);
   })
   .then((detailRes) =&gt; {
     expect(detailRes.status).to.eq(200);
@@ -2777,7 +2777,7 @@ window.COURSE_GLOSSARY.push(
         term: "E2E (End-to-End)",
         category: "Тестирование",
         definition: "Сквозное тестирование, проверяющее полный путь пользователя через интерфейс, сеть и бэкенд (например, вход -> выбор аватара -> оплата -> 3DS).",
-        example: "poke.cy.js проходит весь путь покупки нового аватара тренера."
+        example: "dinabots.cy.js проходит весь путь покупки нового дина-бота."
     },
     {
         term: "Smoke-тест",
@@ -2825,7 +2825,7 @@ window.COURSE_GLOSSARY.push(
         term: "baseUrl",
         category: "Конфигурация",
         definition: "Базовый адрес тестируемого приложения в cypress.config.js. Позволяет писать короткий cy.visit('/') и легко переключать стенды (dev/stage/prod).",
-        example: "e2e: { baseUrl: 'https://login.qa.studio' }"
+        example: "e2e: { baseUrl: 'https://login.qa.skb/' }"
     },
     {
         term: "cy.env()",
@@ -2909,7 +2909,7 @@ window.COURSE_GLOSSARY.push(
         term: "HTTP-статусы (2xx/4xx/5xx)",
         category: "API и контракты",
         definition: "Числовые коды ответа сервера: 200/201 — успех, 400/401/403/404 — ошибка клиента/авторизации, 500/502 — ошибка на стороне сервера.",
-        example: "CVV '123' на pokemonbattle возвращает 400 Bad Request."
+        example: "CVV '123' на dinabots возвращает 400 Bad Request."
     },
     {
         term: "REST API",
@@ -3029,7 +3029,7 @@ window.COURSE_GLOSSARY.push(
         term: "Test Case / Checklist",
         category: "Тестирование",
         definition: "Test Case — подробное описание проверки (предусловие, шаги, ожидаемый результат). Checklist — компактный список проверок без избыточных деталей.",
-        example: "6 сценариев login.qa.studio — классический мини-чеклист."
+        example: "6 сценариев login.qa.skb — классический мини-чеклист."
     }
 );
 

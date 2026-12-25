@@ -1,0 +1,10 @@
+{
+  "url": "http://127.0.0.1:4173/stand/dinabots",
+  "login": "student@qa.skb",
+  "password": "SkbPass2026!",
+  "card_number": "4276000000000009",
+  "card_date": "1228",
+  "card_csv": "125",
+  "card_name": "SKB ENGINEER",
+  "threeds_code": "56456"
+}

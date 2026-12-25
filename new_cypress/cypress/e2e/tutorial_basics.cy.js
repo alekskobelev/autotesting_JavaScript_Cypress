@@ -1,4 +1,4 @@
-// Учебный автотест «с нуля» для сайта https://login.qa.studio/
+// Учебный автотест «с нуля» для сайта http://127.0.0.1:4173/stand/login
 // Все сценарии в этом файле должны проходить (зелёный прогон) — без падающих баг-кейсов.
 
 // Импортируем готовые локаторы из JSON-файлов (в JS они превращаются в обычные объекты).
@@ -7,9 +7,9 @@ import * as result_page from "../locators/result_page.json";
 
 // 1. const и объект (Object): храним тестовые данные в одном месте.
 const credentials = {
-    email: "german@dolnikov.ru",
+    email: "student@qa.skb",
     // 2. Массив (Array): у этого тестового аккаунта два подходящих пароля, берём первый [0].
-    validPasswords: ["iLoveqastudio1", "qa_one_love1"],
+    validPasswords: ["SkbPass2026!", "SkbPass2026!"],
     wrongPassword: "wrongPassword123",
 };
 
@@ -23,17 +23,17 @@ const negativeCases = [
     },
     {
         name: "email без символа @",
-        email: "germandolnikov.ru",
+        email: "studentqa.skb",
         password: credentials.validPasswords[0],
         expectedText: "Нужно исправить проблему валидации",
     },
 ];
 
 // 3. Стрелочная функция () => { ... } передаётся в describe(), beforeEach() и it().
-describe("Учебный набор: основы JS и Cypress на login.qa.studio", () => {
+describe("Учебный набор: основы JS и Cypress на login.qa.skb", () => {
     // beforeEach выполняется перед КАЖДЫМ тестом it(...) внутри этого describe.
     beforeEach(() => {
-        // cy.visit('/') использует baseUrl ("https://login.qa.studio") из cypress.config.js.
+        // cy.visit('/') использует baseUrl ("http://127.0.0.1:4173/stand/login") из cypress.config.js.
         cy.visit("/");
 
         // Проверяем базовое состояние формы до начала действий:
@@ -84,10 +84,9 @@ describe("Учебный набор: основы JS и Cypress на login.qa.st
     // 6. cy.intercept(): перехват сетевого запроса браузера и ожидание ответа сервера.
     it("Перехват сетевого запроса при загрузке страницы", () => {
         // Настраиваем перехват ДО действия, которое вызывает запрос.
-        // Путь '/' без домена автоматически сопоставляется с pathname относительно baseUrl.
-        cy.intercept("GET", "/").as("mainPage");
+        cy.intercept("GET", "/stand/login").as("mainPage");
 
-        // Открываем страницу (cy.visit отправляет GET-запрос на /).
+        // Открываем страницу (cy.visit отправляет GET-запрос на /stand/login).
         cy.visit("/");
 
         // Ждём завершения перехваченного запроса @mainPage и проверяем HTTP-статус и тип ответа.

@@ -30,7 +30,7 @@
       {
         cmd: "cy.visit('/')",
         snapshotLabel: 'visit',
-        url: 'https://login.qa.studio/',
+        url: 'https://login.qa.skb/',
         pageOpen: true,
         email: '',
         pass: '',
@@ -38,14 +38,14 @@
         highlight: '',
         modal: false,
         modalText: '',
-        inspector: 'Браузер открыл baseUrl (https://login.qa.studio/). Кнопка «Войти» пока заблокирована (disabled), пока не введены оба поля. Сохранён DOM-снимок #1.'
+        inspector: 'Браузер открыл baseUrl (https://login.qa.skb/). Кнопка «Войти» пока заблокирована (disabled), пока не введены оба поля. Сохранён DOM-снимок #1.'
       },
       {
-        cmd: "cy.get('#mail').type('german@dolnikov.ru')",
+        cmd: "cy.get('#mail').type('student@qa.skb')",
         snapshotLabel: 'type',
-        url: 'https://login.qa.studio/',
+        url: 'https://login.qa.skb/',
         pageOpen: true,
-        email: 'german@dolnikov.ru',
+        email: 'student@qa.skb',
         pass: '',
         canSubmit: false,
         highlight: 'email',
@@ -54,11 +54,11 @@
         inspector: 'Cypress нашёл #mail (с автоматическим ожиданием) и ввёл email. Кнопка «Войти» всё ещё disabled без пароля. Сохранён DOM-снимок #2.'
       },
       {
-        cmd: "cy.get('#pass').type('iLoveqastudio1', { log: false })",
+        cmd: "cy.get('#pass').type('SkbPass2026!', { log: false })",
         snapshotLabel: 'type (masked)',
-        url: 'https://login.qa.studio/',
+        url: 'https://login.qa.skb/',
         pageOpen: true,
-        email: 'german@dolnikov.ru',
+        email: 'student@qa.skb',
         pass: '•••••••••••••',
         canSubmit: true,
         highlight: 'pass',
@@ -69,9 +69,9 @@
       {
         cmd: "cy.get('#loginButton').click()",
         snapshotLabel: 'click (Before/After)',
-        url: 'https://login.qa.studio/',
+        url: 'https://login.qa.skb/',
         pageOpen: true,
-        email: 'german@dolnikov.ru',
+        email: 'student@qa.skb',
         pass: '•••••••••••••',
         canSubmit: true,
         highlight: 'btn',
@@ -82,9 +82,9 @@
       {
         cmd: "cy.get('#messageHeader').should('be.visible')",
         snapshotLabel: 'assert (retry x3 -> OK)',
-        url: 'https://login.qa.studio/',
+        url: 'https://login.qa.skb/',
         pageOpen: true,
-        email: 'german@dolnikov.ru',
+        email: 'student@qa.skb',
         pass: '•••••••••••••',
         canSubmit: true,
         highlight: 'modal',
@@ -95,9 +95,9 @@
       {
         cmd: "cy.get('#exitMessageButton').click()",
         snapshotLabel: 'click (close modal)',
-        url: 'https://login.qa.studio/',
+        url: 'https://login.qa.skb/',
         pageOpen: true,
-        email: 'german@dolnikov.ru',
+        email: 'student@qa.skb',
         pass: '•••••••••••••',
         canSubmit: true,
         highlight: '',
@@ -138,9 +138,9 @@
       {
         cmd: "✅ Правильно: cy.get('#messageHeader').then(($el) => $el.text())",
         snapshotLabel: 'async .then()',
-        url: 'https://login.qa.studio/',
+        url: 'https://login.qa.skb/',
         pageOpen: true,
-        email: 'german@dolnikov.ru',
+        email: 'student@qa.skb',
         pass: '•••••••••••••',
         canSubmit: true,
         highlight: 'modal',
@@ -210,11 +210,11 @@
       var liveLink = $('sim-open-live-link');
       if (!liveLink) return;
       if (sim.activeSite === 'shop') {
-        liveLink.href = 'https://pokemonbattle.ru/shop';
-        liveLink.title = 'Открыть https://pokemonbattle.ru/shop в новой вкладке';
+        liveLink.href = 'https://dinabots.skb/shop';
+        liveLink.title = 'Открыть https://dinabots.skb/shop в новой вкладке';
       } else {
-        liveLink.href = 'https://login.qa.studio/';
-        liveLink.title = 'Открыть https://login.qa.studio/ в новой вкладке';
+        liveLink.href = 'https://login.qa.skb/';
+        liveLink.title = 'Открыть https://login.qa.skb/ в новой вкладке';
       }
     }
 
@@ -260,7 +260,7 @@
       snapBadge.textContent = 'Live';
 
       if (sim.activeSite === 'login') {
-        urlBar.textContent = 'https://login.qa.studio/';
+        urlBar.textContent = 'https://login.qa.skb/';
         loginEl.classList.remove('hidden');
         shopEl.classList.add('hidden');
         $('sim-login-form-card').classList.remove('hidden');
@@ -269,16 +269,16 @@
         $('sim-email-input').value = '';
         $('sim-pass-input').value = '';
         syncManualLoginSubmitState();
-        logNetwork('GET', 'https://login.qa.studio/', 200, 62);
-        inspectorText.textContent = 'Открыт интерактивный макет login.qa.studio. Введите данные вручную или включите «Локатор» вверху окна браузера.';
+        logNetwork('GET', 'https://login.qa.skb/', 200, 62);
+        inspectorText.textContent = 'Открыт интерактивный макет login.qa.skb. Введите данные вручную или включите «Локатор» вверху окна браузера.';
       } else {
-        urlBar.textContent = 'https://pokemonbattle.ru/shop';
+        urlBar.textContent = 'https://dinabots.skb/shop';
         loginEl.classList.add('hidden');
         shopEl.classList.remove('hidden');
         showShopView('sim-shop-list-view');
         $('sim-card-cvv').value = '';
         $('sim-3ds-input').value = '';
-        logNetwork('GET', 'https://pokemonbattle.ru/shop', 200, 94);
+        logNetwork('GET', 'https://dinabots.skb/shop', 200, 94);
         inspectorText.textContent = 'Открыт интерактивный макет магазина аватаров. Нажмите «Купить» для прохождения оплаты (CVV: 125, 3DS: 56456).';
       }
     }
@@ -516,7 +516,7 @@
         else if (shopView === 'result') showShopView('sim-shop-result-view');
         else showShopView('sim-shop-list-view');
 
-        if (payTitleEl) payTitleEl.textContent = 'Оплата: ' + (step.selectedAvatar || 'Аватар № 1');
+        if (payTitleEl) payTitleEl.textContent = 'Оплата: ' + (step.selectedAvatar || 'Дина-бот № 1');
         if (cardNumEl && step.cardNumber !== undefined) cardNumEl.value = step.cardNumber;
         if (cardCvvEl && step.cardCvv !== undefined) cardCvvEl.value = step.cardCvv;
         if (threedsEl && step.threeds !== undefined) threedsEl.value = step.threeds;
@@ -694,7 +694,7 @@
         modalVisible: false,
         modalText: '',
         shopView: 'list',
-        selectedAvatar: 'Аватар № 1',
+        selectedAvatar: 'Дина-бот № 1',
         cardNumber: '4276000000000009',
         cardCvv: '',
         threeds: '',
@@ -774,20 +774,20 @@
         var op = queuedOps[i];
         if (op.kind === 'visit') {
           var lowerUrl = op.url.toLowerCase();
-          var isShopUrl = lowerUrl.indexOf('pokemonbattle') !== -1 || lowerUrl.indexOf('shop') !== -1;
+          var isShopUrl = lowerUrl.indexOf('dinabots') !== -1 || lowerUrl.indexOf('shop') !== -1;
           domState.pageOpen = true;
           domState.site = isShopUrl ? 'shop' : 'login';
           if (isShopUrl) {
-            domState.url = op.url.indexOf('http') === 0 ? op.url : 'https://pokemonbattle.ru/' + op.url.replace(/^\/+/, '');
+            domState.url = op.url.indexOf('http') === 0 ? op.url : 'https://dinabots.skb/' + op.url.replace(/^\/+/, '');
             domState.shopView = 'list';
-            domState.selectedAvatar = 'Аватар № 1';
+            domState.selectedAvatar = 'Дина-бот № 1';
             domState.cardNumber = '4276000000000009';
             domState.cardCvv = '';
             domState.threeds = '';
             domState.shopResultTitle = '';
             domState.shopResultDesc = '';
           } else {
-            domState.url = op.url.indexOf('http') === 0 ? op.url : 'https://login.qa.studio' + (op.url.charAt(0) === '/' ? op.url : '/' + op.url);
+            domState.url = op.url.indexOf('http') === 0 ? op.url : 'https://login.qa.skb/' + (op.url.charAt(0) === '/' ? op.url : '/' + op.url);
             domState.email = '';
             domState.pass = '';
             domState.forgotVisible = false;
@@ -810,7 +810,7 @@
           var siteList = domState.site === 'shop' ? SHOP_SELECTORS : LOGIN_SELECTORS;
           if (siteList.indexOf(op.selector) === -1) {
             failedError = VALID_SELECTORS.indexOf(op.selector) !== -1
-              ? 'Timed out retrying: элемент ' + op.selector + ' принадлежит другому сайту (' + (domState.site === 'shop' ? 'откройте login.qa.studio' : 'откройте pokemonbattle.ru/shop') + ').'
+              ? 'Timed out retrying: элемент ' + op.selector + ' принадлежит другому сайту (' + (domState.site === 'shop' ? 'откройте login.qa.skb' : 'откройте dinabots.skb/shop') + ').'
               : 'Timed out retrying: Expected to find element: ' + op.selector + ', but never found it.';
             compiled.push(snapshot(op.cmd, 'Not found', '', failedError, true));
             break;
@@ -935,7 +935,7 @@
             if (domState.email.indexOf('@') === -1) {
               domState.modalVisible = true;
               domState.modalText = 'Нужно исправить проблему валидации';
-            } else if (domState.email === 'german@dolnikov.ru' && (domState.pass === 'iLoveqastudio1' || domState.pass === 'qa_one_love1')) {
+            } else if (domState.email === 'student@qa.skb' && (domState.pass === 'SkbPass2026!' || domState.pass === 'SkbPass2026!')) {
               domState.modalVisible = true;
               domState.modalText = 'Авторизация прошла успешно';
             } else {
@@ -989,7 +989,7 @@
               compiled.push(snapshot(op.cmd, 'Not visible', '', failedError, true));
               break;
             }
-            domState.selectedAvatar = 'Аватар № 1';
+            domState.selectedAvatar = 'Дина-бот № 1';
             domState.cardCvv = '';
             domState.threeds = '';
             domState.shopResultTitle = '';
@@ -1038,13 +1038,13 @@
         } else if (op.kind === 'contains') {
           var pageText = '';
           if (domState.site === 'shop') {
-            if (domState.shopView === 'list') pageText = 'Магазин аватаров Аватар № 1 Аватар № 2 Аватар № 3 Купить Куплен';
+            if (domState.shopView === 'list') pageText = 'Магазин Дина-ботов Дина-бот № 1 Дина-бот № 2 Дина-бот № 3 Купить Куплен';
             else if (domState.shopView === 'pay') pageText = 'Оплата аватара Номер карты CVV Оплатить';
             else if (domState.shopView === '3ds') pageText = 'Подтверждение 3DS Код из SMS Подтвердить';
             else pageText = domState.shopResultTitle + ' ' + domState.shopResultDesc;
           } else {
             pageText = (domState.modalVisible ? domState.modalText : '') +
-              (domState.forgotVisible ? ' Восстановите пароль Отправить код' : ' Форма логина Войти Забыли пароль? qa.studio');
+              (domState.forgotVisible ? ' Восстановите пароль Отправить код' : ' Форма логина Войти Забыли пароль? qa.skb');
           }
           if (pageText.indexOf(op.text) === -1) {
             failedError = 'Timed out retrying: Expected to find content: \'' + op.text + '\', but never did.';
@@ -1297,7 +1297,7 @@
     $('sim-open-manual-btn').addEventListener('click', openManualSite);
     $('sim-reload-btn').addEventListener('click', openManualSite);
 
-    // Manual login.qa.studio form
+    // Manual login.qa.skb form
     $('sim-email-input').addEventListener('input', syncManualLoginSubmitState);
     $('sim-pass-input').addEventListener('input', syncManualLoginSubmitState);
 
@@ -1307,13 +1307,13 @@
       var pass = $('sim-pass-input').value;
       var modalTitle = $('sim-modal-title');
       if (email.indexOf('@') === -1) {
-        logNetwork('POST', 'https://login.qa.studio/login', 400, 74);
+        logNetwork('POST', 'https://login.qa.skb/login', 400, 74);
         modalTitle.textContent = 'Нужно исправить проблему валидации';
-      } else if (email === 'german@dolnikov.ru' && (pass === 'iLoveqastudio1' || pass === 'qa_one_love1')) {
-        logNetwork('POST', 'https://login.qa.studio/login', 200, 118);
+      } else if (email === 'student@qa.skb' && (pass === 'SkbPass2026!' || pass === 'SkbPass2026!')) {
+        logNetwork('POST', 'https://login.qa.skb/login', 200, 118);
         modalTitle.textContent = 'Авторизация прошла успешно';
       } else {
-        logNetwork('POST', 'https://login.qa.studio/login', 400, 96);
+        logNetwork('POST', 'https://login.qa.skb/login', 400, 96);
         modalTitle.textContent = 'Такого логина или пароля нет';
       }
       $('sim-modal').classList.remove('hidden');
@@ -1337,10 +1337,10 @@
       if (sim.inspectorOn) return;
       var mail = $('sim-forgot-email').value.trim();
       if (mail.indexOf('@') === -1) {
-        logNetwork('POST', 'https://login.qa.studio/restore', 400, 68);
+        logNetwork('POST', 'https://login.qa.skb/restore', 400, 68);
         $('sim-modal-title').textContent = 'Нужно исправить проблему валидации';
       } else {
-        logNetwork('POST', 'https://login.qa.studio/restore', 200, 105);
+        logNetwork('POST', 'https://login.qa.skb/restore', 200, 105);
         $('sim-modal-title').textContent = 'Успешно отправили пароль на e-mail';
       }
       $('sim-modal').classList.remove('hidden');
@@ -1357,7 +1357,7 @@
       });
     });
 
-    // Manual pokemonbattle.ru/shop mock
+    // Manual dinabots.skb/shop mock
     document.querySelectorAll('.shop-mock-buy').forEach(function (btn) {
       btn.addEventListener('click', function () {
         if (sim.inspectorOn) return;
@@ -1378,13 +1378,13 @@
       var card = $('sim-card-number').value.replace(/\s+/g, '');
       var cvv = $('sim-card-cvv').value.trim();
       if (card.length < 16 || cvv !== '125') {
-        logNetwork('POST', 'https://api.pokemonbattle.ru/v2/luhn_check', 400, 82);
+        logNetwork('POST', 'https://api.dinabots.skb/v2/luhn_check', 400, 82);
         $('sim-shop-result-title').textContent = 'Ошибка оплаты (проверьте CVV = 125)';
         $('sim-shop-result-desc').textContent = 'Сервер вернул 400 Bad Request на проверке карты. Попробуйте тестовую карту 4276000000000009 и CVV 125.';
         showShopView('sim-shop-result-view');
         return;
       }
-      logNetwork('POST', 'https://api.pokemonbattle.ru/v2/luhn_check', 200, 89);
+      logNetwork('POST', 'https://api.dinabots.skb/v2/luhn_check', 200, 89);
       showShopView('sim-shop-3ds-view');
     });
 
@@ -1392,11 +1392,11 @@
       if (sim.inspectorOn) return;
       var code = $('sim-3ds-input').value.trim();
       if (code === '56456') {
-        logNetwork('POST', 'https://api.pokemonbattle.ru/v2/payments', 200, 145);
+        logNetwork('POST', 'https://api.dinabots.skb/v2/payments', 200, 145);
         $('sim-shop-result-title').textContent = 'Покупка прошла успешно';
         $('sim-shop-result-desc').textContent = sim.selectedAvatar + ' добавлен в коллекцию тренера!';
       } else {
-        logNetwork('POST', 'https://api.pokemonbattle.ru/v2/payments', 400, 112);
+        logNetwork('POST', 'https://api.dinabots.skb/v2/payments', 400, 112);
         $('sim-shop-result-title').textContent = 'Неверный код 3DS';
         $('sim-shop-result-desc').textContent = 'Подсказка из ДЗ: тестовый код подтверждения — 56456.';
       }

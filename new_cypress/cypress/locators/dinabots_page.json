@@ -1,9 +1,9 @@
 {
-  "email": "#k_email",
-  "password": "#k_password",
-  "login_button": ".k_form_send_auth",
+  "email": "#bot-mail",
+  "password": "#bot-pass",
+  "login_button": "#bot-login-btn",
   "trainer_card": ".header_card_trainer",
-  "shop_button": "[data-qa=\"shop\"]",
+  "shop_button": "#open-shop-btn",
   "available_avatar_buy": ".shop__item.available > .shop__button",
   "card_number": ".card_number",
   "card_date": ".card_date",

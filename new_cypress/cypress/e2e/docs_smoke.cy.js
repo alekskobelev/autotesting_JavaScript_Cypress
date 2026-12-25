@@ -23,7 +23,7 @@ describe('Smoke-проверка интерактивного учебника d
             const screenshotSrcs = imgSources.filter((src) => src.startsWith('assets/screenshots/'));
             expect(screenshotSrcs).to.have.length(6);
             screenshotSrcs.forEach((src) => {
-              expect(src, `screenshot ${src}`).to.match(/\.jpg$/i);
+              expect(src, `screenshot ${src}`).to.match(/\.svg$/i);
             });
             imgSources.forEach((src) => {
               expect(src, `img src ${src}`).to.not.include('..');
@@ -170,13 +170,13 @@ describe('Smoke-проверка интерактивного учебника d
     cy.get('#sim-challenge-select option[value="ch-forgot-valid"]').should('exist');
     cy.get('#sim-challenge-select option[value="ch-shop-success"]').should('exist');
 
-    // Ручное открытие login.qa.studio и отправка формы
-    cy.get('#sim-open-live-link').should('have.attr', 'href', 'https://login.qa.studio/');
+    // Ручное открытие login.qa.skb и отправка формы
+    cy.get('#sim-open-live-link').should('have.attr', 'href', 'https://login.qa.skb/');
     cy.get('#sim-open-live-link').should('have.attr', 'target', '_blank');
     cy.get('#sim-open-manual-btn').click();
     cy.get('#sim-login-page').should('be.visible');
-    cy.get('#sim-email-input').type('german@dolnikov.ru');
-    cy.get('#sim-pass-input').type('iLoveqastudio1');
+    cy.get('#sim-email-input').type('student@qa.skb');
+    cy.get('#sim-pass-input').type('SkbPass2026!');
     cy.get('#sim-login-btn').should('not.be.disabled').click();
     cy.get('#sim-modal').should('be.visible');
     cy.get('#sim-modal-title').should('contain', 'Авторизация прошла успешно');
@@ -186,7 +186,7 @@ describe('Smoke-проверка интерактивного учебника d
     // Ручной сценарий #forgotForm
     cy.get('#sim-forgot-btn').should('have.attr', 'data-inspect-selector', '#forgotEmailButton').click();
     cy.get('#sim-forgot-card').should('be.visible').and('have.attr', 'data-inspect-selector', '#forgotForm');
-    cy.get('#sim-forgot-email').should('have.attr', 'data-inspect-selector', '#mailForgot').type('german@dolnikov.ru');
+    cy.get('#sim-forgot-email').should('have.attr', 'data-inspect-selector', '#mailForgot').type('student@qa.skb');
     cy.get('#sim-restore-btn').should('have.attr', 'data-inspect-selector', '#restoreEmailButton').click();
     cy.get('#sim-modal').should('be.visible');
     cy.get('#sim-modal-title').should('contain', 'Успешно отправили пароль на e-mail');
@@ -199,9 +199,9 @@ describe('Smoke-проверка интерактивного учебника d
     cy.get('#sim-network-panel').should('be.visible');
     cy.get('#sim-network-list .net-row').should('have.length.greaterThan', 0);
 
-    // Вкладка pokemonbattle.ru/shop и оплата
+    // Вкладка dinabots.skb/shop и оплата
     cy.get('#sim-site-shop').click();
-    cy.get('#sim-open-live-link').should('have.attr', 'href', 'https://pokemonbattle.ru/shop');
+    cy.get('#sim-open-live-link').should('have.attr', 'href', 'https://dinabots.skb/shop');
     cy.get('#sim-shop-page').should('be.visible');
     cy.get('.shop-mock-buy').first().click();
     cy.get('#sim-shop-pay-view').should('be.visible');
@@ -236,7 +236,7 @@ describe('Smoke-проверка интерактивного учебника d
       .invoke('val', [
         "cy.visit('/');",
         "cy.get('#forgotEmailButton').click();",
-        "cy.get('#mailForgot').type('german@dolnikov.ru');",
+        "cy.get('#mailForgot').type('student@qa.skb');",
         "cy.get('#restoreEmailButton').click();",
         "cy.get('#messageHeader').should('contain', 'Успешно отправили пароль на e-mail');"
       ].join('\n'))
@@ -250,7 +250,7 @@ describe('Smoke-проверка интерактивного учебника d
     cy.get('#sim-challenge-select').select('ch-shop-success');
     cy.get('#sim-code-input')
       .invoke('val', [
-        "cy.visit('https://pokemonbattle.ru/shop');",
+        "cy.visit('http://127.0.0.1:4173/stand/dinabots');",
         "cy.get('.shop__item.available > .shop__button').click();",
         "cy.get('.card_csv').type('125');",
         "cy.get('.payment_form_card_form .style_1_base_button_payment').click();",
@@ -269,7 +269,7 @@ describe('Smoke-проверка интерактивного учебника d
     cy.get('#sim-challenge-select').select('ch-shop-bad-cvv');
     cy.get('#sim-code-input')
       .invoke('val', [
-        "cy.visit('https://pokemonbattle.ru/shop');",
+        "cy.visit('http://127.0.0.1:4173/stand/dinabots');",
         "cy.get('.shop__item.available > .shop__button').click();",
         "cy.get('.card_csv').type('123');",
         "cy.get('.payment_form_card_form .style_1_base_button_payment').click();",
@@ -339,6 +339,8 @@ describe('Smoke-проверка интерактивного учебника d
     cy.window().its('scrollY').should('equal', 0);
 
     // Логотип возвращает на главную страницу (режим «Учебник», модуль 00)
+    cy.get('link[rel="icon"]').should('have.attr', 'href', 'assets/logo.svg');
+    cy.readFile('../docs/assets/logo.svg').should('include', '<svg');
     cy.get('#brand-home-link').should('have.attr', 'href', '#00-overview').click();
     cy.get('#tab-reader').should('have.attr', 'aria-selected', 'true');
     cy.get('#lesson-number').should('contain', '00');

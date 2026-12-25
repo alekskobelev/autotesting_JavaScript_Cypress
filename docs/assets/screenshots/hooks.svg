@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 350" width="920" height="350" font-family="Consolas, ui-monospace, monospace">
+  <rect width="920" height="350" rx="14" fill="#0b1524"/>
+  <rect width="920" height="42" rx="14" fill="#101f33"/><rect y="28" width="920" height="14" fill="#101f33"/>
+  <text x="26" y="26" fill="#94a3b8" font-size="13">lesson_locators.cy.js — Хуки beforeEach / afterEach (qa.skb)</text>
+  <g font-size="15">
+    <text x="34" y="84" fill="#5eead4">describe</text><text x="112" y="84" fill="#86efac">('Проверка авторизации qa.skb'</text><text x="394" y="84" fill="#e2e8f0">, () =&gt; {</text>
+    <rect x="52" y="102" width="820" height="72" rx="8" fill="#0f766e" fill-opacity="0.22" stroke="#14b8a6" stroke-width="1.2"/>
+    <text x="70" y="130" fill="#5eead4">beforeEach</text><text x="170" y="130" fill="#e2e8f0">(() =&gt; {</text>
+    <text x="92" y="158" fill="#5eead4">cy</text><text x="112" y="158" fill="#e2e8f0">.visit(</text><text x="174" y="158" fill="#86efac">'/'</text><text x="204" y="158" fill="#e2e8f0">);  </text><text x="242" y="158" fill="#64748b">// открывает http://127.0.0.1:4173/stand/login</text>
+    <text x="70" y="188" fill="#e2e8f0">});</text>
+    <rect x="52" y="204" width="820" height="72" rx="8" fill="#f59e0b" fill-opacity="0.14" stroke="#f59e0b" stroke-opacity="0.7"/>
+    <text x="70" y="232" fill="#fde68a">afterEach</text><text x="160" y="232" fill="#e2e8f0">(() =&gt; {</text>
+    <text x="92" y="260" fill="#5eead4">cy</text><text x="112" y="260" fill="#e2e8f0">.get(</text><text x="156" y="260" fill="#86efac">'#exitMessageButton'</text><text x="348" y="260" fill="#e2e8f0">).should(</text><text x="428" y="260" fill="#86efac">'be.visible'</text><text x="546" y="260" fill="#e2e8f0">);</text>
+    <text x="70" y="294" fill="#e2e8f0">});</text>
+    <text x="34" y="328" fill="#e2e8f0">});</text>
+  </g>
+</svg>

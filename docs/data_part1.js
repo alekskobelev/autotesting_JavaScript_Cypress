@@ -55,7 +55,7 @@ window.COURSE_MODULES.push(
 <div class="callout info">
   <strong>Важно про практику:</strong> симулятор помогает понять механику, но специфику работы QA можно прочувствовать только на своём компьютере. Пройдите <button type="button" class="setup-jump-link" data-route-module="03-setup-ui">интерактивный чек-лист настройки локального окружения →</button> (модуль 03).
 </div>
-<p>Этот интерактивный учебник построен на реальных файлах этого репозитория. Вы пройдёте путь от базовых конструкций JavaScript и устройства веб-страницы до разбора рабочих тестов для <code>https://login.qa.studio</code> и <code>https://pokemonbattle.ru</code>, Page Object, TypeScript, CI/CD, Best Practices, API-контрактов/отчётов и сравнения Playwright vs Cypress, выполните 8 практических заданий в проекте, 18 JS-примеров и 16 интерактивных <code>cy.*</code>-заданий в симуляторе.</p>
+<p>Этот интерактивный учебник построен на реальных файлах этого репозитория. Вы пройдёте путь от базовых конструкций JavaScript и устройства веб-страницы до разбора рабочих тестов для <code>https://login.qa.skb/</code> и <code>https://dinabots.skb/</code>, Page Object, TypeScript, CI/CD, Best Practices, API-контрактов/отчётов и сравнения Playwright vs Cypress, выполните 8 практических заданий в проекте, 18 JS-примеров и 16 интерактивных <code>cy.*</code>-заданий в симуляторе.</p>
 
 <div class="callout tip">
   <strong>Как пользоваться учебником:</strong> читайте модули по порядку <strong>00 → 11</strong>, запускайте 18 примеров JavaScript прямо во встроенной песочнице (вкладка <strong>JS Песочница</strong> или кнопка <strong>«В песочницу»</strong>), проверяйте себя в <strong>симуляторе очереди Cypress</strong> (16 автопроверяемых <code>cy.*</code>-заданий), учите 68 терминов в <strong>Словаре</strong> (список и 3D-флэш-карточки), проходите квизы и итоговый экзамен на 22 вопроса.
@@ -66,7 +66,7 @@ window.COURSE_MODULES.push(
   <li><strong>01. Основы JavaScript для автотестов</strong> — <code>const</code>/<code>let</code>, типы данных, шаблонные строки, объекты и JSON-локаторы, массивы, функции и стрелочные функции, <code>import</code>/<code>require</code>, условия, <code>||</code>, <code>?.</code> и главный подвох <code>cy.get().text()</code>.</li>
   <li><strong>02. Теория тестирования и архитектура Cypress</strong> — пирамида тестирования, HTML, DOM и CSS-селекторы, отличие Cypress от Selenium/Playwright, Command Queue, Retry-ability, AAA и изоляция тестов.</li>
   <li><strong>03. Настройка, конфиги и Cypress UI</strong> — скрипты <code>package.json</code>, настройка <code>cypress.config.js</code>, секреты в <code>cypress.env.json</code> / <code>cy.env()</code>, сброс <code>ELECTRON_RUN_AS_NODE</code> на Windows и интерфейс <code>npm run cy:open</code>.</li>
-  <li><strong>04. Команды Cypress и разбор тестов проекта</strong> — шпаргалка команд, эволюция от <code>lesson.cy.js</code> к <code>lesson_data.cy.js</code> и разбор сквозного теста <code>poke.cy.js</code>.</li>
+  <li><strong>04. Команды Cypress и разбор тестов проекта</strong> — шпаргалка команд, эволюция от <code>lesson.cy.js</code> к <code>lesson_data.cy.js</code> и разбор сквозного теста <code>dinabots.cy.js</code>.</li>
   <li><strong>05. Ограничения Cypress и ошибки новичков</strong> — одна вкладка, <code>cy.origin()</code>, <code>&lt;iframe&gt;</code>, прокси и антивирусы (HTTP <code>499</code> в Chrome + Kaspersky vs Electron), антипаттерны.</li>
   <li><strong>06. Живой пример и 8 практических заданий</strong> — разбор <code>tutorial_basics.cy.js</code>, <code>practice_real_world.cy.js</code> (<code>LoginPage</code>, <code>cy.session()</code>, стаб <code>500</code>, фикстуры), smoke-теста <code>docs_smoke.cy.js</code> и 8 задач с подсказками.</li>
   <li><strong>07. От новичка к Pro QA: сессии, моки, анти-флаки и CI/CD</strong> — <code>cy.session()</code>, JWT/Token-авторизация, стабы <code>cy.intercept</code>, работа с файлами (<code>.selectFile()</code>, <code>cy.readFile()</code>), идемпотентность и GitHub Actions (<code>.github/workflows/cypress.yml</code>).</li>
@@ -123,14 +123,14 @@ npm run cy:run:login
 # Набор с тестовыми данными из default_data.json
 npm run cy:run:data
 
-# Все учебные спецификации lesson*.cy.js (без skelet.cy.js и poke.cy.js)
+# Все учебные спецификации lesson*.cy.js (без skelet.cy.js и dinabots.cy.js)
 npm run cy:run:lessons
 
-# E2E-тест покупки аватара на pokemonbattle.ru (передача секретов через --env или cypress.env.json)
-npm run cy:run:poke -- --env USER_LOGIN=your_email@example.com,USER_PASSWORD=your_password</code></pre>
+# E2E-тест покупки аватара на dinabots.skb (передача секретов через --env или cypress.env.json)
+npm run cy:run:dinabots -- --env USER_LOGIN=your_email@example.com,USER_PASSWORD=your_password</code></pre>
 
 <div class="callout info">
-  <strong>Совет по <code>--spec</code>:</strong> пустой шаблон <code>skelet.cy.js</code> исключён из прогона через <code>excludeSpecPattern</code> в <code>new_cypress/cypress.config.js</code>, но лучше всё равно запускать нужные наборы через готовые npm-скрипты (чтобы не смешивать учебные, баговые и E2E-тесты <code>poke.cy.js</code>).
+  <strong>Совет по <code>--spec</code>:</strong> пустой шаблон <code>skelet.cy.js</code> исключён из прогона через <code>excludeSpecPattern</code> в <code>new_cypress/cypress.config.js</code>, но лучше всё равно запускать нужные наборы через готовые npm-скрипты (чтобы не смешивать учебные, баговые и E2E-тесты <code>dinabots.cy.js</code>).
 </div>
 
 <h2>Карта файлов проекта (<code>new_cypress/</code>)</h2>
@@ -152,7 +152,7 @@ npm run cy:run:poke -- --env USER_LOGIN=your_email@example.com,USER_PASSWORD=you
     </tr>
     <tr>
       <td><code>new_cypress/cypress.config.js</code></td>
-      <td>Конфигурация Cypress: <code>baseUrl: "https://login.qa.studio"</code>, окно <code>1920x1080</code>, <code>blockHosts</code>, <code>excludeSpecPattern</code></td>
+      <td>Конфигурация Cypress: <code>baseUrl: "https://login.qa.skb/"</code>, окно <code>1920x1080</code>, <code>blockHosts</code>, <code>excludeSpecPattern</code></td>
     </tr>
     <tr>
       <td><code>new_cypress/cypress/e2e/tutorial_basics.cy.js</code></td>
@@ -164,15 +164,15 @@ npm run cy:run:poke -- --env USER_LOGIN=your_email@example.com,USER_PASSWORD=you
     </tr>
     <tr>
       <td><code>new_cypress/cypress/e2e/lesson_locators.cy.js</code></td>
-      <td>6 кейсов проверки авторизации на <code>login.qa.studio</code> с локаторами из JSON</td>
+      <td>6 кейсов проверки авторизации на <code>login.qa.skb</code> с локаторами из JSON</td>
     </tr>
     <tr>
       <td><code>new_cypress/cypress/e2e/lesson_data.cy.js</code></td>
       <td>Те же 6 кейсов, но тестовые данные вынесены в <code>default_data.json</code></td>
     </tr>
     <tr>
-      <td><code>new_cypress/cypress/e2e/poke.cy.js</code></td>
-      <td>Сквозной E2E-тест покупки аватара на <code>pokemonbattle.ru</code> (<code>cy.env</code>, <code>cy.intercept</code>, 3DS)</td>
+      <td><code>new_cypress/cypress/e2e/dinabots.cy.js</code></td>
+      <td>Сквозной E2E-тест покупки аватара на <code>dinabots.skb</code> (<code>cy.env</code>, <code>cy.intercept</code>, 3DS)</td>
     </tr>
     <tr>
       <td><code>new_cypress/cypress/e2e/ts_example.cy.ts</code></td>
@@ -188,11 +188,11 @@ npm run cy:run:poke -- --env USER_LOGIN=your_email@example.com,USER_PASSWORD=you
     </tr>
     <tr>
       <td><code>new_cypress/cypress/locators/*.json</code></td>
-      <td>JSON-словари CSS-селекторов (<code>main_page.json</code>, <code>recovery_password_page.json</code>, <code>result_page.json</code>, <code>pokemon_battle_page.json</code>)</td>
+      <td>JSON-словари CSS-селекторов (<code>main_page.json</code>, <code>recovery_password_page.json</code>, <code>result_page.json</code>, <code>dinabots_page.json</code>)</td>
     </tr>
     <tr>
       <td><code>new_cypress/cypress/helpers/*.json</code></td>
-      <td>Тестовые данные (<code>default_data.json</code>, <code>pokemon_data.json</code>)</td>
+      <td>Тестовые данные (<code>default_data.json</code>, <code>dinabots_data.json</code>)</td>
     </tr>
     <tr>
       <td><code>new_cypress/cypress/support/commands.js</code></td>
@@ -204,7 +204,7 @@ npm run cy:run:poke -- --env USER_LOGIN=your_email@example.com,USER_PASSWORD=you
     </tr>
     <tr>
       <td><code>new_cypress/cypress/support/pages/LoginPage.js</code></td>
-      <td>Пример Page Object Model (ES6-класс) для <code>login.qa.studio</code></td>
+      <td>Пример Page Object Model (ES6-класс) для <code>login.qa.skb</code></td>
     </tr>
     <tr>
       <td><code>.github/workflows/cypress.yml</code></td>
@@ -245,7 +245,7 @@ npm run cy:run:poke -- --env USER_LOGIN=your_email@example.com,USER_PASSWORD=you
 </ul>
 
 <pre><code class="language-js">// Хорошо: const для значений, которые не будут переназначены
-const baseUrl = 'https://login.qa.studio';
+const baseUrl = 'https://login.qa.skb/';
 const expectedStatus = 200;
 
 // Хорошо: let, если значение будет меняться
@@ -253,10 +253,10 @@ let retryCount = 0;
 retryCount = retryCount + 1;
 
 // Плохо: устаревший var
-var oldLogin = 'german@dolnikov.ru';</code></pre>
+var oldLogin = 'student@qa.skb';</code></pre>
 
 <div class="callout tip">
-  <strong>Реальный пример из <code>new_cypress/cypress/e2e/poke.cy.js</code>:</strong>
+  <strong>Реальный пример из <code>new_cypress/cypress/e2e/dinabots.cy.js</code>:</strong>
   <pre><code class="language-js">const login = USER_LOGIN || poke_data.login;
 const password = USER_PASSWORD || poke_data.password;</code></pre>
   Важно помнить: <code>const</code> запрещает переназначать саму переменную, но внутренние поля объекта или элементы массива внутри <code>const</code> менять можно.
@@ -277,7 +277,7 @@ const password = USER_PASSWORD || poke_data.password;</code></pre>
     <tr>
       <td><code>string</code></td>
       <td>Строка в кавычках (<code>'...'</code> или <code>"..."</code>)</td>
-      <td><code>'german@dolnikov.ru'</code>, <code>'Авторизация прошла успешно'</code></td>
+      <td><code>'student@qa.skb'</code>, <code>'Авторизация прошла успешно'</code></td>
     </tr>
     <tr>
       <td><code>number</code></td>
@@ -305,7 +305,7 @@ const password = USER_PASSWORD || poke_data.password;</code></pre>
 <h3>Шаблонные строки (Template Literals): <code>\`\${}\`</code></h3>
 <p>Обратные кавычки <code>\`...\`</code> позволяют вставлять переменные и выражения прямо внутрь строки с помощью конструкции <code>\${...}</code> без неудобного склеивания через <code>+</code>:</p>
 
-<pre><code class="language-js">const userEmail = 'german@dolnikov.ru';
+<pre><code class="language-js">const userEmail = 'student@qa.skb';
 const expectedStatus = 200;
 
 // Склейка через + (громоздко):
@@ -316,23 +316,23 @@ const newMsg = \`Проверяем вход для \${userEmail}, статус 
 
 // Динамический URL для cy.request():
 const page = 1;
-const apiUrl = \`https://api.pokemonbattle.me/v2/pokemons?page=\${page}\`;</code></pre>
+const apiUrl = \`https://api.dinabots.skb/v2/dinabots?page=\${page}\`;</code></pre>
 
 <h2>3. Объекты <code>{ key: value }</code> и связь с JSON-файлами</h2>
 <p><strong>Объект</strong> хранит пары <code>ключ: значение</code> внутри фигурных скобок <code>{ ... }</code>. Это идеальный способ сгруппировать настройки, данные пользователя или локаторы страницы.</p>
 
 <pre><code class="language-js">const user = {
-  login: 'german@dolnikov.ru',
+  login: 'student@qa.skb',
   age: 30,
   isAdmin: false
 };
 
 // Доступ через точку:
-console.log(user.login); // 'german@dolnikov.ru'
+console.log(user.login); // 'student@qa.skb'
 
 // Доступ через квадратные скобки (если имя ключа лежит в переменной):
 const field = 'login';
-console.log(user[field]); // 'german@dolnikov.ru'</code></pre>
+console.log(user[field]); // 'student@qa.skb'</code></pre>
 
 <p><strong>JSON</strong> (<em>JavaScript Object Notation</em>) — текстовый формат данных, который выглядит как JS-объект, но с двумя строгими правилами: все ключи и строки пишутся <strong>только в двойных кавычках</strong>, а комментарии и висячие запятые запрещены.</p>
 <p>В нашем проекте все локаторы и тестовые данные лежат в JSON-файлах, а Cypress при импорте автоматически превращает их в обычные JS-объекты:</p>
@@ -345,15 +345,15 @@ console.log(user[field]); // 'german@dolnikov.ru'</code></pre>
   "forgot_pass_btn": "#forgotEmailButton"
 }</code></pre>
 
-<p>Файл <code>../new_cypress/cypress/helpers/pokemon_data.json</code>:</p>
+<p>Файл <code>../new_cypress/cypress/helpers/dinabots_data.json</code>:</p>
 <pre><code class="language-json">{
-  "url": "https://pokemonbattle.ru",
+  "url": "https://dinabots.skb/",
   "login": "USER_LOGIN",
   "password": "USER_PASSWORD",
   "card_number": "4276000000000009",
   "card_date": "1228",
   "card_csv": "125",
-  "card_name": "GERMAN DOLNIKOV",
+  "card_name": "SKB ENGINEER",
   "threeds_code": "56456"
 }</code></pre>
 
@@ -361,7 +361,7 @@ console.log(user[field]); // 'german@dolnikov.ru'</code></pre>
 <pre><code class="language-js">cy.get(main_page.email).type(data.login);
 cy.get(main_page.password).type(data.password);
 cy.get(main_page.login_button).click();</code></pre>
-<p>А в <code>poke.cy.js</code> настройки команд Cypress тоже передаются как JS-объект вторым аргументом: <code>.type(password, { log: false })</code> и <code>.type(poke_data.card_number, { delay: 60 })</code>.</p>
+<p>А в <code>dinabots.cy.js</code> настройки команд Cypress тоже передаются как JS-объект вторым аргументом: <code>.type(password, { log: false })</code> и <code>.type(poke_data.card_number, { delay: 60 })</code>.</p>
 
 <h2>4. Массивы, индексация и <code>.first()</code> в Cypress</h2>
 <p><strong>Массив</strong> — упорядоченный список значений в квадратных скобках <code>[ ... ]</code>. Нумерация элементов (индексация) в JavaScript <strong>всегда начинается с <code>0</code></strong>:</p>
@@ -371,10 +371,10 @@ console.log(envKeys[0]);     // 'USER_LOGIN'
 console.log(envKeys[1]);     // 'USER_PASSWORD'
 console.log(envKeys.length); // 2</code></pre>
 
-<p>Массивы в репозитории используются и в <code>cypress.config.js</code> (<code>blockHosts: ["*mc.yandex.ru"]</code>), и в <code>poke.cy.js</code> (<code>cy.env(['USER_LOGIN', 'USER_PASSWORD'])</code>).</p>
+<p>Массивы в репозитории используются и в <code>cypress.config.js</code> (<code>blockHosts: ["*mc.yandex.ru"]</code>), и в <code>dinabots.cy.js</code> (<code>cy.env(['USER_LOGIN', 'USER_PASSWORD'])</code>).</p>
 
 <h3>Цепочки Cypress и метод <code>.first()</code></h3>
-<p>Когда селектор находит сразу несколько элементов на странице (например, все доступные кнопки покупки в магазине), <code>cy.get(...)</code> возвращает коллекцию элементов. Если вызвать <code>.click()</code> на коллекции из нескольких кнопок, Cypress остановится с ошибкой. Чтобы выбрать первый элемент, вызывают <code>.first()</code> (пример из <code>poke.cy.js</code>):</p>
+<p>Когда селектор находит сразу несколько элементов на странице (например, все доступные кнопки покупки в магазине), <code>cy.get(...)</code> возвращает коллекцию элементов. Если вызвать <code>.click()</code> на коллекции из нескольких кнопок, Cypress остановится с ошибкой. Чтобы выбрать первый элемент, вызывают <code>.first()</code> (пример из <code>dinabots.cy.js</code>):</p>
 <pre><code class="language-js">// Находит все .shop__item.available &gt; .shop__button, берёт первый и кликает
 cy.get(poke_page.available_avatar_buy).first().click();</code></pre>
 <p>Такая последовательная запись <code>команда1().команда2().команда3()</code> называется <strong>цепочкой вызовов</strong> (<em>chaining</em>).</p>
@@ -390,7 +390,7 @@ describe('Проверка авторизации', function () {
 });
 
 // 2. Стрелочная функция () =&gt; {} — в .then(), cy.intercept() и commands.js
-cy.request('GET', 'https://api.pokemonbattle.me/v2/pokemons?page=1').then((response) =&gt; {
+cy.request('GET', 'https://api.dinabots.skb/v2/dinabots?page=1').then((response) =&gt; {
   expect(response.status).to.eq(200);
 });
 
@@ -400,7 +400,7 @@ Cypress.Commands.add('logout', () =&gt; {
 
 <p><strong>Колбэк (callback)</strong> — это функция, которую вы передаёте в другую функцию как аргумент, чтобы она сработала позже (когда Cypress начнёт выполнять тест, когда придёт ответ сервера или когда браузер отправит запрос в <code>cy.intercept</code>):</p>
 <pre><code class="language-js">// (req) =&gt; { ... } — колбэк, который сработает только в момент POST-запроса /luhn_check
-cy.intercept('POST', 'https://lavka.pokemonbattle.ru/luhn_check', (req) =&gt; {
+cy.intercept('POST', 'https://lavka.dinabots.skb/luhn_check', (req) =&gt; {
   const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
   if (body?.card_number === poke_data.card_number) {
     req.alias = 'luhnCheckValid';
@@ -420,7 +420,7 @@ import * as data from "../helpers/default_data.json";</code></pre>
 module.exports = defineConfig({
   projectId: 'b6k7dp',
   e2e: {
-    baseUrl: "https://login.qa.studio"
+    baseUrl: "https://login.qa.skb/"
   }
 });</code></pre>
   </li>
@@ -436,12 +436,12 @@ module.exports = defineConfig({
 }</code></pre>
 
 <ul>
-  <li><strong>Оператор <code>||</code> (логическое «ИЛИ»)</strong> удобен для значений по умолчанию. В <code>poke.cy.js</code>:
+  <li><strong>Оператор <code>||</code> (логическое «ИЛИ»)</strong> удобен для значений по умолчанию. В <code>dinabots.cy.js</code>:
     <pre><code class="language-js">const login = USER_LOGIN || poke_data.login;</code></pre>
     Если <code>USER_LOGIN</code> задан, используется он; если пуст или <code>undefined</code> — берётся запасное значение из <code>poke_data.login</code>.
   </li>
   <li><strong>Опциональная цепочка <code>?.</code> (Optional Chaining)</strong> защищает от падения <code>TypeError</code>, если объект слева оказался <code>null</code> или <code>undefined</code>. Если написать просто <code>req.body.card_number</code> при пустом <code>req.body</code>, тест упадёт с ошибкой. С <code>?.</code> выражение аккуратно вернёт <code>undefined</code>:
-    <pre><code class="language-js">// В poke.cy.js тело запроса сначала приводится к объекту, затем проверяется через ?.
+    <pre><code class="language-js">// В dinabots.cy.js тело запроса сначала приводится к объекту, затем проверяется через ?.
 const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
 if (body?.card_number === poke_data.card_number) {
   req.alias = 'luhnCheckValid';
@@ -535,7 +535,7 @@ cy.get(result_page.title)
 <ul>
   <li><strong>Unit-тесты</strong> — проверяют отдельные функции в изоляции за миллисекунды.</li>
   <li><strong>API / Интеграционные тесты</strong> — проверяют HTTP-запросы и ответы сервера без браузера (в Cypress это <code>cy.request()</code>, как в <code>cypress/support/commands.js</code>).</li>
-  <li><strong>UI / E2E-тесты</strong> — открывают реальный браузер и проходят путь пользователя целиком (<code>lesson_data.cy.js</code>, <code>poke.cy.js</code>). Это основная специализация Cypress.</li>
+  <li><strong>UI / E2E-тесты</strong> — открывают реальный браузер и проходят путь пользователя целиком (<code>lesson_data.cy.js</code>, <code>dinabots.cy.js</code>). Это основная специализация Cypress.</li>
 </ul>
 
 <div class="interactive-diagram" data-diagram-title="Интерактивная пирамида тестирования">
@@ -543,11 +543,11 @@ cy.get(result_page.title)
     <button type="button" class="diagram-node active"
       data-title="Unit-тесты (основание пирамиды)"
       data-desc="Проверяют одну конкретную функцию или модуль без запуска браузера и сервера. Выполняются за миллисекунды, поэтому их пишут больше всего."
-      data-code="// Пример логики, которую проверяют unit-тестом&#10;function hasAtSymbol(email) {&#10;  return email.includes('@');&#10;}&#10;// Ожидание: hasAtSymbol('german@dolnikov.ru') === true">Unit-тесты (быстрые, изолированные)</button>
+      data-code="// Пример логики, которую проверяют unit-тестом&#10;function hasAtSymbol(email) {&#10;  return email.includes('@');&#10;}&#10;// Ожидание: hasAtSymbol('student@qa.skb') === true">Unit-тесты (быстрые, изолированные)</button>
     <button type="button" class="diagram-node"
       data-title="API / Интеграционные тесты (середина пирамиды)"
       data-desc="Отправляют реальные HTTP-запросы к серверу и проверяют статус-код и тело ответа. В Cypress для этого используется команда cy.request() (см. cypress/support/commands.js)."
-      data-code="// Из new_cypress/cypress/support/commands.js&#10;cy.request('GET', 'https://api.pokemonbattle.me/v2/pokemons?page=1')&#10;  .then((response) =&gt; {&#10;    expect(response.status).to.eq(200);&#10;  });">API / Интеграционные (cy.request)</button>
+      data-code="// Из new_cypress/cypress/support/commands.js&#10;cy.request('GET', 'https://api.dinabots.skb/v2/dinabots?page=1')&#10;  .then((response) =&gt; {&#10;    expect(response.status).to.eq(200);&#10;  });">API / Интеграционные (cy.request)</button>
     <button type="button" class="diagram-node"
       data-title="UI / E2E-тесты (вершина пирамиды)"
       data-desc="Открывают настоящий браузер и проверяют путь пользователя целиком: ввод логина, клик по кнопке и видимость результата. Самые дорогие и медленные, поэтому ими покрывают главные сценарии."
@@ -557,7 +557,7 @@ cy.get(result_page.title)
 </div>
 
 <h2>2. HTML, DOM-дерево и CSS-селекторы</h2>
-<p>Когда браузер загружает страницу, он превращает HTML-текст в <strong>DOM</strong> (<em>Document Object Model</em>) — живое дерево элементов в памяти. Для формы входа на <code>login.qa.studio</code> фрагмент DOM устроен так:</p>
+<p>Когда браузер загружает страницу, он превращает HTML-текст в <strong>DOM</strong> (<em>Document Object Model</em>) — живое дерево элементов в памяти. Для формы входа на <code>login.qa.skb</code> фрагмент DOM устроен так:</p>
 
 <div class="diagram-box">
   <svg viewBox="0 0 740 190" width="100%" role="img" aria-label="Дерево DOM для формы входа и модального окна">
@@ -618,7 +618,7 @@ cy.get(result_page.title)
     <tr>
       <td><code>[data-qa="..."]</code></td>
       <td>Элемент по тестовому HTML-атрибуту</td>
-      <td><code>[data-qa="shop"]</code> (из <code>pokemon_battle_page.json</code>)</td>
+      <td><code>[data-qa="shop"]</code> (из <code>dinabots_page.json</code>)</td>
     </tr>
     <tr>
       <td><code>A &gt; B</code></td>
@@ -641,20 +641,20 @@ cy.get(result_page.title)
   <li><strong>Длинные цепочки с позициями</strong> (<code>div &gt; div &gt; button:nth-child(3)</code>) — <strong>хрупкие</strong>, ломаются от любой новой обёртки в HTML.</li>
 </ol>
 
-<div class="interactive-diagram" data-diagram-title="Интерактивное DOM-дерево формы login.qa.studio">
+<div class="interactive-diagram" data-diagram-title="Интерактивное DOM-дерево формы login.qa.skb">
   <div class="diagram-nodes">
     <button type="button" class="diagram-node active"
       data-title="Контейнер формы: &lt;form id=&quot;form&quot;&gt;"
-      data-desc="Корневой элемент формы авторизации на login.qa.studio. Внутри него лежат поля ввода почты, пароля, кнопка входа и кнопка восстановления пароля."
+      data-desc="Корневой элемент формы авторизации на login.qa.skb. Внутри него лежат поля ввода почты, пароля, кнопка входа и кнопка восстановления пароля."
       data-code="// CSS-селектор: #form&#10;cy.get('#form').should('be.visible');">1. &lt;form id="form"&gt;</button>
     <button type="button" class="diagram-node"
       data-title="Поле email: &lt;input id=&quot;mail&quot;&gt;"
       data-desc="Текстовое поле для ввода логина (почты). В локаторах проекта хранится в main_page.json под ключом email."
-      data-code="// CSS-селектор: #mail (main_page.email)&#10;cy.get('#mail').type('german@dolnikov.ru');">2. &lt;input id="mail"&gt;</button>
+      data-code="// CSS-селектор: #mail (main_page.email)&#10;cy.get('#mail').type('student@qa.skb');">2. &lt;input id="mail"&gt;</button>
     <button type="button" class="diagram-node"
       data-title="Поле пароля: &lt;input id=&quot;pass&quot;&gt;"
       data-desc="Поле ввода пароля. В проекте хранится в main_page.json под ключом password."
-      data-code="// CSS-селектор: #pass (main_page.password)&#10;cy.get('#pass').type('iLoveqastudio1');">3. &lt;input id="pass"&gt;</button>
+      data-code="// CSS-селектор: #pass (main_page.password)&#10;cy.get('#pass').type('SkbPass2026!');">3. &lt;input id="pass"&gt;</button>
     <button type="button" class="diagram-node"
       data-title="Кнопка входа: &lt;button id=&quot;loginButton&quot;&gt;"
       data-desc="Кнопка «Войти». Становится активной после заполнения обоих полей, при клике отправляет форму авторизации."
@@ -733,7 +733,7 @@ cy.get(result_page.title)
 </table>
 
 <div class="callout info">
-  <strong>Пример из <code>poke.cy.js</code>:</strong><br>
+  <strong>Пример из <code>dinabots.cy.js</code>:</strong><br>
   <code>cy.get(poke_page.pay_button).should('not.have.class', 'disable').click();</code><br>
   Здесь <code>cy.get</code> + <code>should('not.have.class', 'disable')</code> будут повторяться, пока кнопка оплаты не разблокируется, и только после этого выполнится ровно один клик.
 </div>
@@ -795,7 +795,7 @@ afterEach('Конец теста', function () {
 </ul>
 
 <div class="callout warn">
-  <strong>Важно:</strong> Cypress очищает состояние браузера, но <strong>не откатывает базу данных на сервере</strong>. Например, если тест в <code>poke.cy.js</code> реально купил аватар на тестовом аккаунте, сервер это изменение сохранит.
+  <strong>Важно:</strong> Cypress очищает состояние браузера, но <strong>не откатывает базу данных на сервере</strong>. Например, если тест в <code>dinabots.cy.js</code> реально купил аватар на тестовом аккаунте, сервер это изменение сохранит.
 </div>
 `
   }
@@ -925,8 +925,8 @@ window.JS_PRESETS.push(
     id: "vars-templates",
     title: "1. Переменные и шаблонные строки",
     description: "const, let, типы данных и подстановка переменных через ${...}",
-    code: `const baseUrl = "https://login.qa.studio";
-const userEmail = "german@dolnikov.ru";
+    code: `const baseUrl = "https://login.qa.skb/";
+const userEmail = "student@qa.skb";
 let attempt = 1;
 
 console.log(\`Попытка #\${attempt}: открываем \${baseUrl}\`);
@@ -947,8 +947,8 @@ const main_page = {
 };
 
 const data = {
-  login: "german@dolnikov.ru",
-  invalid_email: "germandolnikov.ru"
+  login: "student@qa.skb",
+  invalid_email: "studentqa.skb"
 };
 
 console.log("Селектор поля логина:", main_page.email);
@@ -960,8 +960,8 @@ console.log(\`Имитация шага: cy.get('\${main_page.email}').type('\${
     title: "3. Массивы, индексы и .forEach()",
     description: "Индексация с 0 и перебор списка негативных кейсов",
     code: `const invalidEmails = [
-  "germandolnikov.ru",
-  "man@dolnikov.ru",
+  "studentqa.skb",
+  "other@qa.skb",
   "test@"
 ];
 
@@ -974,7 +974,7 @@ invalidEmails.forEach((email, index) => {
   },
   {
     id: "fallback-optional",
-    title: "4. Оператор || и ?. (как в poke.cy.js)",
+    title: "4. Оператор || и ?. (как в dinabots.cy.js)",
     description: "Подстановка значения по умолчанию и безопасное чтение req.body?.card_number",
     code: `const USER_LOGIN = ""; // имитация пустой переменной окружения
 const poke_data = {
@@ -986,7 +986,7 @@ const poke_data = {
 const login = USER_LOGIN || poke_data.login;
 console.log("Итоговый login:", login);
 
-// Безопасная проверка через ?. (как в cy.intercept в poke.cy.js)
+// Безопасная проверка через ?. (как в cy.intercept в dinabots.cy.js)
 const emptyReq = { body: undefined };
 const validReq = { body: { card_number: "4276000000000009" } };
 

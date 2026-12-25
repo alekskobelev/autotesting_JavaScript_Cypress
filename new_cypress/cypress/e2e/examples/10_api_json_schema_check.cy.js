@@ -11,7 +11,7 @@ describe('Пример 10: Проверка контракта JSON (схемы)
   }
 
   it('Проходит проверку для корректного ответа API', () => {
-    const validOrder = { id: 101, title: 'Аватар #1', status: 'paid', price: 6000 };
+    const validOrder = { id: 101, title: 'Дина-бот #1', status: 'paid', price: 6000 };
     expect(validateOrderContract(validOrder)).to.deep.equal([]);
   });
 

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 360" width="920" height="360" font-family="Consolas, ui-monospace, monospace">
+  <rect width="920" height="360" rx="14" fill="#070f1a"/>
+  <rect x="1" y="1" width="918" height="358" rx="13" fill="none" stroke="#1e3448" stroke-width="2"/>
+  <rect width="920" height="42" rx="14" fill="#101f33"/>
+  <rect y="28" width="920" height="14" fill="#101f33"/>
+  <text x="26" y="26" fill="#94a3b8" font-size="13">PowerShell — npm run cy:run:dinabots</text>
+  <g font-size="14">
+    <text x="30" y="78" fill="#5eead4">PS D:\qa_kit\new_cypress&gt;</text><text x="262" y="78" fill="#f8fafc">npm run cy:run:dinabots</text>
+    <text x="30" y="114" fill="#64748b">====================================================================</text>
+    <text x="30" y="146" fill="#e2e8f0">Cypress: 16.5.0   Browser: Electron 150 (headless)   Specs: 1 found</text>
+    <text x="30" y="178" fill="#94a3b8">Running:  dinabots.cy.js (1 of 1)</text>
+    <text x="30" y="216" fill="#e2e8f0">  Покупка дина-бота в магазине qa.skb</text>
+    <text x="30" y="246" fill="#4ade80">    ✓ Сквозной E2E тест покупки нового дина-бота (1240ms)</text>
+    <rect x="26" y="274" width="868" height="58" rx="9" fill="#16a34a" fill-opacity="0.16" stroke="#22c55e" stroke-opacity="0.5"/>
+    <text x="48" y="309" fill="#4ade80" font-size="16" font-weight="bold">✓  All specs passed!    dinabots.cy.js    1 passing (1s)    0 failing</text>
+  </g>
+</svg>

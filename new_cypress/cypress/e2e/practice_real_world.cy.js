@@ -1,12 +1,12 @@
-// Реальная практика: расширенный учебный набор для https://login.qa.studio/
-// 4 готовых проходящих теста + 3 шаблона it.skip(...) для заданий 6–8 из docs/06_practice_tasks.md.
+// Реальная практика: расширенный учебный набор для http://127.0.0.1:4173/stand/login
+// 6 готовых проходящих тестов + 3 шаблона it.skip(...) для заданий 6–8 из модуля 06 портала docs/index.html.
 
 import * as main_page from "../locators/main_page.json";
 import * as recovery_password_page from "../locators/recovery_password_page.json";
 import * as result_page from "../locators/result_page.json";
 import loginPage from "../support/pages/LoginPage";
 
-describe("Практика: реальные сценарии на login.qa.studio", () => {
+describe("Практика: реальные сценарии на login.qa.skb", () => {
     beforeEach(() => {
         cy.visit("/");
     });
@@ -17,15 +17,15 @@ describe("Практика: реальные сценарии на login.qa.stud
         cy.get(main_page.password).should("have.attr", "type", "password");
         cy.get("a.link")
             .should("be.visible")
-            .and("have.attr", "href", "https://qa.studio/");
+            .and("have.attr", "href", "https://qa.skb/");
 
         // Кнопка «Войти» заблокирована, пока не заполнены оба поля
         cy.get(main_page.login_button).should("be.disabled");
-        cy.get(main_page.email).type("german@dolnikov.ru");
+        cy.get(main_page.email).type("student@qa.skb");
         cy.get(main_page.login_button).should("be.disabled");
 
         // После ввода пароля кнопка становится активной
-        cy.get(main_page.password).type("iLoveqastudio1", { log: false });
+        cy.get(main_page.password).type("SkbPass2026!", { log: false });
         cy.get(main_page.login_button).should("not.be.disabled");
     });
 
@@ -35,7 +35,7 @@ describe("Практика: реальные сценарии на login.qa.stud
             .should("be.visible")
             .and("contain.text", "Восстановите пароль");
 
-        cy.get(recovery_password_page.email).type("german@dolnikov.ru");
+        cy.get(recovery_password_page.email).type("student@qa.skb");
         cy.get(recovery_password_page.send_button).click();
 
         cy.get(result_page.title)
@@ -73,10 +73,10 @@ describe("Практика: реальные сценарии на login.qa.stud
     });
 
     it("5. Использование Page Object (LoginPage) и кэширования cy.session()", () => {
-        cy.session("qa-studio-session", () => {
+        cy.session("qa-skb-session", () => {
             loginPage
                 .visit()
-                .login("german@dolnikov.ru", "iLoveqastudio1")
+                .login("student@qa.skb", "SkbPass2026!")
                 .checkResultMessage("Авторизация прошла успешно")
                 .closeResultModal();
         });
