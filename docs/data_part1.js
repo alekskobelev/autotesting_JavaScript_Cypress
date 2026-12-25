@@ -104,6 +104,12 @@ npm run cy:run:ts
 # Smoke-проверка интерактивного учебника docs/index.html (docs_smoke.cy.js)
 npm run cy:run:docs
 
+# 10 автономных учебных примеров Cypress (examples/*.cy.js)
+npm run cy:run:examples
+
+# Локальный мост: запуск настоящего Cypress прямо из интерфейса портала (http://127.0.0.1:4173)
+npm run portal
+
 # Статические проверки синтаксиса JS и типов TypeScript (tsc --noEmit)
 npm run lint:static
 npm run typecheck
@@ -138,7 +144,7 @@ npm run cy:run:poke -- --env USER_LOGIN=your_email@example.com,USER_PASSWORD=you
   <tbody>
     <tr>
       <td><code>new_cypress/package.json</code></td>
-      <td>Зависимости (<code>cypress ^16.5.0</code>, <code>typescript ^7.1.2</code>) и npm-скрипты (<code>cy:open</code>, <code>cy:run:tutorial</code>, <code>cy:run:ts</code>, <code>cy:run:docs</code>, <code>lint:static</code>, <code>typecheck</code> и др.)</td>
+      <td>Зависимости (<code>cypress ^16.5.0</code>, <code>typescript ^7.1.2</code>) и npm-скрипты (<code>portal</code>, <code>cy:open</code>, <code>cy:run:examples</code>, <code>cy:run:tutorial</code>, <code>cy:run:ts</code>, <code>cy:run:docs</code>, <code>lint:static</code>, <code>typecheck</code> и др.)</td>
     </tr>
     <tr>
       <td><code>new_cypress/tsconfig.json</code></td>

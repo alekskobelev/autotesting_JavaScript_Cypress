@@ -2552,6 +2552,51 @@ body.modal-open .scroll-top-btn {
   border: 1px solid var(--success);
 }
 
+#real-cy-status.running {
+  background: var(--warn-bg);
+  color: var(--warn-border);
+  border: 1px solid var(--warn-border);
+}
+
+#real-cy-status.failed {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger);
+}
+
+.real-cy-screenshots {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+.real-cy-shot-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-alt);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  cursor: zoom-in;
+  text-align: left;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.real-cy-shot-card:hover {
+  border-color: var(--accent);
+}
+
+.real-cy-shot-img {
+  width: 100%;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 5px;
+  display: block;
+}
+
 .chip-count {
   display: inline-flex;
   align-items: center;

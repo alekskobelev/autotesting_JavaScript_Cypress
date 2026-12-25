@@ -30,10 +30,11 @@ jobs:
           npm run lint:static
           npm run typecheck
 
-      - name: Run docs smoke, tutorial, practice, and TypeScript specs in Chrome
+      - name: Run docs smoke, examples, tutorial, practice, and TypeScript specs in Chrome
         working-directory: new_cypress
         run: |
           npm run cy:run:docs -- --browser chrome
+          npm run cy:run:examples -- --browser chrome
           npm run cy:run:tutorial -- --browser chrome
           npm run cy:run:practice -- --browser chrome
           npm run cy:run:ts -- --browser chrome

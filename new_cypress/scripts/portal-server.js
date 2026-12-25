@@ -90,8 +90,61 @@ function spawnNpm(scriptName, options) {
   }, options || {}));
 }
 
+function isAllowedOrigin(req) {
+  const origin = req.headers.origin;
+  if (!origin) return true; // allow CLI / same-origin non-CORS requests without Origin
+  const allowed = new Set([
+    `http://127.0.0.1:${PORT}`,
+    `http://localhost:${PORT}`
+  ]);
+  return allowed.has(origin);
+}
+
+function killProcessTree(child) {
+  if (!child || !child.pid) return;
+  if (process.platform === 'win32') {
+    try {
+      spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
+    } catch (_) {
+      try { child.kill(); } catch (__) {}
+    }
+  } else {
+    try { child.kill('SIGTERM'); } catch (_) {}
+  }
+}
+
+function serveScreenshot(reqPath, res) {
+  let rel = '';
+  try {
+    rel = decodeURIComponent(reqPath.slice('/api/screenshot/'.length)).replace(/^\/+/, '');
+  } catch (_) {
+    sendJson(res, 400, { error: 'Invalid screenshot path' });
+    return;
+  }
+  const resolved = path.resolve(SCREENSHOTS_DIR, rel);
+  if (!resolved.startsWith(SCREENSHOTS_DIR + path.sep) || path.extname(resolved).toLowerCase() !== '.png') {
+    sendJson(res, 403, { error: 'Forbidden' });
+    return;
+  }
+  if (!fs.existsSync(resolved) || !fs.statSync(resolved).isFile()) {
+    sendJson(res, 404, { error: 'Not found' });
+    return;
+  }
+  res.writeHead(200, {
+    'Content-Type': 'image/png',
+    'Cache-Control': 'no-store'
+  });
+  fs.createReadStream(resolved).pipe(res);
+}
+
 function serveStatic(reqPath, res) {
-  const rel = reqPath === '/' ? 'index.html' : decodeURIComponent(reqPath.split('?')[0]).replace(/^\/+/, '');
+  let rel = '';
+  try {
+    rel = reqPath === '/' ? 'index.html' : decodeURIComponent(reqPath.split('?')[0]).replace(/^\/+/, '');
+  } catch (_) {
+    sendJson(res, 400, { error: 'Invalid path' });
+    return;
+  }
   const resolved = path.resolve(DOCS_DIR, rel);
   if (resolved !== DOCS_DIR && !resolved.startsWith(DOCS_DIR + path.sep)) {
     sendJson(res, 403, { error: 'Forbidden' });
@@ -132,7 +185,16 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  if (req.method === 'GET' && urlPath.startsWith('/api/screenshot/')) {
+    serveScreenshot(urlPath, res);
+    return;
+  }
+
   if (req.method === 'POST' && urlPath === '/api/open') {
+    if (!isAllowedOrigin(req)) {
+      sendJson(res, 403, { error: 'Forbidden origin' });
+      return;
+    }
     const child = spawnNpm('cy:open', { detached: true, stdio: 'ignore' });
     child.unref();
     sendJson(res, 200, { ok: true, message: 'Запущено окно Cypress UI (npm run cy:open).' });
@@ -140,6 +202,10 @@ const server = http.createServer((req, res) => {
   }
 
   if (req.method === 'POST' && urlPath === '/api/run') {
+    if (!isAllowedOrigin(req)) {
+      sendJson(res, 403, { error: 'Forbidden origin' });
+      return;
+    }
     if (isRunning) {
       sendJson(res, 409, { error: 'Cypress уже выполняется. Дождитесь завершения текущего прогона.' });
       return;
@@ -178,7 +244,7 @@ const server = http.createServer((req, res) => {
       });
       res.on('close', () => {
         if (isRunning && !res.writableEnded) {
-          try { child.kill(); } catch (_) {}
+          killProcessTree(child);
           isRunning = false;
         }
       });

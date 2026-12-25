@@ -165,6 +165,7 @@ describe('Smoke-проверка интерактивного учебника d
     cy.get('#real-cypress-panel').should('be.visible');
     cy.get('#real-cy-spec option').should('have.length', 8);
     cy.get('#real-cy-status').should('exist');
+    cy.get('#real-cy-screenshots').should('exist');
     cy.get('#sim-challenge-select option').should('have.length', 16);
     cy.get('#sim-challenge-select option[value="ch-forgot-valid"]').should('exist');
     cy.get('#sim-challenge-select option[value="ch-shop-success"]').should('exist');

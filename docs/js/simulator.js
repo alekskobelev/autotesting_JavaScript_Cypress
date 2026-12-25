@@ -1555,12 +1555,76 @@
             });
         });
 
+        var shotsEl = $('real-cy-screenshots');
+
+        function setStatus(text, stateCls) {
+          statusEl.textContent = text;
+          statusEl.classList.remove('connected', 'running', 'failed');
+          if (stateCls) statusEl.classList.add(stateCls);
+        }
+
+        function renderScreenshots(files) {
+          if (!shotsEl) return;
+          shotsEl.innerHTML = '';
+          if (!files || !files.length) {
+            shotsEl.classList.add('hidden');
+            return;
+          }
+          shotsEl.classList.remove('hidden');
+          files.slice(0, 6).forEach(function (relPath) {
+            var shotUrl = '/api/screenshot/' + relPath.split('/').map(encodeURIComponent).join('/');
+            var card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'real-cy-shot-card';
+            var img = document.createElement('img');
+            img.src = shotUrl;
+            img.alt = relPath;
+            img.className = 'real-cy-shot-img';
+            var label = document.createElement('span');
+            label.textContent = relPath.split('/').pop();
+            card.appendChild(img);
+            card.appendChild(label);
+            card.addEventListener('click', function () {
+              var lbImg = $('lightbox-img');
+              var lbCap = $('lightbox-caption');
+              var lbModal = $('lightbox-modal');
+              if (lbImg && lbCap && lbModal) {
+                lbImg.src = shotUrl;
+                lbImg.alt = relPath;
+                lbCap.textContent = relPath;
+                if (app.openAccessibleModal) app.openAccessibleModal(lbModal, $('lightbox-close'));
+                else lbModal.classList.remove('hidden');
+              }
+            });
+            shotsEl.appendChild(card);
+          });
+        }
+
+        function parseDoneMarker(rawText) {
+          var marker = '\n__CYPRESS_DONE__:';
+          var idx = rawText.lastIndexOf(marker);
+          if (idx === -1) {
+            return { cleanText: rawText, meta: null };
+          }
+          var clean = rawText.slice(0, idx).replace(/\s+$/, '') + '\n';
+          var jsonStr = rawText.slice(idx + marker.length).trim().split('\n')[0];
+          try {
+            return { cleanText: clean, meta: JSON.parse(jsonStr) };
+          } catch (_) {
+            return { cleanText: clean, meta: null };
+          }
+        }
+
         runBtn.addEventListener('click', function () {
           var target = specEl.value;
           runBtn.disabled = true;
           outputEl.classList.remove('hidden');
           outputEl.textContent = 'Запуск реального Cypress...\n';
-          statusEl.textContent = 'Выполняется...';
+          if (shotsEl) {
+            shotsEl.innerHTML = '';
+            shotsEl.classList.add('hidden');
+          }
+          setStatus('Выполняется...', 'running');
 
           window.fetch('/api/run', {
             method: 'POST',
@@ -1574,9 +1638,7 @@
                 });
               }
               if (!resp.body || !resp.body.getReader) {
-                return resp.text().then(function (txt) {
-                  outputEl.textContent = txt;
-                });
+                return resp.text();
               }
               var reader = resp.body.getReader();
               var decoder = new TextDecoder('utf-8');
@@ -1586,21 +1648,38 @@
                 return reader.read().then(function (chunk) {
                   if (chunk.done) return fullText;
                   fullText += decoder.decode(chunk.value, { stream: true });
-                  outputEl.textContent = fullText;
+                  var preview = parseDoneMarker(fullText);
+                  outputEl.textContent = preview.cleanText;
                   outputEl.scrollTop = outputEl.scrollHeight;
                   return pump();
                 });
               }
               return pump();
             })
-            .then(function () {
-              statusEl.textContent = 'Подключён локальный Cypress';
-              statusEl.classList.add('connected');
+            .then(function (finalText) {
+              var parsed = parseDoneMarker(String(finalText || ''));
+              outputEl.textContent = parsed.cleanText;
+              outputEl.scrollTop = outputEl.scrollHeight;
+
+              if (parsed.meta && typeof parsed.meta.exitCode === 'number') {
+                var sec = (Math.max(0, Number(parsed.meta.durationMs) || 0) / 1000).toFixed(1);
+                if (parsed.meta.exitCode === 0) {
+                  setStatus('Прошёл за ' + sec + ' с', 'connected');
+                  renderScreenshots([]);
+                } else {
+                  setStatus('Упал (код ' + parsed.meta.exitCode + ') за ' + sec + ' с', 'failed');
+                  window.fetch('/api/screenshots', { cache: 'no-store' })
+                    .then(function (r) { return r.ok ? r.json() : { files: [] }; })
+                    .then(function (d) { renderScreenshots(d.files || []); })
+                    .catch(function () {});
+                }
+              } else {
+                setStatus('Завершён', 'connected');
+              }
             })
             .catch(function (err) {
               outputEl.textContent += '\n[Ошибка] ' + err.message + '\n';
-              statusEl.textContent = 'Ошибка запуска';
-              statusEl.classList.remove('connected');
+              setStatus('Ошибка запуска', 'failed');
             })
             .finally(function () {
               runBtn.disabled = false;

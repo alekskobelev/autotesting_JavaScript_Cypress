@@ -163,6 +163,9 @@ screenshotsFolder: "cypress/screenshots" // Папка для скриншото
   <li><strong>DevTools и <code>cy.log()</code>:</strong> нажмите <code>F12</code> внутри окна Cypress — клик по команде в логе выведет в консоль DevTools найденный DOM-элемент или тело сетевого запроса. Свои подсказки выводите через <code>cy.log('текст')</code>, а пароли скрывайте через <code>{ log: false }</code>.</li>
 </ul>
 
+<div class="callout tip">
+  <strong>Запуск настоящего Cypress прямо из портала:</strong> выполните <code>npm run portal</code> в папке <code>new_cypress</code> и откройте <code>http://127.0.0.1:4173</code> — во вкладке <strong>«Симулятор Cypress»</strong> активируется панель реального запуска (с живым выводом, статусом прогона и просмотром скриншотов падений).
+</div>
 <p>Для отчётности и CI/CD используется консольный прогон <code>cypress run</code>:</p>
 <img src="assets/screenshots/Cypress_cli.jpg" alt="Вывод Cypress в терминале при запуске cypress run" class="guide-img">
 
@@ -397,9 +400,12 @@ cy.wait("@payments").its("response.statusCode").should("eq", 200);</code></pre>
         id: "06-practice",
         number: "06",
         title: "Живой пример и 8 практических заданий",
-        subtitle: "Разбор tutorial_basics.cy.js, practice_real_world.cy.js и 8 пошаговых задач для самостоятельной практики",
+        subtitle: "Разбор tutorial_basics.cy.js, practice_real_world.cy.js, 10 примеров examples/*.cy.js и 8 пошаговых задач для самостоятельной практики",
         readingTime: "20 мин",
         html: `
+<div class="callout info">
+  <strong>Дополнительно — 10 готовых автономных примеров:</strong> в папке <code>new_cypress/cypress/e2e/examples/</code> собраны короткие эталонные спеки (проверки, формы, <code>cy.viewport()</code>, стабы <code>cy.intercept()</code>, фикстуры, <code>cy.wrap()</code>, алиасы/<code>.within()</code>, <code>cy.clock()</code>, cookies/localStorage и JSON-контракт). Запустить все сразу: <code>npm run cy:run:examples</code> (или выбрать в панели <code>npm run portal</code>).
+</div>
 <h2>1. Разбор учебного теста tutorial_basics.cy.js</h2>
 <figure class="guide-figure">
   <img src="assets/fig_practice_roadmap.svg" alt="Маршрут практических заданий" class="guide-img">
